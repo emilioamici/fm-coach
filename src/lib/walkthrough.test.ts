@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { detectPlatform, installStep, isWalkthroughDone, markWalkthroughDone, placeTooltip, resetWalkthrough, stepsFor } from './walkthrough'
+import { detectPlatform, installStep, isWalkthroughDone, markWalkthroughDone, placeTooltip, resetWalkthrough, shouldAutoStartTour, stepsFor } from './walkthrough'
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.tsx$/.test(p) ? [p] : [] })
 const anchors = new Set<string>()
@@ -87,5 +87,21 @@ describe('installazione come app (PWA)', () => {
       expect(ids.at(-1)).toBe('settings'); expect(ids.at(-2)).toBe('install')
       expect(stepsFor(r, { standalone: true }).some((s) => s.id === 'install')).toBe(false)
     }
+  })
+})
+
+describe('tour come guida iniziale', () => {
+  beforeEach(() => resetWalkthrough())
+  it('parte da solo alla prima apertura e non più dopo il completamento', () => {
+    expect(shouldAutoStartTour({ legacyDone: false })).toBe(true)
+    markWalkthroughDone()
+    expect(shouldAutoStartTour({ legacyDone: false })).toBe(false)
+  })
+  it('chi aveva già completato il vecchio tutorial non rivede il tour da solo', () => {
+    expect(shouldAutoStartTour({ legacyDone: true })).toBe(false)
+  })
+  it('inizia con un benvenuto con mascotte, senza elemento evidenziato, diverso per coach e atleta', () => {
+    for (const r of ['coach', 'athlete'] as const) { const s = stepsFor(r)[0]; expect(s.id).toBe('welcome'); expect(s.mascot).toBe(true); expect(s.target).toBeUndefined() }
+    expect(stepsFor('coach')[0].title).not.toBe(stepsFor('athlete')[0].title)
   })
 })

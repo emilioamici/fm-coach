@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react'
 import { t } from '../i18n'
+import { Mascot } from './Mascot'
 import { Segmented } from './ui'
 import { markWalkthroughDone, placeTooltip, stepsFor, type Box, type Platform, type TourTab } from '../lib/walkthrough'
 import type { UserRole } from '../types'
@@ -111,6 +112,12 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
           </div>
           <button type="button" className="icon-btn !p-1.5" onClick={finish} aria-label={t('Chiudi il tour')}><X size={16} /></button>
         </div>
+        {step.mascot && (
+          <div className="flex items-end justify-center">
+            <Mascot who="atleta" kind="bust" fade className="h-20" />
+            <Mascot who="coach" kind="bust" fade className="-ml-3 h-20" />
+          </div>
+        )}
         <p className="text-sm text-muted">{step.body}</p>
         {step.tabs && (() => {
           const cur = step.tabs.find((x) => x.id === (pickedTab ?? step.defaultTab)) ?? step.tabs[0]

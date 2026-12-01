@@ -11,10 +11,11 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.0.4',
     date: '2026-12-01',
-    title: { it: 'Aggiungila alla schermata Home', en: 'Add it to your Home Screen' },
+    title: { it: 'Una guida sola, e la Home a portata di mano', en: 'One guide, and the Home Screen at hand' },
     items: [
       { it: 'Il tour guidato ora spiega come aggiungere FM Coach alla schermata Home, con istruzioni separate per iPhone/iPad e Android.', en: 'The guided tour now explains how to add FM Coach to your Home Screen, with separate instructions for iPhone/iPad and Android.' },
       { it: 'Così si apre a schermo intero, anche senza connessione, e su iPhone puoi ricevere le notifiche.', en: 'This way it opens full screen, even offline, and on iPhone you can receive notifications.' },
+      { it: 'Il tutorial iniziale non c’è più: la guida di benvenuto è il tour guidato, che parte da solo alla prima apertura e si rivede da Impostazioni.', en: 'The initial tutorial is gone: the welcome guide is now the guided tour, which starts on its own the first time you open the app and can be replayed from Settings.' },
     ],
   },
   {

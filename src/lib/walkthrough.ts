@@ -13,6 +13,8 @@ export interface TourStep {
   optional?: boolean
   title: string
   body: string
+  /** mostra le mascotte in cima al suggerimento (passo di benvenuto) */
+  mascot?: boolean
   /** istruzioni a schede (es. iPhone / Android): l'utente passa dall'una all'altra, parte quella del suo dispositivo */
   tabs?: { id: Platform; label: string; steps: string[] }[]
   defaultTab?: Platform
@@ -60,6 +62,12 @@ export const isWalkthroughDone = (): boolean => {
 export const markWalkthroughDone = () => { try { localStorage.setItem(KEY, '1') } catch { mem.set(KEY, '1') } }
 export const resetWalkthrough = () => { try { localStorage.removeItem(KEY) } catch { mem.delete(KEY) } }
 
+// Il vecchio tutorial iniziale non esiste più: chi l'aveva già completato non rivede il tour da solo.
+const LEGACY_TUTORIAL_KEY = 'trainer:tutorial_completed'
+const legacyTutorialDone = (): boolean => { try { return localStorage.getItem(LEGACY_TUTORIAL_KEY) === 'true' } catch { return false } }
+/** Il tour parte da solo alla prima apertura (è la guida iniziale dell'app). */
+export const shouldAutoStartTour = (opts: { legacyDone?: boolean } = {}): boolean => !isWalkthroughDone() && !(opts.legacyDone ?? legacyTutorialDone())
+
 /** Passi del tour. Le stringhe si traducono al momento della chiamata, quindi seguono la lingua scelta. */
 export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?: Platform } = {}): TourStep[] => {
   const install = (opts.standalone ?? isStandalone()) ? [] : [installStep(opts.platform)]
@@ -74,6 +82,7 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
   }
   if (role === 'coach') {
     return [
+      { id: 'welcome', mascot: true, title: t('Benvenuto Coach su FM Coach'), body: t('FM Coach è l’applicazione progettata per preparatori atletici e maestri di tennis FIT: gestisci i gruppi della scuola tennis, gli atleti agonisti individuali e le tabelle di lavoro con facilità.') },
       common.nav,
       { id: 'team-add', target: 'team-add', tab: 'groups', title: t('Aggiungi gruppi e atleti'), body: t('Nelle schede Gruppi e Atleti: da qui crei un gruppo della scuola tennis o un atleta individuale. Ognuno ha un file dedicato sul tuo Drive, così i dati restano separati.') },
       { id: 'team-card', target: 'team-card', tab: 'groups', title: t('La scheda di un gruppo o atleta'), body: t('Vedi i progressi della settimana e lo stato della sincronizzazione. «Vedi piano» apre il suo calendario; l’icona a destra apre impostazioni e invito (codice o link da dare all’atleta).') },
@@ -85,10 +94,11 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
       { id: 'today', target: 'today-card', tab: 'today', title: t('L’allenamento di oggi'), body: t('Vedi cosa è in programma oggi per l’atleta selezionato. Quando lo completa, trovi qui RPE, sensazioni e commento.') },
       common.sync, common.bell,
       ...install,
-      { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua, notifiche push, ruolo e backup. Da qui rivedi anche il tutorial iniziale e questo tour.') },
+      { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua, notifiche push, ruolo e backup. Da qui rivedi anche questo tour.') },
     ]
   }
   return [
+    { id: 'welcome', mascot: true, title: t('Benvenuto in FM Coach'), body: t('Con FM Coach rimani sempre allineato con il tuo preparatore atletico per dare il massimo nei tornei e in campo.') },
     common.nav,
     { id: 'today', target: 'today-card', tab: 'today', title: t('L’allenamento di oggi'), body: t('Qui trovi i blocchi dell’allenamento, le note del coach e le indicazioni su carichi e recuperi.') },
     { id: 'feedback', target: 'today-feedback', tab: 'today', title: t('Completa e lascia il feedback'), body: t('Segna l’allenamento come completato, parziale o saltato, indica lo sforzo (RPE) e le sensazioni e scrivi un commento: il coach lo vede alla prossima sincronizzazione.') },
@@ -98,7 +108,7 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
     { id: 'progress', target: 'progress-stats', tab: 'team', title: t('I tuoi progressi'), body: t('Sessioni completate, ore, tasso di completamento e RPE medio, con grafici e storico.') },
     common.sync, common.bell,
     ...install,
-    { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua e notifiche. Qui trovi anche «Collegati a un Coach»: incolla il codice o il link d’invito per vedere il suo piano. Da qui rivedi il tutorial e questo tour.') },
+    { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua e notifiche. Qui trovi anche «Collegati a un Coach»: incolla il codice o il link d’invito per vedere il suo piano. Da qui rivedi questo tour.') },
   ]
 }
 
