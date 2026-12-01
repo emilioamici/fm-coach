@@ -7,9 +7,8 @@ import { SettingsSheet } from './pages/Profile'
 import { useLangPref } from './i18n'
 import { Gate } from './components/Gate'
 import { captureJoinFromUrl, pendingJoin } from './lib/invite'
-import { isTutorialCompleted, TutorialModal } from './components/TutorialModal'
 import { Walkthrough } from './components/Walkthrough'
-import type { TourTab } from './lib/walkthrough'
+import { shouldAutoStartTour, type TourTab } from './lib/walkthrough'
 import Plan from './pages/Plan'
 import Team from './pages/Team'
 import Today from './pages/Today'
@@ -27,8 +26,8 @@ export default function App() {
   const [planDate, setPlanDate] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(() => !!captureJoinFromUrl())
   const [notifOpen, setNotifOpen] = useState(false)
-  const [tutorialOpen, setTutorialOpen] = useState(() => !isTutorialCompleted())
-  const [tourOpen, setTourOpen] = useState(false)
+  // Il tour guidato è la guida iniziale: parte da solo alla prima apertura e si rivede da Impostazioni
+  const [tourOpen, setTourOpen] = useState(() => shouldAutoStartTour())
   // «Novità»: una volta dopo ogni aggiornamento (mai alla prima apertura, c'è il tutorial); riapribile da Impostazioni
   const [news, setNews] = useState<ChangelogEntry[]>(pendingWhatsNew)
   const closeNews = () => { markVersionSeen(); setNews([]) }
@@ -36,14 +35,14 @@ export default function App() {
   const nostalgia = useNostalgia()
   useEffect(() => { setNostalgiaCoach(e.role === 'coach' && e.canBeCoach()) }, [e.role, e])
   useEffect(() => { applyTheme(getTheme()) }, [nostalgia])
-  const startTour = () => { setSettingsOpen(false); setTutorialOpen(false); setPlanDate(null); setTab('today'); setTourOpen(true) }
+  const startTour = () => { setSettingsOpen(false); setPlanDate(null); setTab('today'); setTourOpen(true) }
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [tab])
 
   const gate = e.gateMode()
-  const newsOpen = news.length > 0 && !gate && !tutorialOpen && !tourOpen && e.ready
+  const newsOpen = news.length > 0 && !gate && !tourOpen && e.ready
   // il ruolo decide quali schede esistono: coach = Gruppi + Atleti, atleta = Progressi (cambiando ruolo la scheda si adegua)
   const tabNow: Tab = e.role === 'coach' ? (tab === 'team' ? 'groups' : tab) : tab === 'groups' || tab === 'athletes' ? 'team' : tab
   const goPlan = (date?: string) => {
@@ -87,21 +86,11 @@ export default function App() {
       <SettingsSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        onOpenTutorial={() => {
-          setSettingsOpen(false)
-          setTutorialOpen(true)
-        }}
         onOpenTour={startTour}
         onOpenNews={() => { setSettingsOpen(false); setNews(CHANGELOG.slice(0, 3)) }}
       />
       <WhatsNew open={newsOpen} entries={news} onClose={closeNews} />
-      <TutorialModal
-        open={tutorialOpen && !gate}
-        onClose={() => setTutorialOpen(false)}
-        initialRole={e.role}
-        onStartTour={startTour}
-      />
-      <Walkthrough open={tourOpen && !gate} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
+      <Walkthrough open={tourOpen && !gate && e.ready} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
     </>
   )
 }

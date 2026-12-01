@@ -324,8 +324,11 @@ export class Engine {
     if (this.authState === 'expired' && this.online && !this.gateDismissed) return 'relogin'
     return null
   }
-  /** Prova senza account: l'app resta locale (dati demo) finché non si collega Google dal Profilo. */
-  skipGate() { LS.set('gate', 'skip'); this.emit() }
+  /** Prova senza account: l'app resta locale (dati demo) finché non si collega Google dal Profilo. Vale il ruolo scelto nella schermata iniziale (così il tour è quello giusto). */
+  skipGate(role?: UserRole) {
+    if (role && (role !== 'coach' || this.canBeCoach())) { this.role = role; LS.set('role', role) }
+    LS.set('gate', 'skip'); this.emit()
+  }
   dismissRelogin() { this.gateDismissed = true; this.emit() }
   /** Accesso dalla schermata iniziale: ruolo scelto, eventuale codice d'invito da usare dopo l'accesso. */
   async beginLogin(role: UserRole, inviteCode?: string) {

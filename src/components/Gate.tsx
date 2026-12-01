@@ -85,7 +85,7 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
           </button>
           {mode === 'relogin'
             ? <button className="btn btn-ghost w-full" onClick={() => e.dismissRelogin()}>{t('Continua offline')}</button>
-            : <button className="btn btn-soft w-full" onClick={() => e.skipGate()}><FlaskConical size={16} />{t('Prova senza account (dati demo)')}</button>}
+            : <button className="btn btn-soft w-full" onClick={() => e.skipGate(role)}><FlaskConical size={16} />{t('Prova senza account (dati demo)')}</button>}
         </div>
 
         <p className="mt-5 text-center text-xs text-muted">

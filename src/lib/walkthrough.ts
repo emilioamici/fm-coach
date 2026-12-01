@@ -13,7 +13,46 @@ export interface TourStep {
   optional?: boolean
   title: string
   body: string
+  /** mostra le mascotte in cima al suggerimento (passo di benvenuto) */
+  mascot?: boolean
+  /** istruzioni a schede (es. iPhone / Android): l'utente passa dall'una all'altra, parte quella del suo dispositivo */
+  tabs?: { id: Platform; label: string; steps: string[] }[]
+  defaultTab?: Platform
 }
+
+export type Platform = 'ios' | 'android' | 'other'
+
+/** Sistema del dispositivo dallo user agent (iPadOS 13+ si presenta come Macintosh con schermo touch). */
+export const detectPlatform = (ua = typeof navigator === 'undefined' ? '' : navigator.userAgent, touchPoints = typeof navigator === 'undefined' ? 0 : navigator.maxTouchPoints): Platform =>
+  /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1) ? 'ios' : /Android/i.test(ua) ? 'android' : 'other'
+
+/** Vero se l'app è già aperta come PWA installata (schermata Home): in quel caso il passo di installazione non serve. */
+export const isStandalone = (): boolean => {
+  if (typeof window === 'undefined') return false
+  try { return window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true } catch { return false }
+}
+
+/** Come aggiungere l'app alla schermata Home, con istruzioni separate per iPhone/iPad (Safari) e Android (Chrome). */
+export const installStep = (platform: Platform = detectPlatform()): TourStep => ({
+  id: 'install',
+  title: t('Aggiungi l’app alla schermata Home'),
+  body: t('Si apre con un tocco, a schermo intero e anche senza connessione. Su iPhone serve anche per ricevere le notifiche.'),
+  defaultTab: platform === 'android' ? 'android' : 'ios',
+  tabs: [
+    { id: 'ios', label: t('iPhone e iPad'), steps: [
+      t('Apri questa pagina in Safari (da altri browser la voce potrebbe non comparire).'),
+      t('Tocca Condividi, il quadrato con la freccia verso l’alto.'),
+      t('Scorri e scegli «Aggiungi alla schermata Home».'),
+      t('Tocca «Aggiungi»: l’icona di FM Coach compare nella Home.'),
+    ] },
+    { id: 'android', label: t('Android'), steps: [
+      t('Apri questa pagina in Chrome.'),
+      t('Tocca il menu ⋮ in alto a destra.'),
+      t('Scegli «Installa app» (su alcuni telefoni «Aggiungi a schermata Home»).'),
+      t('Conferma con «Installa»: l’icona di FM Coach compare nella Home.'),
+    ] },
+  ],
+})
 
 const KEY = 'trainer:walkthrough_done'
 const mem = new Map<string, string>()
@@ -23,8 +62,15 @@ export const isWalkthroughDone = (): boolean => {
 export const markWalkthroughDone = () => { try { localStorage.setItem(KEY, '1') } catch { mem.set(KEY, '1') } }
 export const resetWalkthrough = () => { try { localStorage.removeItem(KEY) } catch { mem.delete(KEY) } }
 
+// Il vecchio tutorial iniziale non esiste più: chi l'aveva già completato non rivede il tour da solo.
+const LEGACY_TUTORIAL_KEY = 'trainer:tutorial_completed'
+const legacyTutorialDone = (): boolean => { try { return localStorage.getItem(LEGACY_TUTORIAL_KEY) === 'true' } catch { return false } }
+/** Il tour parte da solo alla prima apertura (è la guida iniziale dell'app). */
+export const shouldAutoStartTour = (opts: { legacyDone?: boolean } = {}): boolean => !isWalkthroughDone() && !(opts.legacyDone ?? legacyTutorialDone())
+
 /** Passi del tour. Le stringhe si traducono al momento della chiamata, quindi seguono la lingua scelta. */
-export const stepsFor = (role: UserRole): TourStep[] => {
+export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?: Platform } = {}): TourStep[] => {
+  const install = (opts.standalone ?? isStandalone()) ? [] : [installStep(opts.platform)]
   const common = {
     nav: { id: 'nav', target: 'nav', tab: 'today' as const, title: t('Le sezioni dell’app'), body: role === 'coach'
       ? t('Oggi mostra l’allenamento del giorno, Piano il calendario, Gruppi e Atleti le tue schede.')
@@ -36,6 +82,7 @@ export const stepsFor = (role: UserRole): TourStep[] => {
   }
   if (role === 'coach') {
     return [
+      { id: 'welcome', mascot: true, title: t('Benvenuto Coach su FM Coach'), body: t('FM Coach è l’applicazione progettata per preparatori atletici e maestri di tennis FIT: gestisci i gruppi della scuola tennis, gli atleti agonisti individuali e le tabelle di lavoro con facilità.') },
       common.nav,
       { id: 'team-add', target: 'team-add', tab: 'groups', title: t('Aggiungi gruppi e atleti'), body: t('Nelle schede Gruppi e Atleti: da qui crei un gruppo della scuola tennis o un atleta individuale. Ognuno ha un file dedicato sul tuo Drive, così i dati restano separati.') },
       { id: 'team-card', target: 'team-card', tab: 'groups', title: t('La scheda di un gruppo o atleta'), body: t('Vedi i progressi della settimana e lo stato della sincronizzazione. «Vedi piano» apre il suo calendario; l’icona a destra apre impostazioni e invito (codice o link da dare all’atleta).') },
@@ -46,10 +93,12 @@ export const stepsFor = (role: UserRole): TourStep[] => {
       { id: 'plan-copy', target: 'plan-copy', tab: 'plan', title: t('Copia la settimana precedente'), body: t('Duplica in un tocco la settimana scorsa: comodo per i cicli che si ripetono.') },
       { id: 'today', target: 'today-card', tab: 'today', title: t('L’allenamento di oggi'), body: t('Vedi cosa è in programma oggi per l’atleta selezionato. Quando lo completa, trovi qui RPE, sensazioni e commento.') },
       common.sync, common.bell,
-      { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua, notifiche push, ruolo e backup. Da qui rivedi anche il tutorial iniziale e questo tour.') },
+      ...install,
+      { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua, notifiche push, ruolo e backup. Da qui rivedi anche questo tour.') },
     ]
   }
   return [
+    { id: 'welcome', mascot: true, title: t('Benvenuto in FM Coach'), body: t('Con FM Coach rimani sempre allineato con il tuo preparatore atletico per dare il massimo nei tornei e in campo.') },
     common.nav,
     { id: 'today', target: 'today-card', tab: 'today', title: t('L’allenamento di oggi'), body: t('Qui trovi i blocchi dell’allenamento, le note del coach e le indicazioni su carichi e recuperi.') },
     { id: 'feedback', target: 'today-feedback', tab: 'today', title: t('Completa e lascia il feedback'), body: t('Segna l’allenamento come completato, parziale o saltato, indica lo sforzo (RPE) e le sensazioni e scrivi un commento: il coach lo vede alla prossima sincronizzazione.') },
@@ -58,7 +107,8 @@ export const stepsFor = (role: UserRole): TourStep[] => {
     { id: 'plan-view', target: 'plan-view', tab: 'plan', title: t('Settimana e mese'), body: t('Scorri il calendario e tocca un allenamento per vederne i dettagli.') },
     { id: 'progress', target: 'progress-stats', tab: 'team', title: t('I tuoi progressi'), body: t('Sessioni completate, ore, tasso di completamento e RPE medio, con grafici e storico.') },
     common.sync, common.bell,
-    { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua e notifiche. Qui trovi anche «Collegati a un Coach»: incolla il codice o il link d’invito per vedere il suo piano. Da qui rivedi il tutorial e questo tour.') },
+    ...install,
+    { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua e notifiche. Qui trovi anche «Collegati a un Coach»: incolla il codice o il link d’invito per vedere il suo piano. Da qui rivedi questo tour.') },
   ]
 }
 

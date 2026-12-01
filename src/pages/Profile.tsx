@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Bell, BookOpen, Cloud, Compass, Database, Link2, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Link2, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users } from 'lucide-react'
 import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
 import { Mascot } from '../components/Mascot'
@@ -18,7 +18,7 @@ import { isIos, isStandalone, pushSupported } from '../services/pushService'
 import { saveWorkerCfg, vapidKey, workerUrl } from '../services/workerService'
 import type { UserRole } from '../types'
 
-export function SettingsContent({ onOpenTutorial, onOpenTour, onOpenNews }: { onOpenTutorial?: () => void; onOpenTour?: () => void; onOpenNews?: () => void }) {
+export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () => void; onOpenNews?: () => void }) {
   const { e, src, db } = useActive()
   useLangPref()
   const [theme, setTheme] = useState<ThemePref>(getTheme)
@@ -92,27 +92,6 @@ export function SettingsContent({ onOpenTutorial, onOpenTour, onOpenNews }: { on
         <p className="font-bold text-ink">{e.profileName || (e.role === 'coach' ? t('Coach') : t('Atleta'))}</p>
         <p className="text-xs text-muted">{e.account?.email ?? t('Non collegato a Google')}</p>
       </div>
-
-      {onOpenTutorial && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand">
-              <BookOpen size={17} />
-            </span>
-            <div>
-              <p className="text-sm font-bold text-ink">{t('Tutorial iniziale')}</p>
-              <p className="text-xs text-muted">{t('Rivedi la guida introduttiva per coach o atleti')}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold"
-            onClick={onOpenTutorial}
-          >
-            {t('Apri')}
-          </button>
-        </div>
-      )}
 
       {onOpenTour && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">
@@ -330,30 +309,28 @@ export function SettingsContent({ onOpenTutorial, onOpenTour, onOpenNews }: { on
 export function SettingsSheet({
   open,
   onClose,
-  onOpenTutorial,
   onOpenTour,
   onOpenNews,
 }: {
   open: boolean
   onClose: () => void
-  onOpenTutorial?: () => void
   onOpenTour?: () => void
   onOpenNews?: () => void
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={t('Impostazioni')}>
-      <SettingsContent onOpenTutorial={onOpenTutorial} onOpenTour={onOpenTour} onOpenNews={onOpenNews} />
+      <SettingsContent onOpenTour={onOpenTour} onOpenNews={onOpenNews} />
     </Sheet>
   )
 }
 
-export default function Profile({ onOpenTutorial }: { onOpenTutorial?: () => void }) {
+export default function Profile() {
   const { e } = useActive()
   useLangPref()
   return (
     <div>
       <PageHeader title={t('Impostazioni')} sub={e.account?.email ?? t('Non collegato a Google')} />
-      <SettingsContent onOpenTutorial={onOpenTutorial} />
+      <SettingsContent />
     </div>
   )
 }
