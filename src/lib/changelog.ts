@@ -9,12 +9,21 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.2',
+    date: '2026-12-01',
+    title: { it: 'Sempre aggiornato', en: 'Always up to date' },
+    items: [
+      { it: 'Da ora, a ogni aggiornamento, qui trovi cosa è cambiato.', en: 'From now on, every update will tell you here what changed.' },
+      { it: 'La versione dell’app si vede in fondo alle Impostazioni.', en: 'The app version is shown at the bottom of Settings.' },
+      { it: 'Il logo ora dice FM Coach in ogni schermata.', en: 'The logo now reads FM Coach on every screen.' },
+    ],
+  },
+  {
     version: '1.0.1',
     date: '2026-12-01',
     title: { it: 'Nasce FM Coach', en: 'Meet FM Coach' },
     items: [
       { it: 'Nuovo nome e nuova identità: l’app si chiama FM Coach.', en: 'New name and identity: the app is now called FM Coach.' },
-      { it: 'Da ora, a ogni aggiornamento, qui trovi cosa è cambiato.', en: 'From now on, every update will tell you here what changed.' },
     ],
   },
 ]

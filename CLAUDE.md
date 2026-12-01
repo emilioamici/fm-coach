@@ -11,6 +11,10 @@ App React/Vite/TypeScript (PWA) con Worker Cloudflare facoltativo. Vedi `README.
 - La CI («Controllo versione») e `src/lib/version.test.ts` fanno fallire la PR se versione, lock e changelog non coincidono.
 - Nell'app, quando la versione cambia, al primo avvio compare lo sheet «Novità» (`src/components/WhatsNew.tsx`); non compare alla primissima apertura. Si riapre da Impostazioni → Novità.
 
+## Flusso delle PR
+- Prima di iniziare un lavoro controlla lo stato delle PR (`gh api repos/emilioamici/marziali-trainer/pulls?state=all`). Se l'ultima PR è già stata fusa (merged), allinea il branch a `main` (`git fetch origin main` + merge) e apri una **nuova** PR: non aggiungere commit a una PR già fusa.
+- Prima di aprire la PR bump la versione al **numero successivo** (le PR e le issue condividono la numerazione), poi verifica che coincida col numero reale assegnato e correggi se serve.
+
 ## Testi e traduzioni
 - Ogni testo dell'interfaccia passa da `t('…italiano…')` e ha la voce inglese in `src/i18n/en.ts` (test `i18n.test.ts`: nessuna voce mancante né inutilizzata). Le voci del changelog invece sono bilingui in `changelog.ts`, senza `t()`.
 
