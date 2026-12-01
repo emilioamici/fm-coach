@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.4',
+    date: '2026-12-01',
+    title: { it: 'Aggiungila alla schermata Home', en: 'Add it to your Home Screen' },
+    items: [
+      { it: 'Il tour guidato ora spiega come aggiungere FM Coach alla schermata Home, con istruzioni separate per iPhone/iPad e Android.', en: 'The guided tour now explains how to add FM Coach to your Home Screen, with separate instructions for iPhone/iPad and Android.' },
+      { it: 'Così si apre a schermo intero, anche senza connessione, e su iPhone puoi ricevere le notifiche.', en: 'This way it opens full screen, even offline, and on iPhone you can receive notifications.' },
+    ],
+  },
+  {
     version: '1.0.3',
     date: '2026-12-01',
     title: { it: 'Rifiniture', en: 'Polish' },
