@@ -1,6 +1,6 @@
 name: Controllo versione
 
-# Regola del progetto: a ogni PR verso main la versione diventa 1.0.<numero della PR> (vedi CLAUDE.md).
+# Regola del progetto: a ogni PR verso main la versione diventa 1.0.<numero della PR> (vedi README, sezione «Versioni e novità»).
 on:
   pull_request:
     branches: [main]
