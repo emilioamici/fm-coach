@@ -25,6 +25,14 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   ok(await p.getByRole('button', { name: 'Avvia', exact: true }).count() === 1, 'Impostazioni: il «Tour guidato» si rivede da lì')
   ok(errs.length === 0, 'nessun errore in console ' + errs.join(' | '))
   await ctx.close()
+  // percorso reale dalla schermata di accesso: «Prova senza account» con il ruolo scelto, il tour è quello giusto
+  for (const [pick, title, steps] of [['Sono il Coach', /Benvenuto Coach/, 14], ['Sono un atleta', /Benvenuto in FM Coach/, 12]]) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
+    const d = await c.newPage(); await d.goto(BASE); await d.getByText(pick).click(); await d.getByRole('button', { name: /Prova senza account/ }).click()
+    const t = d.getByRole('dialog', { name: 'Tour guidato' }); await t.waitFor({ timeout: 8000 })
+    ok(title.test(await t.locator('h3').innerText()) && new RegExp('di ' + steps + '$', 'i').test(await t.locator('p.label').first().innerText()), `demo da «${pick}»: parte il tour giusto (${steps} passi)`)
+    await c.close()
+  }
   const old = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
   await old.addInitScript(() => { localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true') })
   const q = await old.newPage(); await q.goto(BASE); await q.waitForSelector('text=Oggi'); await q.waitForTimeout(1500)
