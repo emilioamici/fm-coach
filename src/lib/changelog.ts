@@ -1,6 +1,6 @@
 /**
  * Novità mostrate nello sheet «Novità» quando l'app si aggiorna (come negli aggiornamenti delle app dello store).
- * REGOLA: a ogni PR la versione diventa 1.0.<numero PR> (vedi CLAUDE.md): aggiungi QUI una voce in cima
+ * REGOLA: a ogni PR la versione diventa 1.0.<numero PR> (controllata dalla CI «Controllo versione»): aggiungi QUI una voce in cima
  * (la più nuova per prima) e aggiorna "version" in package.json e package-lock.json con lo stesso numero.
  * Testi bilingui scritti qui, senza t(): non toccano il dizionario inglese.
  */
@@ -8,6 +8,14 @@ export type Bilingual = { it: string; en: string }
 export type ChangelogEntry = { version: string; date: string; title: Bilingual; items: Bilingual[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.0.3',
+    date: '2026-12-01',
+    title: { it: 'Rifiniture', en: 'Polish' },
+    items: [
+      { it: 'Piccoli aggiustamenti interni per tenere l’app in ordine.', en: 'Small internal tweaks to keep the app tidy.' },
+    ],
+  },
   {
     version: '1.0.2',
     date: '2026-12-01',

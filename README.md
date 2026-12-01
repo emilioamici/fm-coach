@@ -118,7 +118,7 @@ I flussi coach → invito → atleta → feedback → offline (`e2e/drive-flow.c
 
 ## Versioni e novità
 
-La versione è `1.0.<numero della PR>` (fonte: `package.json`, mostrata in Impostazioni). A ogni aggiornamento l'app mostra una volta lo sheet **Novità** con le modifiche (voci in `src/lib/changelog.ts`); si riapre da Impostazioni → Novità. Una verifica automatica sulle PR controlla che versione e changelog siano aggiornati. Dettagli in `CLAUDE.md`.
+La versione è `1.0.<numero della PR>` (fonte: `package.json`, mostrata in Impostazioni). A ogni aggiornamento l'app mostra una volta lo sheet **Novità** con le modifiche (voci in `src/lib/changelog.ts`); si riapre da Impostazioni → Novità. Una verifica automatica sulle PR controlla che versione (in `package.json` e `package-lock.json`) e voce di changelog in `src/lib/changelog.ts` siano aggiornate: a ogni PR si imposta la versione a `1.0.<numero PR>` e si aggiunge la voce in cima.
 
 ## Privacy
 
