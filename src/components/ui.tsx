@@ -35,7 +35,7 @@ export function Logo({ className = '' }: { className?: string }) {
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2B2E35] text-[13px] font-black tracking-tight text-white shadow-md shadow-black/20 ring-1 ring-white/15">
         FM
       </span>
-      <span className="text-base font-extrabold tracking-tight text-ink">Training</span>
+      <span className="text-base font-extrabold tracking-tight text-ink">Coach</span>
     </div>
   )
 }

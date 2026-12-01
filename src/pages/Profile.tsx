@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Bell, BookOpen, Cloud, Compass, Database, Link2, ListOrdered, Palette, RefreshCw, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, BookOpen, Cloud, Compass, Database, Link2, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users } from 'lucide-react'
+import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
 import { Mascot } from '../components/Mascot'
 import { kindIcon, SyncBadge, useActive } from '../components/common'
@@ -17,7 +18,7 @@ import { isIos, isStandalone, pushSupported } from '../services/pushService'
 import { saveWorkerCfg, vapidKey, workerUrl } from '../services/workerService'
 import type { UserRole } from '../types'
 
-export function SettingsContent({ onOpenTutorial, onOpenTour }: { onOpenTutorial?: () => void; onOpenTour?: () => void }) {
+export function SettingsContent({ onOpenTutorial, onOpenTour, onOpenNews }: { onOpenTutorial?: () => void; onOpenTour?: () => void; onOpenNews?: () => void }) {
   const { e, src, db } = useActive()
   useLangPref()
   const [theme, setTheme] = useState<ThemePref>(getTheme)
@@ -126,6 +127,23 @@ export function SettingsContent({ onOpenTutorial, onOpenTour }: { onOpenTutorial
           </div>
           <button type="button" className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold" onClick={onOpenTour}>
             {t('Avvia')}
+          </button>
+        </div>
+      )}
+
+      {onOpenNews && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand">
+              <Sparkles size={17} />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-ink">{t('Novità')}</p>
+              <p className="text-xs text-muted">{t('Cosa è cambiato negli ultimi aggiornamenti')}</p>
+            </div>
+          </div>
+          <button type="button" className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold" onClick={onOpenNews}>
+            {t('Apri')}
           </button>
         </div>
       )}
@@ -304,6 +322,7 @@ export function SettingsContent({ onOpenTutorial, onOpenTour }: { onOpenTutorial
           {t('Privacy')}
         </a>
       </p>
+      <p className="px-2 pb-1 text-center text-[11px] font-semibold text-muted/80">{t('FM Coach · versione {v}', { v: APP_VERSION })}</p>
     </div>
   )
 }
@@ -313,15 +332,17 @@ export function SettingsSheet({
   onClose,
   onOpenTutorial,
   onOpenTour,
+  onOpenNews,
 }: {
   open: boolean
   onClose: () => void
   onOpenTutorial?: () => void
   onOpenTour?: () => void
+  onOpenNews?: () => void
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={t('Impostazioni')}>
-      <SettingsContent onOpenTutorial={onOpenTutorial} onOpenTour={onOpenTour} />
+      <SettingsContent onOpenTutorial={onOpenTutorial} onOpenTour={onOpenTour} onOpenNews={onOpenNews} />
     </Sheet>
   )
 }

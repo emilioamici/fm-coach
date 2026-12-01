@@ -116,6 +116,10 @@ I flussi coach → invito → atleta → feedback → offline (`e2e/drive-flow.c
   "blocks": [ { "phase": "main", "title": "Ripetute", "sets": "6", "distance": "800 m", "pace": "4:05 /km", "rest": "90'' trotando" } ] }
 ```
 
+## Versioni e novità
+
+La versione è `1.0.<numero della PR>` (fonte: `package.json`, mostrata in Impostazioni). A ogni aggiornamento l'app mostra una volta lo sheet **Novità** con le modifiche (voci in `src/lib/changelog.ts`); si riapre da Impostazioni → Novità. Una verifica automatica sulle PR controlla che versione e changelog siano aggiornati. Dettagli in `CLAUDE.md`.
+
 ## Privacy
 
 Nessun server proprio, nessun analytics. I dati vivono nel Drive dell'utente (o del coach, condiviso con l'atleta) e nel browser. Dettagli in [`public/privacy.html`](public/privacy.html). I backup/export JSON contengono dati personali: non metterli in un repository pubblico.

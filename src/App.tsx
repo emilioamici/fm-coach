@@ -16,6 +16,9 @@ import Today from './pages/Today'
 import { useEngine } from './state/store'
 import { setNostalgiaCoach, useNostalgia } from './lib/nostalgia'
 import { applyTheme, getTheme } from './lib/theme'
+import { WhatsNew } from './components/WhatsNew'
+import { CHANGELOG, type ChangelogEntry } from './lib/changelog'
+import { markVersionSeen, pendingWhatsNew } from './lib/version'
 
 export default function App() {
   const e = useEngine()
@@ -26,6 +29,9 @@ export default function App() {
   const [notifOpen, setNotifOpen] = useState(false)
   const [tutorialOpen, setTutorialOpen] = useState(() => !isTutorialCompleted())
   const [tourOpen, setTourOpen] = useState(false)
+  // «Novità»: una volta dopo ogni aggiornamento (mai alla prima apertura, c'è il tutorial); riapribile da Impostazioni
+  const [news, setNews] = useState<ChangelogEntry[]>(pendingWhatsNew)
+  const closeNews = () => { markVersionSeen(); setNews([]) }
   // Modalità Nostalgia: vale solo per il coach e rende il tema scuro
   const nostalgia = useNostalgia()
   useEffect(() => { setNostalgiaCoach(e.role === 'coach' && e.canBeCoach()) }, [e.role, e])
@@ -37,6 +43,7 @@ export default function App() {
   }, [tab])
 
   const gate = e.gateMode()
+  const newsOpen = news.length > 0 && !gate && !tutorialOpen && !tourOpen && e.ready
   // il ruolo decide quali schede esistono: coach = Gruppi + Atleti, atleta = Progressi (cambiando ruolo la scheda si adegua)
   const tabNow: Tab = e.role === 'coach' ? (tab === 'team' ? 'groups' : tab) : tab === 'groups' || tab === 'athletes' ? 'team' : tab
   const goPlan = (date?: string) => {
@@ -85,7 +92,9 @@ export default function App() {
           setTutorialOpen(true)
         }}
         onOpenTour={startTour}
+        onOpenNews={() => { setSettingsOpen(false); setNews(CHANGELOG.slice(0, 3)) }}
       />
+      <WhatsNew open={newsOpen} entries={news} onClose={closeNews} />
       <TutorialModal
         open={tutorialOpen && !gate}
         onClose={() => setTutorialOpen(false)}
