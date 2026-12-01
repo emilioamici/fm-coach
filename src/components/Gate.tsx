@@ -35,7 +35,7 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
           <Mascot who={role === 'coach' ? 'coach' : 'atleta'} kind="bust" fade className="h-44 drop-shadow-lg" />
           <span className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2B2E35] text-sm font-black tracking-tight text-white ring-1 ring-white/15">FM</span>
-            <span className="text-2xl font-black tracking-tight text-ink">Training</span>
+            <span className="text-2xl font-black tracking-tight text-ink">Coach</span>
           </span>
         </div>
 

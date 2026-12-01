@@ -1,8 +1,12 @@
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Versione dell'app (1.0.<numero PR>): una sola fonte, package.json.
+const appVersion = (JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }).version
 
 // Su GitHub Pages l'app vive in /<nome-repo>/: la GitHub Action passa BASE_PATH.
 const base = process.env.BASE_PATH || '/'
@@ -15,7 +19,7 @@ const coachHashes = (mode: string) =>
 
 export default defineConfig(({ mode }) => ({
   base,
-  define: { __COACH_HASHES__: JSON.stringify(coachHashes(mode)) },
+  define: { __COACH_HASHES__: JSON.stringify(coachHashes(mode)), __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     react(),
     VitePWA({

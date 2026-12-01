@@ -1,0 +1,20 @@
+/**
+ * Novità mostrate nello sheet «Novità» quando l'app si aggiorna (come negli aggiornamenti delle app dello store).
+ * REGOLA: a ogni PR la versione diventa 1.0.<numero PR> (vedi CLAUDE.md): aggiungi QUI una voce in cima
+ * (la più nuova per prima) e aggiorna "version" in package.json e package-lock.json con lo stesso numero.
+ * Testi bilingui scritti qui, senza t(): non toccano il dizionario inglese.
+ */
+export type Bilingual = { it: string; en: string }
+export type ChangelogEntry = { version: string; date: string; title: Bilingual; items: Bilingual[] }
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.0.1',
+    date: '2026-12-01',
+    title: { it: 'Nasce FM Coach', en: 'Meet FM Coach' },
+    items: [
+      { it: 'Nuovo nome e nuova identità: l’app si chiama FM Coach.', en: 'New name and identity: the app is now called FM Coach.' },
+      { it: 'Da ora, a ogni aggiornamento, qui trovi cosa è cambiato.', en: 'From now on, every update will tell you here what changed.' },
+    ],
+  },
+]

@@ -732,4 +732,9 @@ export const en: Record<string, string> = {
   "Modalità Nostalgia": "Nostalgia Mode",
   "Tema sempre scuro, un’altra mascotte e un altro logo in alto a sinistra. Solo per il coach.": "Always-dark theme, another mascot and another logo at the top left. Coach only.",
   "Con la Modalità Nostalgia il tema è sempre scuro.": "With Nostalgia Mode the theme is always dark.",
+  "Novità": "What’s new",
+  "Cosa è cambiato negli ultimi aggiornamenti": "What changed in the latest updates",
+  "Versione {v}": "Version {v}",
+  "Ho capito": "Got it",
+  "FM Coach · versione {v}": "FM Coach · version {v}",
 }
