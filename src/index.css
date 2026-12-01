@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Token: chiaro (grigio principale con accenti blu e giallo) ===== */
+:root {
+  --bg: 236 238 242; --surface: 248 249 251; --ink: 24 28 36; --muted: 100 108 122; --line: 216 220 228;
+  --brand: 29 100 236; --onbrand: 255 255 255;
+  --inc: 16 149 84; --exp: 225 29 72; --trf: 2 132 199; --warn: 217 130 0;
+  --glass: 248 249 251 / 0.82; --glass-strong: 248 249 251 / 0.94;
+  --glass-edge: 255 255 255 / 0.85; --glass-edge-soft: 255 255 255 / 0.45; --glass-shade: 29 100 236 / 0.08; --scrim: 15 23 42 / 0.62;
+  --blob-a: 29 100 236 / 0.16; --blob-b: 245 180 20 / 0.20; --blob-c: 96 165 250 / 0.14;
+  color-scheme: light;
+}
+/* ===== Token: scuro (grigio antracite con accenti blu e giallo), automatico ===== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: 28 31 38; --surface: 38 42 51; --ink: 242 244 248; --muted: 154 162 176; --line: 54 60 72;
+    --brand: 59 130 246; --onbrand: 255 255 255;
+    --inc: 52 211 153; --exp: 251 113 133; --trf: 96 165 250; --warn: 250 204 21;
+    --glass: 38 42 51 / 0.80; --glass-strong: 38 42 51 / 0.94;
+    --glass-edge: 255 255 255 / 0.18; --glass-edge-soft: 255 255 255 / 0.07; --glass-shade: 0 0 0 / 0.45; --scrim: 0 0 0 / 0.62;
+    --blob-a: 37 99 235 / 0.24; --blob-b: 234 179 8 / 0.18; --blob-c: 29 78 216 / 0.22;
+    color-scheme: dark;
+  }
+}
+/* ===== Token: scuro, scelta manuale ===== */
+:root[data-theme='dark'] {
+  --bg: 28 31 38; --surface: 38 42 51; --ink: 242 244 248; --muted: 154 162 176; --line: 54 60 72;
+  --brand: 59 130 246; --onbrand: 255 255 255;
+  --inc: 52 211 153; --exp: 251 113 133; --trf: 96 165 250; --warn: 250 204 21;
+  --glass: 38 42 51 / 0.80; --glass-strong: 38 42 51 / 0.94;
+  --glass-edge: 255 255 255 / 0.18; --glass-edge-soft: 255 255 255 / 0.07; --glass-shade: 0 0 0 / 0.45; --scrim: 0 0 0 / 0.62;
+  --blob-a: 37 99 235 / 0.24; --blob-b: 234 179 8 / 0.18; --blob-c: 29 78 216 / 0.22;
+  color-scheme: dark;
+}
+:root[data-theme='light'] { color-scheme: light; }
+
+html, body, #root { height: 100%; max-width: 100%; overflow-x: hidden; }
+html { overscroll-behavior: none; }
+body {
+  @apply bg-bg font-sans text-ink antialiased;
+  overscroll-behavior: none; overflow-x: hidden; max-width: 100vw;
+  touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+  input:not(.text-xs):not(.text-\[11px\]):not(.text-\[12px\]),
+  textarea:not(.text-xs):not(.text-\[11px\]):not(.text-\[12px\]),
+  select {
+    font-size: 16px;
+  }
+}
+input, textarea, select, form {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+.pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
+
+/* Campi data/ora: su iOS Safari ignorano la larghezza e sforano il contenitore, con il testo centrato */
+input[type='date'], input[type='time'], input[type='datetime-local'] {
+  display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+  -webkit-appearance: none; appearance: none;
+}
+input[type='date']::-webkit-date-and-time-value { text-align: left; }
+input[type='date'], input[type='time'], input[type='datetime-local'] { line-height: 1.4; min-height: 2.75rem; }
+
+@layer components {
+  .card { @apply rounded-3xl border border-line/80 bg-surface shadow-[0_1px_2px_rgb(var(--ink)/0.04),0_4px_14px_-6px_rgb(var(--ink)/0.08)]; }
+
+  .glass {
+    background: rgb(var(--glass));
+    -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+    border: 1px solid rgb(var(--glass-edge-soft));
+    box-shadow: inset 0 1.5px 0 rgb(var(--glass-edge)), inset 0 -1px 0 rgb(var(--glass-edge-soft)),
+      0 10px 30px -10px rgb(var(--glass-shade)), 0 2px 6px -2px rgb(var(--glass-shade));
+  }
+  .glass-strong {
+    background: rgb(var(--glass-strong));
+    -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
+    border: 1px solid rgb(var(--glass-edge-soft));
+    box-shadow: inset 0 1.5px 0 rgb(var(--glass-edge)), 0 -10px 40px -12px rgb(var(--glass-shade));
+  }
+  .glass-active { background: rgb(var(--brand) / 0.14); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), inset 0 0 0 1px rgb(var(--brand) / 0.12); }
+
+  .btn {
+    @apply relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-full px-4 py-2.5 text-sm font-semibold transition-transform active:scale-95 disabled:opacity-50;
+  }
+  .btn::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.25) 50%, transparent 70%); transition: transform 0.9s;
+  }
+  .btn:hover::after, .btn:active::after { transform: translateX(120%); }
+  .btn-primary { @apply bg-brand text-onbrand; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(var(--brand) / 0.7); }
+  .btn-soft { @apply glass text-brand; }
+  .btn-danger { @apply glass text-exp; }
+  .btn-ghost { @apply text-muted; }
+  .icon-btn { @apply glass inline-flex items-center justify-center rounded-full p-2.5 text-ink transition-transform active:scale-90; min-width: 40px; min-height: 40px; }
+
+  .input {
+    @apply w-full min-w-0 max-w-full rounded-2xl border border-line bg-bg px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted; }
+  .chip { @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3.5 py-2 text-sm font-semibold text-ink transition-transform active:scale-95; }
+  .chip-on { @apply border-brand bg-brand text-onbrand; }
+}
+
+/* iOS Safari ingrandisce la pagina quando si tocca un campo con testo sotto i 16px: sui dispositivi touch i campi stanno a 16px
+   (!important per battere le utility Tailwind come !text-xs). */
+@media (pointer: coarse) {
+  /* :not(#_) alza la specificità: batte anche le utility importanti (!text-xs) */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not(#_),
+  textarea:not(#_),
+  select:not(#_) {
+    font-size: 16px !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong { background: rgb(var(--surface)); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-strong { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn::after { display: none; }
+  .animate-float1, .animate-float2, .animate-float3 { animation: none; }
+}
