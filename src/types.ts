@@ -73,6 +73,9 @@ export interface ScheduleSlot {
   endTime: string // "17:00"
 }
 
+/** Mascotte dell'atleta scelta dal coach (vedi lib/mascots.ts). */
+export type AthleteMascotId = 'atleta' | 'atleta-f'
+
 export interface AthleteProfile {
   id: string
   name: string
@@ -87,6 +90,7 @@ export interface AthleteProfile {
   color?: string // id colore tema (es. 'blue', 'yellow', 'emerald', ecc.)
   icon?: string // id icona (es. 'users', 'trophy', 'flame', ecc.)
   scheduleSlots?: ScheduleSlot[] // slot strutturati giorno/orario
+  mascot?: AthleteMascotId // mascotte che l'atleta vede nell'app, scelta dal coach
 }
 
 export interface DbMeta {
@@ -122,6 +126,7 @@ export interface RegistryEntry {
   color?: string
   icon?: string
   scheduleSlots?: ScheduleSlot[]
+  mascot?: AthleteMascotId
 }
 
 export interface CoachRegistry {

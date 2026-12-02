@@ -214,7 +214,7 @@ export class Engine {
     else if (s.kind === 'coach-athlete') {
       const e = this.registry.athletes.find((x) => 'athlete:' + x.athleteId === s.id)
       if (e) {
-        const a = newAthlete(e.name, e.focus, e.email, this.profileName || null, e.targetKind ?? 'individual', e.members ?? [], e.schedule ?? '', e.color, e.icon, e.scheduleSlots)
+        const a = newAthlete(e.name, e.focus, e.email, this.profileName || null, e.targetKind ?? 'individual', e.members ?? [], e.schedule ?? '', e.color, e.icon, e.scheduleSlots, e.mascot)
         a.id = e.athleteId
         r.db = placeholderDb(a, this.by()) // il contenuto vero è su Drive: non deve mai sovrascriverlo
       }
@@ -252,6 +252,7 @@ export class Engine {
           e.schedule !== r.db.athlete.schedule ||
           e.color !== r.db.athlete.color ||
           e.icon !== r.db.athlete.icon ||
+          e.mascot !== r.db.athlete.mascot ||
           JSON.stringify(e.scheduleSlots) !== JSON.stringify(r.db.athlete.scheduleSlots) ||
           JSON.stringify(e.members) !== JSON.stringify(r.db.athlete.members))
       ) {
@@ -263,6 +264,7 @@ export class Engine {
           schedule: r.db.athlete.schedule,
           color: r.db.athlete.color,
           icon: r.db.athlete.icon,
+          mascot: r.db.athlete.mascot,
           scheduleSlots: r.db.athlete.scheduleSlots,
           members: r.db.athlete.members,
         })
@@ -522,6 +524,7 @@ export class Engine {
       schedule: a.schedule,
       color: a.color,
       icon: a.icon,
+      mascot: a.mascot,
       scheduleSlots: a.scheduleSlots,
     }
     this.registry = upsertEntry(this.registry, entry)

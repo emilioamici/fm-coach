@@ -666,4 +666,8 @@ export const en: Record<string, string> = {
   "Scegli «Installa app» (su alcuni telefoni «Aggiungi a schermata Home»).": "Choose “Install app” (on some phones “Add to Home screen”).",
   "Conferma con «Installa»: l’icona di FM Coach compare nella Home.": "Confirm with “Install”: the FM Coach icon appears on your Home Screen.",
   "Benvenuto in FM Coach": "Welcome to FM Coach",
+  "Mascotte": "Mascot",
+  "Tennista": "Tennis player",
+  "Tennista donna": "Tennis player (woman)",
+  "La mascotte che l’atleta vede nell’app: accanto al piano, nel timer e nel suo profilo.": "The mascot the athlete sees in the app: next to the plan, in the timer and in their profile.",
 }

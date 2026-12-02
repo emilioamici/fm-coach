@@ -1,7 +1,7 @@
 import type {
   AthleteProfile, CoachRegistry, DbMeta, RegistryEntry, ScheduleSlot, SessionStatus, TargetKind, TrainingPlanDatabase,
-  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession,
-} from '../types'
+  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId } from '../types'
+import { parseMascot } from './mascots'
 import { T } from '../i18n'
 import { uid } from './ids'
 import { nowISO } from './dates'
@@ -33,7 +33,8 @@ export const newAthlete = (
   schedule = '',
   color?: string,
   icon?: string,
-  scheduleSlots?: ScheduleSlot[]
+  scheduleSlots?: ScheduleSlot[],
+  mascot?: AthleteMascotId
 ): AthleteProfile => ({
   id: uid('a-'),
   name,
@@ -48,6 +49,7 @@ export const newAthlete = (
   color: color?.trim() || undefined,
   icon: icon?.trim() || undefined,
   scheduleSlots: scheduleSlots && scheduleSlots.length ? scheduleSlots : undefined,
+  mascot: parseMascot(mascot),
 })
 
 export const newDb = (athlete: AthleteProfile, by = ''): TrainingPlanDatabase => {
@@ -156,6 +158,7 @@ export const parseAthlete = (raw: unknown): AthleteProfile => {
     schedule: opt(r.schedule),
     color: opt(r.color),
     icon: opt(r.icon),
+    mascot: parseMascot(r.mascot),
     ...(rawSlots && rawSlots.length > 0 ? { scheduleSlots: rawSlots } : {}),
   }
 }
@@ -195,6 +198,7 @@ export const parseRegistry = (raw: unknown): CoachRegistry => {
       schedule: opt(a.schedule),
       color: opt(a.color),
       icon: opt(a.icon),
+      mascot: parseMascot(a.mascot),
       ...(rawSlots && rawSlots.length > 0 ? { scheduleSlots: rawSlots } : {}),
     }]
   })
