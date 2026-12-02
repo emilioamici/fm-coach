@@ -9,6 +9,7 @@ import {
   Palette,
   Plus,
   Share2,
+  Smile,
   Trash2,
   User,
   Users,
@@ -18,8 +19,9 @@ import { t } from '../i18n'
 import { copyText } from '../lib/files'
 import { slug, uid } from '../lib/ids'
 import { updateAthlete } from '../lib/db'
+import { athleteMascotOf, ATHLETE_MASCOTS } from '../lib/mascots'
 import { useEngine } from '../state/store'
-import type { ScheduleSlot, TargetKind } from '../types'
+import type { AthleteMascotId, ScheduleSlot, TargetKind } from '../types'
 import { Badge, Confirm, Field, Fold, Notice, Segmented, Sheet, Toggle } from './ui'
 import {
   GROUP_COLORS,
@@ -44,6 +46,38 @@ const DEFAULT_POOL = [
   'Alice B.',
   'Marco P.',
 ]
+
+// ---------- Selettore mascotte ----------
+const mascotLabel = (id: AthleteMascotId) => (id === 'atleta-f' ? t('Tennista donna') : t('Tennista'))
+
+/** Il coach sceglie la mascotte che l'atleta (o il gruppo) vede nell'app. */
+export function MascotPicker({ value, onChange }: { value: AthleteMascotId; onChange: (m: AthleteMascotId) => void }) {
+  return (
+    <div className="space-y-2.5">
+      <p className="text-xs text-muted">{t('La mascotte che l’atleta vede nell’app: accanto al piano, nel timer e nel suo profilo.')}</p>
+      <div role="radiogroup" aria-label={t('Mascotte')} className="grid grid-cols-2 gap-2.5">
+        {ATHLETE_MASCOTS.map((id) => {
+          const active = value === id
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={mascotLabel(id)}
+              onClick={() => onChange(id)}
+              className={`relative flex flex-col items-center gap-1 rounded-2xl border p-2 transition-all active:scale-95 ${active ? 'border-brand bg-brand/10 shadow-sm' : 'border-line bg-bg hover:border-brand/40'}`}
+            >
+              <img src={`${import.meta.env.BASE_URL}brand/mascot-${id}-bust.webp`} alt="" draggable={false} className="h-24 w-full select-none object-contain object-top" />
+              <span className={`text-xs font-bold ${active ? 'text-brand' : 'text-muted'}`}>{mascotLabel(id)}</span>
+              {active && <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-onbrand"><Check size={12} strokeWidth={3} /></span>}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 // ---------- Selettore colore e icona ----------
 export function ColorIconPicker({
@@ -813,6 +847,11 @@ export function ManageAthleteSheet({
                 onIconChange={(i) => patch({ icon: i })}
                 isGroup={isGroup}
               />
+            </Fold>
+
+            {/* Mascotte che vedrà l'atleta (o il gruppo) */}
+            <Fold id="ath-mascot" icon={<Smile size={18} />} title={t('Mascotte')} summary={<span className="truncate">{mascotLabel(athleteMascotOf(db.athlete.mascot))}</span>}>
+              <MascotPicker value={athleteMascotOf(db.athlete.mascot)} onChange={(m) => patch({ mascot: m })} />
             </Fold>
 
             {/* Componenti del gruppo con filtro e aggiunta in alto (sezione collassabile) */}

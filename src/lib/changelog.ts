@@ -9,6 +9,17 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.6',
+    date: '2026-12-02',
+    title: { it: 'Nuove mascotte per gli atleti', en: 'New mascots for athletes' },
+    items: [
+      { it: 'Le mascotte degli atleti sono due tennisti con la fascia e la racchetta: un tennista e una tennista.', en: 'The athletes’ mascots are now two tennis players with a headband and a racket: a man and a woman.' },
+      { it: 'Il coach può scegliere la mascotte di ogni atleta e di ogni gruppo: dall’icona delle impostazioni sulla scheda, alla voce Mascotte.', en: 'The coach can choose the mascot of each athlete and group: use the settings icon on the card, under Mascot.' },
+      { it: 'La Modalità Nostalgia ha una mascotte nuova, con un’aria di superiorità.', en: 'Nostalgia Mode has a new mascot, with an air of superiority.' },
+      { it: 'Il messaggio di benvenuto del tour guidato ora è dedicato a Francesco Marziali.', en: 'The welcome message of the guided tour is now dedicated to Francesco Marziali.' },
+    ],
+  },
+  {
     version: '1.0.5',
     date: '2026-12-02',
     title: { it: 'Una nuova icona', en: 'A new icon' },

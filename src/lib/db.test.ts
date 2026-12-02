@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry } from './db'
+import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry } from './db'
 import { sampleDb } from './sample'
+import { athleteMascotOf, parseMascot } from './mascots'
 
 const mk = () => newDb(newAthlete('Test'), 'x')
 const sess = (db: ReturnType<typeof mk>, date = '2026-03-02') => {
@@ -118,5 +119,31 @@ describe('segnaposto di un piano che esiste già su Drive', () => {
     await wait()
     const edited = updateAthlete(placeholder, { name: 'Luca' }, 'x')
     expect(mergeDb(edited, mk()).athlete.name).toBe('Luca')
+  })
+})
+
+describe('mascotte dell’atleta', () => {
+  it('parseMascot accetta solo gli id noti; senza scelta vale la predefinita', () => {
+    expect(parseMascot('atleta-f')).toBe('atleta-f'); expect(parseMascot('atleta')).toBe('atleta')
+    for (const bad of ['', 'coach', 'nostalgia', 'ATLETA-F', 3, null, undefined, {}]) expect(parseMascot(bad)).toBeUndefined()
+    expect(athleteMascotOf(undefined)).toBe('atleta'); expect(athleteMascotOf('boh')).toBe('atleta'); expect(athleteMascotOf('atleta-f')).toBe('atleta-f')
+  })
+  it('la scelta del coach sopravvive a salvataggio, rilettura (cache/Drive) e unione', () => {
+    const old = mk()
+    const chosen = updateAthlete(old, { mascot: 'atleta-f' }, 'coach')
+    expect(parseDb(JSON.parse(JSON.stringify(chosen))).athlete.mascot).toBe('atleta-f')
+    const stale = { ...old, athlete: { ...old.athlete, updatedAt: '2020-01-01T00:00:00.000Z' } }
+    expect(mergeDb(stale, chosen).athlete.mascot).toBe('atleta-f')
+    expect(mergeDb(chosen, stale).athlete.mascot).toBe('atleta-f')
+  })
+  it('un valore sconosciuto in un file viene scartato', () => {
+    expect(parseDb({ athlete: { name: 'Anna', mascot: 'drago' }, sessions: [] }).athlete.mascot).toBeUndefined()
+    expect(parseDb({ athlete: { name: 'Anna' }, sessions: [] }).athlete.mascot).toBeUndefined()
+  })
+  it('anche il registro del coach conserva la scelta', () => {
+    const e = { athleteId: 'a-1', name: 'Anna', focus: '', email: null, fileId: null, addedAt: '2026-01-01T00:00:00.000Z', invitedAt: null, updatedAt: '2026-01-01T00:00:00.000Z', mascot: 'atleta-f' as const }
+    const r = parseRegistry(JSON.parse(JSON.stringify(upsertEntry(emptyRegistry(), e))))
+    expect(r.athletes[0].mascot).toBe('atleta-f')
+    expect(parseRegistry({ athletes: [{ ...e, mascot: 'x' }] }).athletes[0].mascot).toBeUndefined()
   })
 })
