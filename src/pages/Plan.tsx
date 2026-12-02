@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { ArrowUpDown, CalendarDays, ChevronLeft, ChevronRight, Copy, Plus } from 'lucide-react'
+import { ArrowUpDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus } from 'lucide-react'
 import { m } from 'framer-motion'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
 import { ImportExportSheet } from '../components/ImportExport'
 import { WorkoutRow } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
-import { EmptyState, Fixed, PageHeader, Segmented } from '../components/ui'
+import { PeriodSheet } from '../components/PeriodSheet'
+import { EmptyState, Fixed, PageHeader } from '../components/ui'
 import { DISCIPLINES } from '../lib/disciplines'
 import { addDays, addMonths, fmtDay, fmtMonth, fmtWeekRange, monthGrid, monthStart, todayISO, weekDays, weekStart } from '../lib/dates'
 import { duplicateSession, upsertSession } from '../lib/db'
@@ -18,6 +19,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const [view, setView] = useState<'week' | 'month'>('week')
   const [cursor, setCursor] = useState(initialDate ?? today)
   const [ie, setIe] = useState(false)
+  const [periodOpen, setPeriodOpen] = useState(false)
   if (!src || !db) return <PageHeader title={t('Piano')} />
 
   const start = weekStart(cursor)
@@ -41,10 +43,12 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       <SourcePicker />
 
       <div className="mb-3 space-y-3">
-        <div data-tour="plan-view"><Segmented id="plan-view" value={view} onChange={setView} options={[{ value: 'week', label: t('Settimana') }, { value: 'month', label: t('Mese') }]} /></div>
         <div className="flex items-center gap-2">
           <button className="icon-btn" onClick={() => move(-1)} aria-label={t('Precedente')}><ChevronLeft size={18} /></button>
-          <button className="btn btn-soft flex-1" onClick={() => setCursor(today)}>{t('Oggi')}</button>
+          {/* il periodo che si sta guardando; un tocco apre la scelta di settimana o mese */}
+          <button data-tour="plan-view" className="btn btn-soft flex-1 capitalize" onClick={() => setPeriodOpen(true)} aria-haspopup="dialog" aria-label={`${view === 'week' ? t('Settimana') : t('Mese')}: ${view === 'week' ? fmtWeekRange(start) : fmtMonth(cursor)}. ${t('Scegli il periodo')}`}>
+            <CalendarDays size={16} />{view === 'week' ? fmtWeekRange(start) : fmtMonth(cursor)}<ChevronDown size={16} className="text-muted" />
+          </button>
           <button className="icon-btn" onClick={() => move(1)} aria-label={t('Successiva')}><ChevronRight size={18} /></button>
         </div>
       </div>
@@ -102,6 +106,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
           <Plus size={26} />
         </m.button></Fixed>
       )}
+      <PeriodSheet open={periodOpen} view={view} cursor={cursor} today={today} onPick={(v, d) => { setView(v); setCursor(d) }} onClose={() => setPeriodOpen(false)} />
       <ImportExportSheet open={ie} onClose={() => setIe(false)} src={src} db={db} week={start} canEdit={canEdit} />
       {sheets.node}
     </div>

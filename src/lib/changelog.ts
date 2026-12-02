@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.18',
+    date: '2026-12-02',
+    title: { it: 'Il Piano mostra il periodo', en: 'The Plan shows the period' },
+    items: [
+      { it: 'Nel Piano, al posto di «Oggi», il pulsante al centro mostra la settimana o il mese che stai guardando.', en: 'In the Plan, instead of “Today”, the middle button shows the week or month you are looking at.' },
+      { it: 'Toccalo per scegliere un’altra settimana (calendario a righe) o un mese (con l’anno); lì dentro c’è anche «Oggi».', en: 'Tap it to pick another week (calendar rows) or a month (with the year); “Today” is in there too.' },
+      { it: 'Il selettore «Settimana / Mese» in alto non serve più e non c’è più.', en: 'The “Week / Month” switch at the top is no longer needed and is gone.' },
+    ],
+  },
+  {
     version: '1.0.12',
     date: '2026-12-02',
     title: { it: 'Più solida e molto più utile', en: 'Sturdier and a lot more useful' },
