@@ -42,7 +42,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
         action={<button className="icon-btn" onClick={() => setIe(true)} aria-label={t('Importa / Esporta')}><ArrowUpDown size={18} /></button>} />
       <SourcePicker />
 
-      <div className="mb-3 space-y-3">
+      <div className="mb-2">
         <div className="flex items-center gap-2">
           <button className="icon-btn" onClick={() => move(-1)} aria-label={t('Precedente')}><ChevronLeft size={18} /></button>
           {/* il periodo che si sta guardando; un tocco apre la scelta di settimana o mese */}
@@ -54,29 +54,28 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       </div>
 
       {view === 'week' ? (
-        <div className="space-y-3">
-          <>
-            <div className="card flex items-center justify-between p-4">
-              <div>
-                <p className="label !mb-0">{t('Settimana')}</p>
-                <p className="text-2xl font-extrabold">{doneCount}<span className="text-base font-semibold text-muted"> / {weekSessions.length} {t('completati')}</span></p>
-              </div>
-              {canEdit && <button data-tour="plan-copy" className="btn btn-soft" onClick={copyPrev}><Copy size={16} />{t('Copia sett. precedente')}</button>}
-            </div>
-          </>
-          {days.map((d) => {
-            const ss = db.sessions.filter((s) => s.date === d)
-            return (
-              <section key={d}>
-                <div className="mb-1.5 flex items-center justify-between px-1">
-                  <h3 className={`text-sm font-bold capitalize ${d === today ? 'text-brand' : ''}`}>{fmtDay(d)}{d === today && ` · ${t('oggi')}`}</h3>
-                  {canEdit && <button className="icon-btn !min-h-8 !min-w-8 !p-1.5" onClick={() => sheets.openNew(d)} aria-label={t('Aggiungi allenamento')}><Plus size={16} /></button>}
-                </div>
-                {ss.length ? <div className="space-y-2">{ss.map((s) => <WorkoutRow key={s.id} s={s} groupMembers={members} onClick={() => sheets.openDetail(s)} />)}</div>
-                  : <p className="px-1 text-xs text-muted">{t('Riposo')}</p>}
-              </section>
-            )
-          })}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <p className="text-sm font-bold">{doneCount}<span className="font-semibold text-muted"> / {weekSessions.length} {t('completati')}</span></p>
+            {canEdit && <button data-tour="plan-copy" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={copyPrev}><Copy size={14} />{t('Copia sett. precedente')}</button>}
+          </div>
+          <div className="card overflow-hidden">
+            {days.map((d) => {
+              const ss = db.sessions.filter((s) => s.date === d)
+              return (
+                <section key={d} className="border-t border-line/70 first:border-t-0">
+                  <div className={`flex items-center justify-between gap-2 px-3 py-1 ${d === today ? 'bg-brand/10' : 'bg-bg/70'}`}>
+                    <h3 className={`text-xs font-bold capitalize ${d === today ? 'text-brand' : ''}`}>
+                      {fmtDay(d)}{d === today && ` · ${t('oggi')}`}
+                      {!ss.length && <span className="ml-2 font-medium normal-case text-muted">{t('Riposo')}</span>}
+                    </h3>
+                    {canEdit && <button className="icon-btn !min-h-7 !min-w-7 !p-1" onClick={() => sheets.openNew(d)} aria-label={t('Aggiungi allenamento')}><Plus size={15} /></button>}
+                  </div>
+                  {ss.length > 0 && <div className="divide-y divide-line/60">{ss.map((s) => <WorkoutRow key={s.id} flat s={s} groupMembers={members} onClick={() => sheets.openDetail(s)} />)}</div>}
+                </section>
+              )
+            })}
+          </div>
           {!weekSessions.length && <EmptyState icon={CalendarDays} title={t('Settimana libera')} text={canEdit ? t('Aggiungi un allenamento o importa un piano JSON.') : t('Il tuo coach non ha ancora programmato questa settimana.')} />}
         </div>
       ) : (

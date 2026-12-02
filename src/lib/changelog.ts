@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.19',
+    date: '2026-12-02',
+    title: { it: 'Schermate più raccolte', en: 'Tighter screens' },
+    items: [
+      { it: 'Il Piano è più compatto: la settimana è un’unica lista, con una fascia per ogni giorno e gli allenamenti in righe sottili. Ne vedi molti di più senza scorrere.', en: 'The Plan is tighter: the week is a single list, with a band for each day and workouts in slim rows. You see a lot more without scrolling.' },
+      { it: 'Anche «Oggi» occupa meno spazio: scheda dell’allenamento, esercizi e striscia della settimana più raccolti.', en: '“Today” also takes less room: the workout card, exercises and week strip are more compact.' },
+    ],
+  },
+  {
     version: '1.0.18',
     date: '2026-12-02',
     title: { it: 'Il Piano mostra il periodo', en: 'The Plan shows the period' },

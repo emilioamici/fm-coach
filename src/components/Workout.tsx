@@ -26,9 +26,9 @@ const detailPills = (b: WorkoutBlock): string[] => {
 
 function BlockItem({ b, tag, onTimer }: { b: WorkoutBlock; tag?: string; onTimer?: () => void }) {
   return (
-    <div className="rounded-2xl bg-bg p-3">
+    <div className="rounded-xl bg-bg px-2.5 py-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold">
+        <p className="text-sm font-semibold">
           {tag && <span className="mr-1.5 rounded-md bg-brand/15 px-1.5 py-0.5 text-[11px] font-bold text-brand">{tag}</span>}
           {b.title || t('Senza titolo')}
         </p>
@@ -38,21 +38,21 @@ function BlockItem({ b, tag, onTimer }: { b: WorkoutBlock; tag?: string; onTimer
           </span>
         )}
         {onTimer && (
-          <button type="button" className="icon-btn !min-h-9 !min-w-9 shrink-0 !text-brand" aria-label={`${t('Timer')}: ${b.title || t('Senza titolo')}`} onClick={onTimer}>
-            <Timer size={18} />
+          <button type="button" className="icon-btn !min-h-8 !min-w-8 !p-1 shrink-0 !text-brand" aria-label={`${t('Timer')}: ${b.title || t('Senza titolo')}`} onClick={onTimer}>
+            <Timer size={16} />
           </button>
         )}
       </div>
       {detailPills(b).length > 0 && (
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <div className="mt-1 flex flex-wrap gap-1">
           {detailPills(b).map((p, i) => (
-            <span key={i} className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs font-semibold">
+            <span key={i} className="rounded-full border border-line bg-surface px-2 py-px text-xs font-semibold">
               {p}
             </span>
           ))}
         </div>
       )}
-      {b.notes && <p className="mt-1.5 text-xs text-muted whitespace-pre-wrap">{b.notes}</p>}
+      {b.notes && <p className="mt-1 text-xs text-muted whitespace-pre-wrap">{b.notes}</p>}
     </div>
   )
 }
@@ -60,14 +60,14 @@ function BlockItem({ b, tag, onTimer }: { b: WorkoutBlock; tag?: string; onTimer
 /** `onTimer` (facoltativo): mostra un timer per ogni esercizio e per ogni superset; riceve gli id dei blocchi da cronometrare. */
 export function BlockList({ blocks, onTimer }: { blocks: WorkoutBlock[]; onTimer?: (blockIds: string[]) => void }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {PHASE_ORDER.map((ph) => {
         const list = blocks.filter((b) => b.phase === ph)
         if (!list.length) return null
         return (
           <div key={ph}>
             <p className="label">{t(PHASES[ph])}</p>
-            <ul className="space-y-2">
+            <ul className="space-y-1.5">
               {groupBlocks(list).map((g, gi) =>
                 g.length === 1 ? (
                   <li key={g[0].id}><BlockItem b={g[0]} onTimer={onTimer && (() => onTimer([g[0].id]))} /></li>
@@ -154,10 +154,10 @@ export function AttendanceBox({
   }
 
   return (
-    <div className="space-y-2 rounded-2xl border border-line bg-surface p-3">
-      <div className="flex items-center justify-between">
+    <div className="space-y-1.5 rounded-xl border border-line bg-surface px-2.5 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-1">
         <div className="flex items-center gap-1.5 text-sm font-bold">
-          <Users size={16} className="text-brand" />
+          <Users size={15} className="text-brand" />
           <span>{t('Registro presenze')}</span>
           <Badge className="ml-1 bg-brand/10 font-semibold text-brand">
             {count}/{members.length} {t('presenti')}
@@ -174,7 +174,7 @@ export function AttendanceBox({
           </div>
         )}
       </div>
-      <div className="flex flex-wrap gap-1.5 pt-1">
+      <div className="flex flex-wrap gap-1">
         {members.map((m) => {
           const isPresent = presentSet.has(m)
           return (
@@ -183,7 +183,7 @@ export function AttendanceBox({
               type="button"
               disabled={!canEdit || !onChange}
               onClick={() => toggle(m)}
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs transition-colors ${
                 isPresent
                   ? 'border border-brand/40 bg-brand/15 font-semibold text-brand'
                   : 'border border-line bg-bg text-muted'
@@ -203,10 +203,13 @@ export function WorkoutRow({
   s,
   onClick,
   groupMembers,
+  flat,
 }: {
   s: WorkoutSession
   onClick: () => void
   groupMembers?: string[]
+  /** riga piatta per liste compatte (senza riquadro proprio) */
+  flat?: boolean
 }) {
   const d = DISCIPLINES[s.discipline]
   const Icon = d.icon
@@ -214,12 +217,12 @@ export function WorkoutRow({
   const presentCount = s.attendance ? s.attendance.length : 0
 
   return (
-    <button onClick={onClick} className="card flex w-full items-center gap-3 p-3 text-left transition-transform active:scale-[0.98]">
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${d.badge}`}>
-        <Icon size={20} />
+    <button onClick={onClick} className={flat ? 'flex w-full items-center gap-3 px-3 py-2 text-left active:bg-bg' : 'card flex w-full items-center gap-3 p-3 text-left transition-transform active:scale-[0.98]'}>
+      <span className={`flex shrink-0 items-center justify-center ${flat ? 'h-8 w-8 rounded-xl' : 'h-10 w-10 rounded-2xl'} ${d.badge}`}>
+        <Icon size={flat ? 16 : 20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{s.title || t('Senza titolo')}</span>
+        <span className={`block truncate font-semibold ${flat ? 'text-sm' : ''}`}>{s.title || t('Senza titolo')}</span>
         <span className="flex items-center gap-2 truncate text-xs text-muted">
           <span>{t(d.label)}</span>
           {hasMembers && (
