@@ -129,10 +129,21 @@ export interface RegistryEntry {
   mascot?: AthleteMascotId
 }
 
+/** Modello di allenamento riutilizzabile (sta nel registro del coach, quindi si ritrova su ogni suo dispositivo): una sessione senza data né registro. */
+export interface WorkoutTemplate {
+  id: string
+  name: string
+  discipline: Discipline
+  coachNotes: string
+  blocks: WorkoutBlock[]
+  updatedAt: string
+}
+
 export interface CoachRegistry {
   schemaVersion: number
   coachName: string
   athletes: RegistryEntry[]
+  templates: WorkoutTemplate[]
   deleted: Record<string, string>
   updatedAt: string
 }

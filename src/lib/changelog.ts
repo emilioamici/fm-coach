@@ -18,6 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { it: 'Su Android e iPhone l’app ti propone di aggiungerla alla schermata Home (con il tasto «Installa» o le istruzioni passo passo), anche da Impostazioni.', en: 'On Android and iPhone the app suggests adding itself to your Home Screen (with an “Install” button or step-by-step instructions), also from Settings.' },
       { it: 'Più PDF da stampare: il piano completo o la sola settimana, con o senza feedback e RPE degli atleti; il registro presenze dei gruppi; il singolo allenamento.', en: 'More PDFs to print: the whole plan or just one week, with or without athletes’ feedback and RPE; the attendance register for groups; a single workout.' },
       { it: 'Dal dettaglio di un allenamento puoi mandarlo su WhatsApp (o copiarne il testo) con un tocco.', en: 'From a workout’s detail you can send it on WhatsApp (or copy its text) with one tap.' },
+      { it: 'Modelli di allenamento: dal dettaglio di un allenamento «Salva come modello», poi «Da modello» quando ne crei uno nuovo. I modelli ti seguono su tutti i tuoi dispositivi.', en: 'Workout templates: from a workout’s detail choose “Save as template”, then “From template” when you create a new one. Templates follow you across all your devices.' },
       { it: 'Quando esce una versione nuova compare l’avviso «Nuova versione disponibile»: aggiorni tu, quando vuoi, anche dopo un allenamento.', en: 'When a new version comes out you see “New version available”: you update when you want, even after a workout.' },
     ],
   },

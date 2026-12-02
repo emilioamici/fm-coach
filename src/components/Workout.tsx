@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Timer, Trash2, Users, X, Loader2, Download } from 'lucide-react'
+import { BookmarkPlus, BookMarked, Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Timer, Trash2, Users, X, Loader2, Download } from 'lucide-react'
 import { t } from '../i18n'
 import { DISCIPLINES, DISCIPLINE_ORDER, FEELS, PHASES, PHASE_ORDER, STATUS_BADGE, STATUS_LABEL } from '../lib/disciplines'
 import { fmtLong } from '../lib/dates'
 import { parseNum } from '../lib/files'
 import { uid } from '../lib/ids'
+import { applyTemplate } from '../lib/db'
 import { groupBlocks } from '../lib/timer'
 import { EXERCISE_CATEGORIES, searchExercises, type ExerciseCategory, type ExerciseItem } from '../lib/exercises'
-import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession } from '../types'
+import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession, WorkoutTemplate } from '../types'
+import { TemplatePickerSheet } from './TemplateSheets'
 import { Badge, Confirm, Field, Segmented, Sheet } from './ui'
 
 // ---------- visualizzazione ----------
@@ -251,6 +253,8 @@ interface DetailProps {
   groupMembers?: string[]
   onAttendanceChange?: (attendance: string[]) => void
   onStartTimer?: (s: WorkoutSession, blockIds?: string[]) => void
+  /** coach: salva l'allenamento come modello riutilizzabile */
+  onSaveTemplate?: (s: WorkoutSession) => void
   /** condivisione dell'allenamento: testo per WhatsApp, copia del testo, PDF da stampare */
   share?: { whatsapp: (s: WorkoutSession) => void; copy: (s: WorkoutSession) => void; pdf: (s: WorkoutSession) => void; pdfBusy: boolean; pdfReady: boolean; pdfSave: () => void }
 }
@@ -267,6 +271,7 @@ export function WorkoutDetail({
   groupMembers,
   onAttendanceChange,
   onStartTimer,
+  onSaveTemplate,
   share,
 }: DetailProps) {
   const [ask, setAsk] = useState(false)
@@ -360,6 +365,11 @@ export function WorkoutDetail({
                   <Trash2 size={16} />
                 </button>
               </div>
+            )}
+            {canEdit && onSaveTemplate && s.blocks.length > 0 && (
+              <button className="btn btn-ghost w-full" onClick={() => onSaveTemplate(s)}>
+                <BookmarkPlus size={16} />{t('Salva come modello')}
+              </button>
             )}
           </div>
         )}
@@ -491,9 +501,11 @@ interface EditorProps {
   onSave: (s: WorkoutSession) => void
   suggestions: string[]
   groupMembers?: string[]
+  templates?: WorkoutTemplate[]
+  onDeleteTemplate?: (id: string) => void
 }
 
-export function WorkoutEditor({ open, initial, onClose, onSave, suggestions, groupMembers }: EditorProps) {
+export function WorkoutEditor({ open, initial, onClose, onSave, suggestions, groupMembers, templates, onDeleteTemplate }: EditorProps) {
   return (
     <Sheet
       open={open}
@@ -508,6 +520,8 @@ export function WorkoutEditor({ open, initial, onClose, onSave, suggestions, gro
           onClose={onClose}
           suggestions={suggestions}
           groupMembers={groupMembers}
+          templates={templates}
+          onDeleteTemplate={onDeleteTemplate}
         />
       )}
     </Sheet>
@@ -529,14 +543,19 @@ function EditorForm({
   onClose,
   suggestions,
   groupMembers,
+  templates,
+  onDeleteTemplate,
 }: {
   initial: WorkoutSession
   onSave: (s: WorkoutSession) => void
   onClose: () => void
   suggestions: string[]
   groupMembers?: string[]
+  templates?: WorkoutTemplate[]
+  onDeleteTemplate?: (id: string) => void
 }) {
   const [s, setS] = useState<WorkoutSession>(initial)
+  const [tplOpen, setTplOpen] = useState(false)
   const [showSug, setShowSug] = useState(false)
   const [pickerPhase, setPickerPhase] = useState<WorkoutBlock['phase'] | null>(null)
 
@@ -614,6 +633,13 @@ function EditorForm({
 
   return (
     <div className="space-y-4 pb-2 w-full max-w-full overflow-x-hidden">
+      {/* «Da modello»: solo su un allenamento ancora vuoto (non sovrascrive nulla) */}
+      {(templates?.length ?? 0) > 0 && s.blocks.length === 0 && !s.title.trim() && (
+        <button type="button" className="btn btn-soft w-full" onClick={() => setTplOpen(true)}>
+          <BookMarked size={16} />{t('Da modello')}
+        </button>
+      )}
+      <TemplatePickerSheet open={tplOpen} templates={templates ?? []} onPick={(tpl) => setS(applyTemplate(s, tpl))} onDelete={onDeleteTemplate} onClose={() => setTplOpen(false)} />
       <div className="relative">
         <Field label={t('Titolo')}>
           <input

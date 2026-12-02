@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry } from './db'
+import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate } from './db'
 import { sampleDb } from './sample'
 import { athleteMascotOf, parseMascot } from './mascots'
 
@@ -145,5 +145,74 @@ describe('mascotte dell’atleta', () => {
     const r = parseRegistry(JSON.parse(JSON.stringify(upsertEntry(emptyRegistry(), e))))
     expect(r.athletes[0].mascot).toBe('atleta-f')
     expect(parseRegistry({ athletes: [{ ...e, mascot: 'x' }] }).athletes[0].mascot).toBeUndefined()
+  })
+})
+
+describe('modelli di allenamento', () => {
+  const sess = () => {
+    const base = blankSession('2026-03-02', 'coach')
+    return { ...base, title: 'Forza & Core', discipline: 'strength' as const, coachNotes: 'Controllo', status: 'done' as const, attendance: ['A'],
+      feedback: { rpe: 7, loggedAt: 'x' },
+      blocks: [
+        { id: 'b1', phase: 'main' as const, title: 'Squat', sets: '4', reps: '6', supersetId: 'ss1' },
+        { id: 'b2', phase: 'main' as const, title: 'Trazioni', sets: '4', reps: '6', supersetId: 'ss1' },
+        { id: 'b3', phase: 'cooldown' as const, title: 'Stretching' },
+      ] }
+  }
+  it('un allenamento diventa un modello senza data, stato, feedback né presenze, con id nuovi', () => {
+    const s = sess(); const tpl = templateFromSession(s, '  Forza standard ')
+    expect(tpl.name).toBe('Forza standard'); expect(tpl.id).toMatch(/^tpl-/); expect(tpl.blocks.length).toBe(3)
+    expect(tpl.blocks.map((b) => b.id)).not.toContain('b1')
+    expect(JSON.stringify(tpl)).not.toMatch(/feedback|attendance|2026-03-02|"status"/)
+    expect(tpl.blocks[0].supersetId).toBe(tpl.blocks[1].supersetId); expect(tpl.blocks[0].supersetId).not.toBe('ss1')
+  })
+  it('applicato a un allenamento nuovo copia titolo, disciplina, note e blocchi (id nuovi), tenendo la data', () => {
+    const tpl = templateFromSession(sess(), 'Forza standard')
+    const fresh = blankSession('2026-04-10', 'coach')
+    const a = applyTemplate(fresh, tpl); const b = applyTemplate(fresh, tpl)
+    expect(a.date).toBe('2026-04-10'); expect(a.id).toBe(fresh.id); expect(a.title).toBe('Forza standard'); expect(a.discipline).toBe('strength'); expect(a.coachNotes).toBe('Controllo')
+    expect(a.blocks.map((x) => x.title)).toEqual(['Squat', 'Trazioni', 'Stretching'])
+    expect(a.blocks.map((x) => x.id)).not.toEqual(b.blocks.map((x) => x.id)) // ogni applicazione ha id propri
+    expect(a.blocks[0].supersetId).toBe(a.blocks[1].supersetId); expect(a.blocks[0].supersetId).not.toBe(b.blocks[0].supersetId)
+  })
+  it('cloneBlocks tiene separati i superset diversi', () => {
+    const c = cloneBlocks([{ id: 'a', phase: 'main', title: '1', supersetId: 'x' }, { id: 'b', phase: 'main', title: '2', supersetId: 'x' }, { id: 'c', phase: 'main', title: '3', supersetId: 'y' }])
+    expect(c[0].supersetId).toBe(c[1].supersetId); expect(c[2].supersetId).not.toBe(c[0].supersetId)
+  })
+  it('lettura con validazione: nome obbligatorio, disciplina e blocchi corretti, valori strani scartati', () => {
+    expect(parseTemplate({ id: 't1', name: '  ', blocks: [] })).toBeNull()
+    expect(parseTemplate({ name: 'x' })).toBeNull(); expect(parseTemplate('x')).toBeNull()
+    const t = parseTemplate({ id: 't1', name: 'A'.repeat(200), discipline: 'drago', blocks: [{ title: 'ok', phase: 'main' }, 7, null] })!
+    expect(t.name.length).toBe(80); expect(t.discipline).toBe('strength'); expect(t.blocks.length).toBe(1)
+  })
+  it('sopravvive al salvataggio/rilettura del registro; un registro vecchio senza modelli si legge come vuoto', () => {
+    const r = upsertTemplate(emptyRegistry(), templateFromSession(sess(), 'M1'))
+    const back = parseRegistry(JSON.parse(JSON.stringify(r)))
+    expect(back.templates.map((x) => x.name)).toEqual(['M1']); expect(back.templates[0].blocks.length).toBe(3)
+    expect(parseRegistry({ athletes: [] }).templates).toEqual([])
+  })
+  it('unione tra dispositivi: i modelli di entrambi restano, vince l’ultima modifica; la cancellazione vale per tutti', async () => {
+    const t1 = templateFromSession(sess(), 'M1'); const t2 = templateFromSession(sess(), 'M2')
+    const A = upsertTemplate(emptyRegistry(), t1); await wait()
+    const B = upsertTemplate(emptyRegistry(), t2)
+    const m = mergeRegistry(A, B)
+    expect(m.templates.map((x) => x.name).sort()).toEqual(['M1', 'M2'])
+    await wait(); const renamed = upsertTemplate(A, { ...t1, name: 'M1 nuovo' })
+    expect(mergeRegistry(m, renamed).templates.find((x) => x.id === t1.id)!.name).toBe('M1 nuovo')
+    // il dispositivo B cancella M1: un dispositivo vecchio che ce l'ha ancora non la fa riapparire
+    await wait(); const withoutM1 = removeTemplate(m, t1.id)
+    expect(mergeRegistry(withoutM1, A).templates.map((x) => x.name)).toEqual(['M2'])
+    expect(mergeRegistry(A, withoutM1).templates.map((x) => x.name)).toEqual(['M2'])
+  })
+  it('un file scritto da un client vecchio (senza il campo modelli) non cancella i modelli già presenti', () => {
+    const local = upsertTemplate(emptyRegistry(), templateFromSession(sess(), 'M1'))
+    const staleRemote = parseRegistry({ athletes: [], coachName: '', updatedAt: '2099-01-01T00:00:00.000Z' }) // più recente, ma senza modelli
+    expect(mergeRegistry(local, staleRemote).templates.map((x) => x.name)).toEqual(['M1'])
+  })
+  it('upsert dello stesso id aggiorna, non duplica; il limite massimo vale', () => {
+    const t = templateFromSession(sess(), 'M1')
+    expect(upsertTemplate(upsertTemplate(emptyRegistry(), t), { ...t, name: 'M1b' }).templates.map((x) => x.name)).toEqual(['M1b'])
+    let r = emptyRegistry(); for (let i = 0; i < 105; i++) r = upsertTemplate(r, { ...t, id: 'tpl-' + i, name: 'M' + i })
+    expect(r.templates.length).toBe(100)
   })
 })
