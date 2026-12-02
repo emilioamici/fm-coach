@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Github, Info, Instagram, Link2, Linkedin, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Github, Info, Instagram, Link2, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
+import { LinkedinFilled } from '../components/BrandIcons'
 import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
 import { Mascot } from '../components/Mascot'
@@ -19,7 +20,7 @@ import { isIos, isStandalone, pushSupported } from '../services/pushService'
 import { saveWorkerCfg, vapidKey, workerUrl } from '../services/workerService'
 import type { UserRole } from '../types'
 
-const ABOUT_ICONS: Record<AboutLinkId, LucideIcon> = { linkedin: Linkedin, instagram: Instagram, github: Github }
+const ABOUT_ICONS: Record<AboutLinkId, ComponentType<{ size?: string | number; className?: string }>> = { linkedin: LinkedinFilled, instagram: Instagram, github: Github }
 
 export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () => void; onOpenNews?: () => void }) {
   const { e, src, db } = useActive()
