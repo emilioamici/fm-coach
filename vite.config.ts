@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -17,8 +18,13 @@ const coachHashes = (mode: string) =>
     .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
     .map((e) => createHash('sha256').update(e).digest('hex'))
 
+// jsPDF importa a richiesta html2canvas, dompurify e canvg (conversione di HTML/SVG): non li usiamo e peserebbero centinaia di KB
+// in più nella build (e nella cache offline), quindi li sostituiamo con un modulo vuoto.
+const emptyModule = fileURLToPath(new URL('./src/lib/emptyModule.ts', import.meta.url))
+
 export default defineConfig(({ mode }) => ({
   base,
+  resolve: { alias: { html2canvas: emptyModule, dompurify: emptyModule, canvg: emptyModule } },
   define: { __COACH_HASHES__: JSON.stringify(coachHashes(mode)), __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     react(),

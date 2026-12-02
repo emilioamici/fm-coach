@@ -11,8 +11,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.0.9',
     date: '2026-12-02',
-    title: { it: 'Mascotte: Ragazzo e Ragazza', en: 'Mascots: Boy and Girl' },
+    title: { it: 'Piano in PDF e mascotte Ragazzo e Ragazza', en: 'Plan as a PDF, and Boy and Girl mascots' },
     items: [
+      { it: 'Nuovo: da Importa / Esporta puoi creare un PDF del piano completo, ordinato per settimane e pronto da stampare.', en: 'New: from Import / Export you can create a PDF of the whole plan, organised by week and ready to print.' },
       { it: 'Nella scelta della mascotte dell’atleta le due voci ora si chiamano «Ragazzo» e «Ragazza».', en: 'When choosing the athlete’s mascot, the two options are now called “Boy” and “Girl”.' },
     ],
   },
