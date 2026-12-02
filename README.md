@@ -53,10 +53,10 @@ L'app chiede **solo** lo scope `https://www.googleapis.com/auth/drive.file`: ved
 2. **API e servizi → Libreria** → abilita **Google Drive API** e **Google Picker API**.
 3. **API e servizi → Schermata consenso OAuth** (Google Auth Platform): tipo *Esterno*; nome app, email di supporto; in *Accesso ai dati* aggiungi lo scope `.../auth/drive.file` (non sensibile: non richiede verifica). Aggiungi come **utenti di prova** i tuoi account (e quelli di coach/atleti) finché l'app è in modalità *Testing*. **Attenzione:** in modalità *Testing* Google fa scadere il token di rinnovo dopo **7 giorni**, quindi l'accesso persistente del Worker non dura. Per la persistenza vera passa l'app in **Produzione** (*Pubblico → Pubblica app*): con il solo scope `drive.file` non serve nessuna verifica. *Non caricare un logo*: obbligherebbe alla verifica dell'app.
 4. **Credenziali → Crea credenziali → ID client OAuth** → tipo **Applicazione web**. In **Origini JavaScript autorizzate** aggiungi:
-   - `https://<tuo-utente>.github.io` (solo schema + dominio, **senza** percorso)
+   - `https://fm-coach.it` (o `https://<tuo-utente>.github.io`): solo schema + dominio, **senza** percorso
    - `http://localhost:5173` per lo sviluppo.
    Copia il **Client ID** (è pubblico).
-5. **Credenziali → Crea credenziali → Chiave API**: copiala e **limitala** (restrizione per sito web: `https://<tuo-utente>.github.io/*` e `http://localhost:5173/*`; restrizione API: *Google Picker API*).
+5. **Credenziali → Crea credenziali → Chiave API**: copiala e **limitala** (restrizione per sito web: `https://fm-coach.it/*` e `http://localhost:5173/*`; restrizione API: *Google Picker API*).
 6. Il **numero del progetto** (Console → Impostazioni progetto) è l'`APP_ID` del Picker.
 
 > Il Picker (API key + App ID) serve **solo** se non usi il ponte del Worker. Senza, la modalità Solo Atleta e il coach funzionano comunque.
@@ -66,7 +66,7 @@ L'errore viene da Google, non dall'app: la chiave API della build non è accetta
 1. **Variabile giusta**: `VITE_GOOGLE_API_KEY` in GitHub → Settings → Secrets and variables → Actions → **Variables** (non Secrets), senza spazi o a capo, e il deploy rifatto dopo averla salvata. Deve essere la *chiave API* (inizia per `AIza…`), non il Client ID.
 2. **Stesso progetto**: la chiave API, il Client ID e l'App ID (numero del progetto) devono essere dello **stesso** progetto Google Cloud.
 3. **API abilitata**: nel progetto devono essere abilitate **Google Picker API** e **Google Drive API** (API e servizi → Libreria).
-4. **Restrizioni della chiave**: *Restrizioni applicazione* → *Siti web* con `https://<tuo-utente>.github.io/*` (con `/*` finale, senza il nome del repository nell'origine); *Restrizioni API* → *Google Picker API* (provando, anche senza restrizioni per escludere questa causa). Dopo la modifica Google impiega qualche minuto.
+4. **Restrizioni della chiave**: *Restrizioni applicazione* → *Siti web* con `https://fm-coach.it/*` (con `/*` finale); *Restrizioni API* → *Google Picker API* (provando, anche senza restrizioni per escludere questa causa). Dopo la modifica Google impiega qualche minuto.
 5. **Cache dell'app**: dopo un nuovo deploy chiudi e riapri l'app (o aggiorna la pagina) per scaricare la versione nuova.
 Con il ponte del Worker attivo non serve nulla di tutto questo.
 
@@ -104,8 +104,14 @@ I flussi coach → invito → atleta → feedback → offline (`e2e/drive-flow.c
 
 1. Su GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Imposta le tre variabili (sopra).
-3. Fai push su `main`: `.github/workflows/deploy.yml` esegue test e build (con `BASE_PATH=/<nome-repo>/`, letto da `vite.config.ts`) e pubblica. L'indirizzo sarà `https://<utente>.github.io/<nome-repo>/`.
+3. Fai push su `main`: `.github/workflows/deploy.yml` esegue test e build (con `BASE_PATH=/`, letto da `vite.config.ts`) e pubblica. L'indirizzo è il dominio personalizzato **`https://fm-coach.it/`** (vedi sotto); senza dominio personalizzato sarebbe `https://<utente>.github.io/<nome-repo>/` e `BASE_PATH` andrebbe impostato a `/<nome-repo>/` nel workflow.
 4. Su iPhone: Safari → Condividi → **Aggiungi alla schermata Home**.
+
+### Dominio personalizzato (fm-coach.it, registrato su Register.it)
+1. **DNS su Register.it** (zona DNS del dominio, TTL basso): quattro record `A` su `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; quattro `AAAA` su `@` → `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`; un `CNAME` `www` → `<utente>.github.io`. Elimina record `A`/`AAAA` preesistenti e reindirizzamenti web di Register.it.
+2. **GitHub → Settings → Pages → Custom domain**: `fm-coach.it`, poi **Enforce HTTPS** quando il certificato è pronto. Con il deploy da GitHub Actions non serve il file `CNAME`.
+3. **Google Cloud**: aggiungi `https://fm-coach.it` alle *Origini JavaScript autorizzate* del client OAuth (e alle restrizioni della chiave API, se la usi). Con il Worker: `ALLOWED_ORIGINS` deve includere `https://fm-coach.it` (poi `npx wrangler deploy`).
+4. Chi aveva aggiunto l'app alla schermata Home dal vecchio indirizzo `github.io` deve rimuoverla e riaggiungerla.
 
 ## Import / export del piano
 
