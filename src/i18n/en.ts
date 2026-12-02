@@ -652,7 +652,6 @@ export const en: Record<string, string> = {
   "Cosa è cambiato negli ultimi aggiornamenti": "What changed in the latest updates",
   "Versione {v}": "Version {v}",
   "Ho capito": "Got it",
-  "FM Coach · versione {v}": "FM Coach · version {v}",
   "Aggiungi l’app alla schermata Home": "Add the app to your Home Screen",
   "Si apre con un tocco, a schermo intero e anche senza connessione. Su iPhone serve anche per ricevere le notifiche.": "It opens with one tap, full screen and even offline. On iPhone it is also required to receive notifications.",
   "iPhone e iPad": "iPhone and iPad",
@@ -686,4 +685,7 @@ export const en: Record<string, string> = {
   "Salva o condividi il PDF": "Save or share the PDF",
   "Non c’è ancora nessun allenamento da stampare.": "There are no workouts to print yet.",
   "Non sono riuscito a creare il PDF. Riprova.": "Could not create the PDF. Try again.",
+  "Info sull’app": "About the app",
+  "Creata da": "Created by",
+  "L’app ufficiale del Coach Francesco Marziali": "The official app of Coach Francesco Marziali",
 }

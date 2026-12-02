@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.10',
+    date: '2026-12-02',
+    title: { it: 'Info sull’app', en: 'About the app' },
+    items: [
+      { it: 'In Impostazioni c’è la nuova sezione «Info sull’app»: versione, novità e i riferimenti di chi l’ha creata.', en: 'Settings now has a new “About the app” section: version, what’s new and details about its creator.' },
+      { it: 'Da lì puoi aprire il profilo dell’autore e la pagina GitHub del progetto.', en: 'From there you can open the author’s profile and the project’s GitHub page.' },
+    ],
+  },
+  {
     version: '1.0.9',
     date: '2026-12-02',
     title: { it: 'Piano in PDF e mascotte Ragazzo e Ragazza', en: 'Plan as a PDF, and Boy and Girl mascots' },
