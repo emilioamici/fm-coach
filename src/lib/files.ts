@@ -1,3 +1,26 @@
+import { detectPlatform } from './walkthrough'
+
+/** Scarica un file generato nel browser. */
+export const downloadBlob = (name: string, blob: Blob) => {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = name
+  document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 4000)
+}
+/** Su telefono/tablet apre il foglio di condivisione (Stampa, Salva su File…), dove il download di un blob è inaffidabile; altrove scarica. */
+export const savePdf = async (name: string, blob: Blob): Promise<void> => {
+  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
+  if (detectPlatform() !== 'other') {
+    try {
+      const file = new File([blob], name, { type: 'application/pdf' })
+      if (nav.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return }
+    } catch (e) {
+      if ((e as DOMException)?.name === 'AbortError') return // l'utente ha chiuso il foglio di condivisione
+    }
+  }
+  downloadBlob(name, blob)
+}
 export const downloadJSON = (name: string, data: unknown) => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
   const a = document.createElement('a')
