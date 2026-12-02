@@ -101,11 +101,26 @@ export interface DbMeta {
   revision: number
 }
 
+/** Una misurazione/test fisico (salto, sprint, massimale…): un valore a una data, per costruire lo storico e il grafico. */
+export interface Measurement {
+  id: string
+  date: string // AAAA-MM-GG
+  /** id di una misura predefinita (cmj, squat…) oppure «custom» con `label` e `unit` scelti dal coach */
+  metric: string
+  label?: string
+  unit?: string
+  value: number
+  note?: string
+  updatedAt: string
+}
+
 export interface TrainingPlanDatabase {
   schemaVersion: number
   meta: DbMeta
   athlete: AthleteProfile
   sessions: WorkoutSession[]
+  /** test e misurazioni (campo facoltativo: i file e i client più vecchi non lo conoscono e lo ignorano) */
+  measurements?: Measurement[]
   deleted: Record<string, string> // lapidi: id → data di eliminazione
 }
 

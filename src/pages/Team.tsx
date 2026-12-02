@@ -13,6 +13,7 @@ import { focusText } from '../lib/labels'
 import { ManageAthleteSheet, NewAthleteSheet } from '../components/AthleteSheets'
 import { GroupDetailSheet, MemberHistorySheet } from '../components/GroupHistorySheets'
 import { ImportExportSheet } from '../components/ImportExport'
+import { MeasurementsPanel } from '../components/MeasurementsPanel'
 import { SourcePicker, SyncBadge, useActive } from '../components/common'
 import { WorkoutDetail, WorkoutRow } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
@@ -20,7 +21,7 @@ import { Badge, EmptyState, PageHeader, Segmented } from '../components/ui'
 import { getGroupColor, getGroupIcon } from '../lib/branding'
 import { FEELS } from '../lib/disciplines'
 import { addDays, fmtDay, todayISO, weekStart } from '../lib/dates'
-import { lastCompleted, periodStats } from '../lib/db'
+import { lastCompleted, newMeasurement, periodStats, removeMeasurement, upsertMeasurement } from '../lib/db'
 import { useEngine } from '../state/store'
 import type { TrainingPlanDatabase, WorkoutSession } from '../types'
 
@@ -372,7 +373,7 @@ const sessionsLogged = (db: TrainingPlanDatabase) =>
   db.sessions.filter((s) => s.status === 'done' || s.status === 'partial')
 
 function Progress() {
-  const { src, db, canEdit, canLog, members } = useActive()
+  const { e, src, db, canEdit, canLog, members } = useActive()
   const sheets = useWorkoutSheets(src, db, canEdit, canLog)
   const [period, setPeriod] = useState<'week' | 'month'>('week')
   if (!src || !db) return <PageHeader title={t('Progressi')} />
@@ -442,6 +443,19 @@ function Progress() {
             </p>
           )}
         </section>
+        {db.athlete.targetKind !== 'group' && ((db.measurements?.length ?? 0) > 0 || canEdit) && (
+          <section>
+            <h3 className="mb-2 px-1 font-bold">{t('Test e misurazioni')}</h3>
+            <div className="card p-3">
+              <MeasurementsPanel
+                measurements={db.measurements ?? []}
+                editable={canEdit}
+                onAdd={(m) => e.mutate(src.id, (d) => upsertMeasurement(d, newMeasurement(m), e.by()))}
+                onRemove={(id) => e.mutate(src.id, (d) => removeMeasurement(d, id, e.by()))}
+              />
+            </div>
+          </section>
+        )}
         <section>
           <h3 className="mb-2 px-1 font-bold">{t('Storico allenamenti')}</h3>
           {history.length ? (

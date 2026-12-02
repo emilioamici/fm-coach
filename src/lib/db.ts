@@ -1,6 +1,7 @@
 import type {
   AthleteProfile, CoachRegistry, DbMeta, RegistryEntry, ScheduleSlot, SessionStatus, TargetKind, TrainingPlanDatabase,
-  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate } from '../types'
+  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate, Measurement } from '../types'
+import { CUSTOM_METRIC, isIsoDate, MAX_MEASUREMENTS, METRICS } from './measurements'
 import { parseMascot } from './mascots'
 import { T } from '../i18n'
 import { uid } from './ids'
@@ -86,6 +87,26 @@ export const parseBlock = (raw: unknown): WorkoutBlock | null => {
     equipment: opt(raw.equipment), supersetId: opt(raw.supersetId),
   }
 }
+
+/** Una misurazione letta da un file: data valida, valore numerico, misura nota o personalizzata con nome; altrimenti si scarta. */
+export const parseMeasurement = (raw: unknown): Measurement | null => {
+  if (!isObj(raw) || !str(raw.id) || !isIsoDate(raw.date)) return null
+  const value = num(raw.value)
+  if (value === undefined || !Number.isFinite(value) || Math.abs(value) > 1e6) return null
+  const metric = str(raw.metric).trim().slice(0, 30)
+  const label = str(raw.label).trim().slice(0, 40), unit = str(raw.unit).trim().slice(0, 12)
+  const preset = METRICS.some((x) => x.id === metric)
+  if (!preset && metric !== CUSTOM_METRIC) return null
+  if (metric === CUSTOM_METRIC && !label) return null
+  const note = str(raw.note).trim().slice(0, 200)
+  return {
+    id: str(raw.id), date: raw.date, metric, value,
+    ...(metric === CUSTOM_METRIC ? { label, ...(unit ? { unit } : {}) } : {}),
+    ...(note ? { note } : {}), updatedAt: str(raw.updatedAt) || nowISO(),
+  }
+}
+/** Tiene al massimo MAX_MEASUREMENTS misurazioni (le più recenti). */
+const capMeasurements = (ms: Measurement[]): Measurement[] => (ms.length > MAX_MEASUREMENTS ? [...ms].sort((a, b) => a.date.localeCompare(b.date)).slice(-MAX_MEASUREMENTS) : ms)
 
 export const parseFeedback = (raw: unknown): WorkoutFeedback | null => {
   if (!isObj(raw)) return null
@@ -175,7 +196,8 @@ export const parseDb = (raw: unknown): TrainingPlanDatabase => {
     updatedBy: str(m.updatedBy), revision: num(m.revision) ?? 0,
   }
   const sessions = (Array.isArray(raw.sessions) ? raw.sessions : []).map(parseSession).filter((s): s is WorkoutSession => !!s)
-  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, deleted: parseDeleted(raw.deleted) }
+  const measurements = (Array.isArray(raw.measurements) ? raw.measurements : []).map(parseMeasurement).filter((x): x is Measurement => !!x)
+  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, ...(measurements.length ? { measurements: capMeasurements(measurements) } : {}), deleted: parseDeleted(raw.deleted) }
 }
 
 export const parseRegistry = (raw: unknown): CoachRegistry => {
@@ -241,12 +263,17 @@ export const mergeDb = (local: TrainingPlanDatabase, remote: TrainingPlanDatabas
   const deleted = mergeDeleted(local.deleted, remote.deleted)
   const sessions = mergeById(local.sessions, remote.sessions, (s) => s.id, mergeSession).filter((s) => !deleted[s.id] || s.updatedAt > deleted[s.id])
   for (const s of sessions) if (deleted[s.id] && s.updatedAt > deleted[s.id]) delete deleted[s.id]
+  // misurazioni: unione per id (vince l'ultima modifica) e lapidi, come gli allenamenti: un client vecchio che riscrive il file senza il campo non le cancella
+  const measurements = capMeasurements(
+    mergeById(local.measurements ?? [], remote.measurements ?? [], (x) => x.id, (x, y) => (x.updatedAt >= y.updatedAt ? x : y)).filter((x) => !deleted[x.id] || x.updatedAt > deleted[x.id]),
+  ).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
   const metaNew = local.meta.updatedAt >= remote.meta.updatedAt ? local.meta : remote.meta
   return {
     schemaVersion: SCHEMA_VERSION,
     meta: { ...metaNew, revision: Math.max(local.meta.revision, remote.meta.revision) },
     athlete: local.athlete.updatedAt >= remote.athlete.updatedAt ? local.athlete : remote.athlete,
     sessions: sessions.sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id)),
+    ...(measurements.length ? { measurements } : {}),
     deleted,
   }
 }
@@ -300,6 +327,25 @@ export const setAttendance = (db: TrainingPlanDatabase, id: string, attendance: 
     ...db, meta: touch(db, by),
     sessions: db.sessions.map((s) => (s.id === id ? { ...s, attendance, planUpdatedAt: now, updatedAt: now } : s)),
   }
+}
+
+// ---------- test e misurazioni ----------
+export const newMeasurement = (input: { date: string; metric: string; value: number; label?: string; unit?: string; note?: string }): Measurement => ({
+  id: uid('m-'), date: input.date, metric: input.metric, value: input.value,
+  ...(input.metric === CUSTOM_METRIC ? { label: (input.label ?? '').trim().slice(0, 40), ...(input.unit?.trim() ? { unit: input.unit.trim().slice(0, 12) } : {}) } : {}),
+  ...(input.note?.trim() ? { note: input.note.trim().slice(0, 200) } : {}), updatedAt: nowISO(),
+})
+export const upsertMeasurement = (db: TrainingPlanDatabase, m: Measurement, by: string): TrainingPlanDatabase => {
+  const cur = db.measurements ?? []
+  const next = { ...m, updatedAt: nowISO() }
+  const deleted = { ...db.deleted }; delete deleted[m.id]
+  return { ...db, meta: touch(db, by), measurements: capMeasurements(cur.some((x) => x.id === m.id) ? cur.map((x) => (x.id === m.id ? next : x)) : [...cur, next]), deleted }
+}
+export const removeMeasurement = (db: TrainingPlanDatabase, id: string, by: string): TrainingPlanDatabase => {
+  const rest = (db.measurements ?? []).filter((x) => x.id !== id)
+  const { measurements: _drop, ...others } = db
+  void _drop
+  return { ...others, ...(rest.length ? { measurements: rest } : {}), meta: touch(db, by), deleted: { ...db.deleted, [id]: nowISO() } }
 }
 
 export const updateAthlete = (db: TrainingPlanDatabase, patch: Partial<AthleteProfile>, by: string): TrainingPlanDatabase => ({

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowUpDown,
   CalendarClock,
+  ChartLine,
   Check,
   Copy,
   Mail,
@@ -18,11 +19,12 @@ import {
 import { t } from '../i18n'
 import { copyText } from '../lib/files'
 import { slug, uid } from '../lib/ids'
-import { updateAthlete } from '../lib/db'
+import { newMeasurement, removeMeasurement, updateAthlete, upsertMeasurement } from '../lib/db'
 import { focusText } from '../lib/labels'
 import { athleteMascotOf, ATHLETE_MASCOTS } from '../lib/mascots'
 import { useEngine } from '../state/store'
 import type { AthleteMascotId, ScheduleSlot, TargetKind } from '../types'
+import { MeasurementsPanel } from './MeasurementsPanel'
 import { Badge, Confirm, Field, Fold, Notice, Segmented, Sheet, Toggle } from './ui'
 import {
   GROUP_COLORS,
@@ -854,6 +856,19 @@ export function ManageAthleteSheet({
             <Fold id="ath-mascot" icon={<Smile size={18} />} title={t('Mascotte')} summary={<span className="truncate">{mascotLabel(athleteMascotOf(db.athlete.mascot))}</span>}>
               <MascotPicker value={athleteMascotOf(db.athlete.mascot)} onChange={(m) => patch({ mascot: m })} />
             </Fold>
+
+            {/* Test fisici e misurazioni (atleti individuali) con grafico dell'andamento */}
+            {!isGroup && (
+              <Fold id="ath-tests" icon={<ChartLine size={18} />} title={t('Test e misurazioni')}
+                summary={<span className="truncate">{(db.measurements?.length ?? 0) ? t('{n} misurazioni', { n: db.measurements!.length }) : t('Nessuna misurazione')}</span>}>
+                <MeasurementsPanel
+                  measurements={db.measurements ?? []}
+                  editable
+                  onAdd={(m) => src && e.mutate(src.id, (d) => upsertMeasurement(d, newMeasurement(m), e.by()))}
+                  onRemove={(id) => src && e.mutate(src.id, (d) => removeMeasurement(d, id, e.by()))}
+                />
+              </Fold>
+            )}
 
             {/* Componenti del gruppo con filtro e aggiunta in alto (sezione collassabile) */}
             {isGroup && (
