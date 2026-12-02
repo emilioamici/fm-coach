@@ -1,8 +1,7 @@
 import { t } from '../i18n'
 import { idbDel, idbGet, idbSet } from '../lib/idb'
 import {
-  emptyRegistry, mergeDb, placeholderDb, mergeRegistry, newAthlete, newDb, parseDb, parseRegistry, removeEntry, sameContent, updateAthlete, upsertEntry,
-} from '../lib/db'
+  emptyRegistry, mergeDb, placeholderDb, mergeRegistry, newAthlete, newDb, parseDb, parseRegistry, removeEntry, sameContent, updateAthlete, upsertEntry, removeTemplate, templateFromSession, upsertTemplate } from '../lib/db'
 import { clearPendingJoin, inviteLink, parseInviteCode, pendingJoin, setPendingJoin } from '../lib/invite'
 import { slug, uid } from '../lib/ids'
 import { nowISO } from '../lib/dates'
@@ -15,7 +14,7 @@ import * as push from '../services/pushService'
 import * as bridge from '../services/bridgeService'
 import { coachRestricted, isCoachEmail } from '../lib/coachAccess'
 import { captureSession, getSession, health, logoutSession, workerUrl, WorkerError, type Health } from '../services/workerService'
-import type { CoachRegistry, RegistryEntry, ScheduleSlot, SessionStatus, Source, SyncStatus, TargetKind, TrainingPlanDatabase, UserRole, WorkoutSession } from '../types'
+import type { CoachRegistry, RegistryEntry, ScheduleSlot, SessionStatus, Source, SyncStatus, TargetKind, TrainingPlanDatabase, UserRole, WorkoutSession, WorkoutTemplate } from '../types'
 
 export const SYNC_EVERY_MS = 120_000
 export const DEBOUNCE_MS = 2_000
@@ -287,6 +286,17 @@ export class Engine {
     this.timers.set('registry', setTimeout(() => void this.syncRegistry(), DEBOUNCE_MS))
   }
 
+  // ---------- modelli di allenamento (nel registro del coach: si sincronizzano con Drive) ----------
+  templates = (): WorkoutTemplate[] => this.registry.templates ?? []
+  saveTemplate(s: WorkoutSession, name: string) {
+    this.registry = upsertTemplate(this.registry, templateFromSession(s, name))
+    this.touchRegistry()
+  }
+  removeTemplate(id: string) {
+    this.registry = removeTemplate(this.registry, id)
+    this.touchRegistry()
+  }
+
   // ---------- account Google ----------
   /** Token valido, rinnovandolo (sessione del Worker o rinnovo silenzioso di Google) se serve. Le chiamate parallele condividono lo stesso rinnovo. */
   private ensureToken(force = false): Promise<boolean> {
@@ -460,7 +470,7 @@ export class Engine {
       if (!this.registryFileId) {
         const found = await drive.findRegistryFile()
         if (found) { this.registryFileId = found.id; LS.set('registryFileId', found.id); this.registryReconciled = false }
-        else if (this.registry.athletes.length) {
+        else if (this.registry.athletes.length || this.registry.templates.length) {
           const meta = await drive.createFile('training-plan-registry.json', this.registry, 'registry')
           this.registryFileId = meta.id; LS.set('registryFileId', meta.id); this.registryRev = meta.version; this.registryDirty = false; this.registryReconciled = true
           await this.persistRegistry(); return

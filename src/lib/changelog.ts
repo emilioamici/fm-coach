@@ -9,6 +9,21 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.12',
+    date: '2026-12-02',
+    title: { it: 'Più solida e molto più utile', en: 'Sturdier and a lot more useful' },
+    items: [
+      { it: 'Nelle schede degli atleti «Individual Athlete» ora si legge «Atleta individuale».', en: 'On athlete cards, “Individual Athlete” now reads “Individual athlete” in your language.' },
+      { it: 'Se l’app incontra un errore imprevisto non resta più la pagina bianca: compare una schermata con il tasto «Ricarica l’app».', en: 'If the app hits an unexpected error you no longer get a blank page: a screen with a “Reload the app” button appears.' },
+      { it: 'Su Android e iPhone l’app ti propone di aggiungerla alla schermata Home (con il tasto «Installa» o le istruzioni passo passo), anche da Impostazioni.', en: 'On Android and iPhone the app suggests adding itself to your Home Screen (with an “Install” button or step-by-step instructions), also from Settings.' },
+      { it: 'Più PDF da stampare: il piano completo o la sola settimana, con o senza feedback e RPE degli atleti; il registro presenze dei gruppi; il singolo allenamento.', en: 'More PDFs to print: the whole plan or just one week, with or without athletes’ feedback and RPE; the attendance register for groups; a single workout.' },
+      { it: 'Dal dettaglio di un allenamento puoi mandarlo su WhatsApp (o copiarne il testo) con un tocco.', en: 'From a workout’s detail you can send it on WhatsApp (or copy its text) with one tap.' },
+      { it: 'Modelli di allenamento: dal dettaglio di un allenamento «Salva come modello», poi «Da modello» quando ne crei uno nuovo. I modelli ti seguono su tutti i tuoi dispositivi.', en: 'Workout templates: from a workout’s detail choose “Save as template”, then “From template” when you create a new one. Templates follow you across all your devices.' },
+      { it: 'Test fisici e misurazioni: salto, sprint, massimali, peso o misure tue, con ultimo valore, variazione, record e grafico. Il coach li registra nella scheda dell’atleta; l’atleta li vede in Progressi.', en: 'Physical tests and measurements: jump, sprint, maximal lifts, body weight or your own measures, with the latest value, change, best and a chart. The coach logs them in the athlete’s card; the athlete sees them in Progress.' },
+      { it: 'Quando esce una versione nuova compare l’avviso «Nuova versione disponibile»: aggiorni tu, quando vuoi, anche dopo un allenamento.', en: 'When a new version comes out you see “New version available”: you update when you want, even after a workout.' },
+    ],
+  },
+  {
     version: '1.0.11',
     date: '2026-12-02',
     title: { it: 'Rifiniture a «Info sull’app»', en: 'Polish for “About the app”' },

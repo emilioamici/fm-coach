@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowUpDown,
   CalendarClock,
+  ChartLine,
   Check,
   Copy,
   Mail,
@@ -18,10 +19,12 @@ import {
 import { t } from '../i18n'
 import { copyText } from '../lib/files'
 import { slug, uid } from '../lib/ids'
-import { updateAthlete } from '../lib/db'
+import { newMeasurement, removeMeasurement, updateAthlete, upsertMeasurement } from '../lib/db'
+import { focusText } from '../lib/labels'
 import { athleteMascotOf, ATHLETE_MASCOTS } from '../lib/mascots'
 import { useEngine } from '../state/store'
 import type { AthleteMascotId, ScheduleSlot, TargetKind } from '../types'
+import { MeasurementsPanel } from './MeasurementsPanel'
 import { Badge, Confirm, Field, Fold, Notice, Segmented, Sheet, Toggle } from './ui'
 import {
   GROUP_COLORS,
@@ -521,7 +524,7 @@ export function NewAthleteSheet({
 
     const s = await e.addAthlete({
       name,
-      focus: focus.trim() || (isGroup ? t('Scuola Tennis') : t('Individual Athlete')),
+      focus: focus.trim() || (isGroup ? t('Scuola Tennis') : t('Atleta individuale')),
       email: isGroup ? '' : email,
       targetKind: kind,
       members,
@@ -546,7 +549,7 @@ export function NewAthleteSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={isGroup ? t('Nuovo gruppo scuola tennis') : t('Nuovo Individual Athlete')}
+      title={isGroup ? t('Nuovo gruppo scuola tennis') : t('Nuovo atleta individuale')}
       footer={
         <button className="btn btn-primary w-full !py-3" disabled={!valid || busy} onClick={go}>
           {isGroup ? t('Crea gruppo') : t('Crea atleta')}
@@ -560,7 +563,7 @@ export function NewAthleteSheet({
           onChange={handleKindChange}
           options={[
             { value: 'group', label: t('Gruppo Scuola Tennis') },
-            { value: 'individual', label: t('Individual Athlete') },
+            { value: 'individual', label: t('Atleta individuale') },
           ]}
         />
 
@@ -630,7 +633,7 @@ export function NewAthleteSheet({
             <Field label={t('Categoria / Obiettivo')}>
               <input
                 className="input"
-                placeholder={t('es. Individual Athlete ATP · Potenza & Prevenzione')}
+                placeholder={t('es. Atleta ATP · Potenza & Prevenzione')}
                 value={focus}
                 onChange={(ev) => setFocus(ev.target.value)}
               />
@@ -800,7 +803,7 @@ export function ManageAthleteSheet({
             <div className="flex items-center gap-2">
               <Badge className={isGroup ? 'bg-brand/10 text-brand font-bold' : 'bg-warn/15 text-warn font-bold'}>
                 {isGroup ? <Users size={12} /> : <User size={12} />}
-                {isGroup ? t('Gruppo Scuola Tennis') : t('Individual Athlete')}
+                {isGroup ? t('Gruppo Scuola Tennis') : t('Atleta individuale')}
               </Badge>
               {db.athlete.schedule && <span className="text-xs text-muted">{db.athlete.schedule}</span>}
             </div>
@@ -817,7 +820,7 @@ export function ManageAthleteSheet({
             <Field label={t('Obiettivo / Programma atletico')}>
               <input
                 className="input"
-                value={db.athlete.focus}
+                value={focusText(db.athlete.focus)}
                 onChange={(ev) => patch({ focus: ev.target.value })}
               />
             </Field>
@@ -853,6 +856,19 @@ export function ManageAthleteSheet({
             <Fold id="ath-mascot" icon={<Smile size={18} />} title={t('Mascotte')} summary={<span className="truncate">{mascotLabel(athleteMascotOf(db.athlete.mascot))}</span>}>
               <MascotPicker value={athleteMascotOf(db.athlete.mascot)} onChange={(m) => patch({ mascot: m })} />
             </Fold>
+
+            {/* Test fisici e misurazioni (atleti individuali) con grafico dell'andamento */}
+            {!isGroup && (
+              <Fold id="ath-tests" icon={<ChartLine size={18} />} title={t('Test e misurazioni')}
+                summary={<span className="truncate">{(db.measurements?.length ?? 0) ? t('{n} misurazioni', { n: db.measurements!.length }) : t('Nessuna misurazione')}</span>}>
+                <MeasurementsPanel
+                  measurements={db.measurements ?? []}
+                  editable
+                  onAdd={(m) => src && e.mutate(src.id, (d) => upsertMeasurement(d, newMeasurement(m), e.by()))}
+                  onRemove={(id) => src && e.mutate(src.id, (d) => removeMeasurement(d, id, e.by()))}
+                />
+              </Fold>
+            )}
 
             {/* Componenti del gruppo con filtro e aggiunta in alto (sezione collassabile) */}
             {isGroup && (

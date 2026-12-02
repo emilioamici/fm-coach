@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, Megaphone, Palette, RefreshCw, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
 import { LinkedinFilled } from '../components/BrandIcons'
+import { promptInstall, useInstallState } from '../lib/install'
 import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
 import { Mascot } from '../components/Mascot'
@@ -22,8 +23,9 @@ import type { UserRole } from '../types'
 
 const ABOUT_ICONS: Record<AboutLinkId, ComponentType<{ size?: string | number; className?: string }>> = { linkedin: LinkedinFilled, instagram: Instagram }
 
-export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () => void; onOpenNews?: () => void }) {
+export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onOpenTour?: () => void; onOpenNews?: () => void; onOpenInstall?: () => void }) {
   const { e, src, db } = useActive()
+  const inst = useInstallState()
   useLangPref()
   const [theme, setTheme] = useState<ThemePref>(getTheme)
   const [palette, setPalette] = useState<PaletteId>(getPalette)
@@ -110,6 +112,21 @@ export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () =>
           </div>
           <button type="button" className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold" onClick={onOpenTour}>
             {t('Avvia')}
+          </button>
+        </div>
+      )}
+
+      {onOpenInstall && inst.offer && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Smartphone size={17} /></span>
+            <div>
+              <p className="text-sm font-bold text-ink">{t('Aggiungi alla schermata Home')}</p>
+              <p className="text-xs text-muted">{t('Si apre a schermo intero, anche senza connessione')}</p>
+            </div>
+          </div>
+          <button type="button" className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold" onClick={() => { if (inst.canPrompt) void promptInstall(); else onOpenInstall() }}>
+            {inst.canPrompt ? t('Installa') : t('Come fare')}
           </button>
         </div>
       )}
@@ -336,15 +353,17 @@ export function SettingsSheet({
   onClose,
   onOpenTour,
   onOpenNews,
+  onOpenInstall,
 }: {
   open: boolean
   onClose: () => void
   onOpenTour?: () => void
   onOpenNews?: () => void
+  onOpenInstall?: () => void
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={t('Impostazioni')}>
-      <SettingsContent onOpenTour={onOpenTour} onOpenNews={onOpenNews} />
+      <SettingsContent onOpenTour={onOpenTour} onOpenNews={onOpenNews} onOpenInstall={onOpenInstall} />
     </Sheet>
   )
 }

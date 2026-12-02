@@ -1,6 +1,7 @@
 import type {
   AthleteProfile, CoachRegistry, DbMeta, RegistryEntry, ScheduleSlot, SessionStatus, TargetKind, TrainingPlanDatabase,
-  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId } from '../types'
+  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate, Measurement } from '../types'
+import { CUSTOM_METRIC, isIsoDate, MAX_MEASUREMENTS, METRICS } from './measurements'
 import { parseMascot } from './mascots'
 import { T } from '../i18n'
 import { uid } from './ids'
@@ -86,6 +87,26 @@ export const parseBlock = (raw: unknown): WorkoutBlock | null => {
     equipment: opt(raw.equipment), supersetId: opt(raw.supersetId),
   }
 }
+
+/** Una misurazione letta da un file: data valida, valore numerico, misura nota o personalizzata con nome; altrimenti si scarta. */
+export const parseMeasurement = (raw: unknown): Measurement | null => {
+  if (!isObj(raw) || !str(raw.id) || !isIsoDate(raw.date)) return null
+  const value = num(raw.value)
+  if (value === undefined || !Number.isFinite(value) || Math.abs(value) > 1e6) return null
+  const metric = str(raw.metric).trim().slice(0, 30)
+  const label = str(raw.label).trim().slice(0, 40), unit = str(raw.unit).trim().slice(0, 12)
+  const preset = METRICS.some((x) => x.id === metric)
+  if (!preset && metric !== CUSTOM_METRIC) return null
+  if (metric === CUSTOM_METRIC && !label) return null
+  const note = str(raw.note).trim().slice(0, 200)
+  return {
+    id: str(raw.id), date: raw.date, metric, value,
+    ...(metric === CUSTOM_METRIC ? { label, ...(unit ? { unit } : {}) } : {}),
+    ...(note ? { note } : {}), updatedAt: str(raw.updatedAt) || nowISO(),
+  }
+}
+/** Tiene al massimo MAX_MEASUREMENTS misurazioni (le più recenti). */
+const capMeasurements = (ms: Measurement[]): Measurement[] => (ms.length > MAX_MEASUREMENTS ? [...ms].sort((a, b) => a.date.localeCompare(b.date)).slice(-MAX_MEASUREMENTS) : ms)
 
 export const parseFeedback = (raw: unknown): WorkoutFeedback | null => {
   if (!isObj(raw)) return null
@@ -175,7 +196,8 @@ export const parseDb = (raw: unknown): TrainingPlanDatabase => {
     updatedBy: str(m.updatedBy), revision: num(m.revision) ?? 0,
   }
   const sessions = (Array.isArray(raw.sessions) ? raw.sessions : []).map(parseSession).filter((s): s is WorkoutSession => !!s)
-  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, deleted: parseDeleted(raw.deleted) }
+  const measurements = (Array.isArray(raw.measurements) ? raw.measurements : []).map(parseMeasurement).filter((x): x is Measurement => !!x)
+  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, ...(measurements.length ? { measurements: capMeasurements(measurements) } : {}), deleted: parseDeleted(raw.deleted) }
 }
 
 export const parseRegistry = (raw: unknown): CoachRegistry => {
@@ -202,7 +224,8 @@ export const parseRegistry = (raw: unknown): CoachRegistry => {
       ...(rawSlots && rawSlots.length > 0 ? { scheduleSlots: rawSlots } : {}),
     }]
   })
-  return { schemaVersion: REGISTRY_VERSION, coachName: str(r.coachName), athletes, deleted: parseDeleted(r.deleted), updatedAt: str(r.updatedAt) || nowISO() }
+  const templates = (Array.isArray(r.templates) ? r.templates : []).map(parseTemplate).filter((x): x is WorkoutTemplate => !!x).slice(0, MAX_TEMPLATES)
+  return { schemaVersion: REGISTRY_VERSION, coachName: str(r.coachName), athletes, templates, deleted: parseDeleted(r.deleted), updatedAt: str(r.updatedAt) || nowISO() }
 }
 
 // ---------- unione (merge) ----------
@@ -240,12 +263,17 @@ export const mergeDb = (local: TrainingPlanDatabase, remote: TrainingPlanDatabas
   const deleted = mergeDeleted(local.deleted, remote.deleted)
   const sessions = mergeById(local.sessions, remote.sessions, (s) => s.id, mergeSession).filter((s) => !deleted[s.id] || s.updatedAt > deleted[s.id])
   for (const s of sessions) if (deleted[s.id] && s.updatedAt > deleted[s.id]) delete deleted[s.id]
+  // misurazioni: unione per id (vince l'ultima modifica) e lapidi, come gli allenamenti: un client vecchio che riscrive il file senza il campo non le cancella
+  const measurements = capMeasurements(
+    mergeById(local.measurements ?? [], remote.measurements ?? [], (x) => x.id, (x, y) => (x.updatedAt >= y.updatedAt ? x : y)).filter((x) => !deleted[x.id] || x.updatedAt > deleted[x.id]),
+  ).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
   const metaNew = local.meta.updatedAt >= remote.meta.updatedAt ? local.meta : remote.meta
   return {
     schemaVersion: SCHEMA_VERSION,
     meta: { ...metaNew, revision: Math.max(local.meta.revision, remote.meta.revision) },
     athlete: local.athlete.updatedAt >= remote.athlete.updatedAt ? local.athlete : remote.athlete,
     sessions: sessions.sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id)),
+    ...(measurements.length ? { measurements } : {}),
     deleted,
   }
 }
@@ -254,10 +282,14 @@ export const mergeRegistry = (local: CoachRegistry, remote: CoachRegistry): Coac
   const deleted = mergeDeleted(local.deleted, remote.deleted)
   const athletes = mergeById(local.athletes, remote.athletes, (x) => x.athleteId, (x, y) => (x.updatedAt >= y.updatedAt ? x : y))
     .filter((x) => !deleted[x.athleteId] || x.updatedAt > deleted[x.athleteId])
+  // unione per id (vince l'ultima modifica); le cancellazioni valgono per tutti i dispositivi tramite «lapidi»
+  const templates = mergeById(local.templates ?? [], remote.templates ?? [], (x) => x.id, (x, y) => (x.updatedAt >= y.updatedAt ? x : y))
+    .filter((x) => !deleted[x.id] || x.updatedAt > deleted[x.id])
+    .slice(-MAX_TEMPLATES)
   return {
     schemaVersion: REGISTRY_VERSION,
     coachName: local.updatedAt >= remote.updatedAt ? local.coachName : remote.coachName,
-    athletes, deleted, updatedAt: local.updatedAt > remote.updatedAt ? local.updatedAt : remote.updatedAt,
+    athletes, templates, deleted, updatedAt: local.updatedAt > remote.updatedAt ? local.updatedAt : remote.updatedAt,
   }
 }
 
@@ -295,6 +327,25 @@ export const setAttendance = (db: TrainingPlanDatabase, id: string, attendance: 
     ...db, meta: touch(db, by),
     sessions: db.sessions.map((s) => (s.id === id ? { ...s, attendance, planUpdatedAt: now, updatedAt: now } : s)),
   }
+}
+
+// ---------- test e misurazioni ----------
+export const newMeasurement = (input: { date: string; metric: string; value: number; label?: string; unit?: string; note?: string }): Measurement => ({
+  id: uid('m-'), date: input.date, metric: input.metric, value: input.value,
+  ...(input.metric === CUSTOM_METRIC ? { label: (input.label ?? '').trim().slice(0, 40), ...(input.unit?.trim() ? { unit: input.unit.trim().slice(0, 12) } : {}) } : {}),
+  ...(input.note?.trim() ? { note: input.note.trim().slice(0, 200) } : {}), updatedAt: nowISO(),
+})
+export const upsertMeasurement = (db: TrainingPlanDatabase, m: Measurement, by: string): TrainingPlanDatabase => {
+  const cur = db.measurements ?? []
+  const next = { ...m, updatedAt: nowISO() }
+  const deleted = { ...db.deleted }; delete deleted[m.id]
+  return { ...db, meta: touch(db, by), measurements: capMeasurements(cur.some((x) => x.id === m.id) ? cur.map((x) => (x.id === m.id ? next : x)) : [...cur, next]), deleted }
+}
+export const removeMeasurement = (db: TrainingPlanDatabase, id: string, by: string): TrainingPlanDatabase => {
+  const rest = (db.measurements ?? []).filter((x) => x.id !== id)
+  const { measurements: _drop, ...others } = db
+  void _drop
+  return { ...others, ...(rest.length ? { measurements: rest } : {}), meta: touch(db, by), deleted: { ...db.deleted, [id]: nowISO() } }
 }
 
 export const updateAthlete = (db: TrainingPlanDatabase, patch: Partial<AthleteProfile>, by: string): TrainingPlanDatabase => ({
@@ -336,7 +387,51 @@ export const upsertEntry = (r: CoachRegistry, e: RegistryEntry): CoachRegistry =
 export const removeEntry = (r: CoachRegistry, id: string): CoachRegistry => ({
   ...r, athletes: r.athletes.filter((x) => x.athleteId !== id), deleted: { ...r.deleted, [id]: nowISO() }, updatedAt: nowISO(),
 })
-export const emptyRegistry = (): CoachRegistry => ({ schemaVersion: REGISTRY_VERSION, coachName: '', athletes: [], deleted: {}, updatedAt: nowISO() })
+export const emptyRegistry = (): CoachRegistry => ({ schemaVersion: REGISTRY_VERSION, coachName: '', athletes: [], templates: [], deleted: {}, updatedAt: nowISO() })
+
+// ---------- modelli di allenamento ----------
+export const MAX_TEMPLATES = 100
+const MAX_TEMPLATE_BLOCKS = 80
+
+export const parseTemplate = (raw: unknown): WorkoutTemplate | null => {
+  if (!isObj(raw) || !str(raw.id)) return null
+  const name = str(raw.name).trim().slice(0, 80)
+  if (!name) return null
+  const blocks = Array.isArray(raw.blocks) ? raw.blocks.slice(0, MAX_TEMPLATE_BLOCKS).map(parseBlock).filter((b): b is WorkoutBlock => !!b) : []
+  return {
+    id: str(raw.id), name,
+    discipline: (DISCIPLINES_LIST as readonly string[]).includes(raw.discipline as string) ? (raw.discipline as WorkoutTemplate['discipline']) : 'strength',
+    coachNotes: str(raw.coachNotes), blocks, updatedAt: str(raw.updatedAt) || nowISO(),
+  }
+}
+
+/** Copia dei blocchi con id nuovi (e i superset rimappati), per inserirli in un altro allenamento senza collisioni. */
+export const cloneBlocks = (blocks: WorkoutBlock[]): WorkoutBlock[] => {
+  const ss = new Map<string, string>()
+  const remap = (id: string) => { if (!ss.has(id)) ss.set(id, uid('ss-')); return ss.get(id)! }
+  return blocks.map((b) => ({ ...b, id: uid('b-'), ...(b.supersetId ? { supersetId: remap(b.supersetId) } : {}) }))
+}
+
+/** Un allenamento diventa un modello (senza data, stato, feedback, presenze). */
+export const templateFromSession = (s: WorkoutSession, name: string): WorkoutTemplate => ({
+  id: uid('tpl-'), name: name.trim().slice(0, 80) || s.title.trim() || 'Modello', discipline: s.discipline, coachNotes: s.coachNotes, blocks: cloneBlocks(s.blocks), updatedAt: nowISO(),
+})
+
+/** Applica un modello a un allenamento nuovo: titolo, disciplina, note e blocchi (con id nuovi); data e autore restano. */
+export const applyTemplate = (s: WorkoutSession, tpl: WorkoutTemplate): WorkoutSession => ({
+  ...s, title: tpl.name, discipline: tpl.discipline, coachNotes: tpl.coachNotes, blocks: cloneBlocks(tpl.blocks),
+})
+
+export const upsertTemplate = (r: CoachRegistry, tpl: WorkoutTemplate): CoachRegistry => {
+  const entry = { ...tpl, updatedAt: nowISO() }
+  const deleted = { ...r.deleted }; delete deleted[tpl.id]
+  const exists = r.templates.some((x) => x.id === tpl.id)
+  const templates = exists ? r.templates.map((x) => (x.id === tpl.id ? entry : x)) : [...r.templates, entry]
+  return { ...r, templates: templates.slice(-MAX_TEMPLATES), deleted, updatedAt: nowISO() }
+}
+export const removeTemplate = (r: CoachRegistry, id: string): CoachRegistry => ({
+  ...r, templates: r.templates.filter((x) => x.id !== id), deleted: { ...r.deleted, [id]: nowISO() }, updatedAt: nowISO(),
+})
 
 // ---------- statistiche ----------
 export const sessionsOn = (db: TrainingPlanDatabase, date: string) => db.sessions.filter((s) => s.date === date)

@@ -6,8 +6,14 @@ import type { Source, TrainingPlanDatabase, UserRole, WorkoutSession } from '../
 import { useEngine } from '../state/store'
 import { visibleMembers } from './common'
 import { FeedbackSheet, WorkoutDetail, WorkoutEditor } from './Workout'
+import { TemplateNameSheet } from './TemplateSheets'
 import { QuickTimer, WorkoutTimer } from './WorkoutTimer'
 import { buildSteps } from '../lib/timer'
+import { copyText } from '../lib/files'
+import { loadLogoDataUrl } from '../lib/logo'
+import { buildPlanPdf, planPdfFileName } from '../lib/planPdf'
+import { sessionText, whatsappUrl } from '../lib/sessionText'
+import { usePdfExport } from '../lib/usePdfExport'
 
 /** Gestisce dettaglio / editor / feedback di una sessione del piano attivo. */
 export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | null, canEdit: boolean, canLog: boolean): {
@@ -21,8 +27,19 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
   const [timerId, setTimerId] = useState<string | null>(null)
   const [timerBlocks, setTimerBlocks] = useState<string[] | null>(null) // null = tutto l'allenamento
   const [quick, setQuick] = useState(false)
+  const [tplFor, setTplFor] = useState<WorkoutSession | null>(null) // allenamento da salvare come modello
   const [fbMin, setFbMin] = useState<number | undefined>(undefined)
   const by: UserRole = src?.kind === 'linked' ? 'athlete' : e.role
+  const pdf = usePdfExport()
+  const planName = db?.athlete.name
+  const share = {
+    whatsapp: (s: WorkoutSession) => { window.open(whatsappUrl(sessionText(s, planName)), '_blank', 'noopener') },
+    copy: async (s: WorkoutSession) => { e.notify((await copyText(sessionText(s, planName))) ? t('Testo copiato') : t('Copia non riuscita')) },
+    pdf: (s: WorkoutSession) => { if (db) void pdf.make(s.id, async () => ({ blob: await buildPlanPdf(db, { sessionIds: [s.id], withFeedback: true, logoDataUrl: await loadLogoDataUrl() }), name: planPdfFileName(db, `allenamento-${s.date}`) })) },
+    pdfBusy: pdf.busy !== null,
+    pdfReady: !!pdf.ready && pdf.ready.key === detailId,
+    pdfSave: pdf.save,
+  }
 
   const live = (id: string | null) => (id && db ? db.sessions.find((s) => s.id === id) ?? null : null)
   const detail = live(detailId)
@@ -55,6 +72,8 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           }}
           onEdit={(s) => { setDetailId(null); setEditing(s) }}
           onFeedback={(s) => { setDetailId(null); setFbMin(undefined); setFbId(s.id) }}
+          share={share}
+          onSaveTemplate={canEdit ? (s) => setTplFor(s) : undefined}
           onStartTimer={canLog || canEdit ? (s, ids) => { setDetailId(null); setTimerBlocks(ids ?? null); setTimerId(s.id) } : undefined}
           onDuplicate={(s) => { if (src) { e.mutate(src.id, (d) => upsertSession(d, duplicateSession(s, addDays(s.date, 7)), e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Duplicato alla settimana successiva')) } setDetailId(null) }}
           onDelete={(s) => { if (src) { e.mutate(src.id, (d) => removeSession(d, s.id, e.by())); e.announce(src.id, { type: 'plan' }) } setDetailId(null) }}
@@ -65,6 +84,8 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           onClose={() => setEditing(null)}
           suggestions={suggestions}
           groupMembers={groupMembers}
+          templates={e.templates()}
+          onDeleteTemplate={(id) => e.removeTemplate(id)}
           onSave={(s) => { if (src) { e.mutate(src.id, (d) => upsertSession(d, s, e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Allenamento salvato')) } }}
         />
         <FeedbackSheet s={fb} defaultDurationMin={fbMin} onClose={() => setFbId(null)}
@@ -77,6 +98,7 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           onFinish={canLog && timerS && !timerBlocks ? (min) => { setTimerId(null); setFbMin(min); setFbId(timerS.id) } : undefined}
         />
         <QuickTimer open={quick} onClose={() => setQuick(false)} />
+        <TemplateNameSheet s={tplFor} onSave={(name) => { if (tplFor) { e.saveTemplate(tplFor, name); e.notify(t('Modello salvato')) } }} onClose={() => setTplFor(null)} />
       </>
     ),
   }

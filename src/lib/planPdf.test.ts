@@ -2,7 +2,8 @@ import { writeFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { setLangPref } from '../i18n'
 import { blankSession, newAthlete, newDb, upsertSession } from './db'
-import { blockLine, groupByWeek, planPdfFileName, sanitizePdfText, buildPlanPdf } from './planPdf'
+import { blockLine, buildPlanPdf, feedbackSummary, groupByWeek, planPdfFileName, sanitizePdfText, sessionsForPdf } from './planPdf'
+import { attendanceTotals, buildAttendancePdf, isRecorded, registerMembers } from './attendancePdf'
 import { sampleDb } from './sample'
 import type { WorkoutBlock } from '../types'
 
@@ -57,5 +58,64 @@ describe('creazione del PDF', () => {
   it('un piano vuoto si crea lo stesso (una pagina)', async () => {
     const blob = await buildPlanPdf(newDb(newAthlete('Anna'), 'x'))
     expect(await pageCount(blob)).toBe(1)
+  })
+})
+
+describe('PDF: periodo, singolo allenamento, feedback', () => {
+  const db = sampleDb(1)
+  it('sessionsForPdf: per periodo (estremi inclusi) o per id, sempre in ordine di data', () => {
+    const all = sessionsForPdf(db)
+    expect(all.length).toBe(db.sessions.length); expect(all.map((s) => s.date)).toEqual([...all.map((s) => s.date)].sort())
+    const week = sessionsForPdf(db, { from: all[0].date, to: all[0].date })
+    expect(week.length).toBeGreaterThanOrEqual(1); expect(week.every((s) => s.date === all[0].date)).toBe(true)
+    const one = sessionsForPdf(db, { sessionIds: [all[3].id, 'non-esiste'] })
+    expect(one.map((s) => s.id)).toEqual([all[3].id])
+  })
+  it('feedbackSummary: riga con stato, durata, distanza, ritmo, RPE e sensazione; niente per da fare', () => {
+    const base = sampleDb(1).sessions[0]
+    expect(feedbackSummary({ ...base, status: 'planned', feedback: null })).toBeNull()
+    const f = feedbackSummary({ ...base, status: 'done', feedback: { durationMin: 52, distanceKm: 8.2, avgPace: '5:40 /km', rpe: 7, feel: 'good', comment: ' Gambe pesanti ', loggedAt: '' } })
+    expect(f?.head).toBe("Completato · 52' · 8,2 km · 5:40 /km · RPE 7/10 · Bene"); expect(f?.comment).toBe('Gambe pesanti')
+    expect(feedbackSummary({ ...base, status: 'skipped', feedback: null })?.head).toBe('Saltato')
+  })
+  it('un solo allenamento o una sola settimana danno PDF più corti del piano intero', async () => {
+    const all = sessionsForPdf(db)
+    const full = await pageCount(await buildPlanPdf(db))
+    const week = await pageCount(await buildPlanPdf(db, { from: all[0].date, to: all[0].date }))
+    const one = await pageCount(await buildPlanPdf(db, { sessionIds: [all[0].id], withFeedback: true }))
+    expect(week).toBeLessThan(full); expect(one).toBe(1)
+  })
+  it('con feedback il PDF cambia (più contenuto) e si crea lo stesso', async () => {
+    const a = await buildPlanPdf(sampleDb(1)); const b = await buildPlanPdf(sampleDb(1), { withFeedback: true })
+    expect(b.size).toBeGreaterThan(a.size)
+    if (process.env.PDF_DIR) { writeFileSync(process.env.PDF_DIR + '/piano-feedback.pdf', Buffer.from(await b.arrayBuffer())) }
+  })
+})
+
+describe('registro presenze', () => {
+  const db = sampleDb(1)
+  it('componenti del gruppo più chi compare nelle presenze ma non è più in elenco', () => {
+    const sessions = sessionsForPdf(db)
+    const m = registerMembers(db, sessions)
+    expect(m.slice(0, db.athlete.members!.length)).toEqual(db.athlete.members)
+    const extra = { ...sessions[0], attendance: [...(sessions[0].attendance ?? []), 'Ex Componente'] }
+    expect(registerMembers(db, [extra])).toContain('Ex Componente')
+  })
+  it('totali e percentuale solo sugli allenamenti con presenze registrate', () => {
+    const base = sessionsForPdf(db)[0]
+    const s = (att?: string[]) => ({ ...base, attendance: att })
+    const tot = attendanceTotals(['A', 'B'], [s(['A']), s(['A', 'B']), s(undefined), s([])])
+    expect(isRecorded(s([]))).toBe(false)
+    expect(tot).toEqual([{ name: 'A', present: 2, recorded: 2, pct: 100 }, { name: 'B', present: 1, recorded: 2, pct: 50 }])
+    expect(attendanceTotals(['A'], [s(undefined)])[0]).toEqual({ name: 'A', present: 0, recorded: 0, pct: 0 })
+  })
+  it('crea il PDF (A4 orizzontale) anche con molti componenti e molti allenamenti', async () => {
+    const many = { ...db, athlete: { ...db.athlete, members: Array.from({ length: 40 }, (_, i) => `Componente con un nome molto molto lungo numero ${i + 1}`) } }
+    const blob = await buildAttendancePdf(many)
+    expect(Buffer.from(await blob.arrayBuffer()).subarray(0, 5).toString('latin1')).toBe('%PDF-')
+    expect(await pageCount(blob)).toBeGreaterThanOrEqual(2)
+    const normal = await buildAttendancePdf(db)
+    expect(await pageCount(normal)).toBeGreaterThanOrEqual(1)
+    if (process.env.PDF_DIR) { writeFileSync(process.env.PDF_DIR + '/presenze.pdf', Buffer.from(await normal.arrayBuffer())); writeFileSync(process.env.PDF_DIR + '/presenze-molti.pdf', Buffer.from(await blob.arrayBuffer())) }
   })
 })

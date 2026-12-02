@@ -1,6 +1,6 @@
 import type { Discipline, SessionStatus, TrainingPlanDatabase, WorkoutBlock, WorkoutFeedback, WorkoutSession } from '../types'
 import { addDays, todayISO, weekStart } from './dates'
-import { newAthlete, newDb } from './db'
+import { newAthlete, newDb, newMeasurement } from './db'
 
 const b = (phase: WorkoutBlock['phase'], title: string, extra: Partial<WorkoutBlock> = {}): WorkoutBlock => ({
   id: `b-${Math.random().toString(36).slice(2, 9)}`,
@@ -107,7 +107,7 @@ const weekTemplateGroup = (): Tpl[] => [
 const weekTemplatePro = (): Tpl[] => [
   {
     day: 1,
-    title: 'Forza Massima & Trap Bar (Individual Athlete)',
+    title: 'Forza Massima & Trap Bar (Atleta individuale)',
     discipline: 'strength',
     notes: 'Focus su spinta massimale e stabilità ginocchio/anca.',
     blocks: [
@@ -205,7 +205,7 @@ export const sampleDb = (variant: 1 | 2): TrainingPlanDatabase => {
           'Lun - Mer - Ven 16:30 - 18:00'
         )
       : newAthlete(
-          'Marco Rossi (Individual Athlete ATP)',
+          'Marco Rossi (Atleta individuale ATP)',
           'ATP Tour · Potenza & Prevenzione',
           null,
           'Coach FIT',
@@ -233,5 +233,15 @@ export const sampleDb = (variant: 1 | 2): TrainingPlanDatabase => {
     }
   }
   db.sessions = sessions
+  if (variant === 2) {
+    // test fisici di esempio per l'atleta individuale (date relative a oggi, così la demo ha sempre un grafico)
+    const mk = (daysAgo: number, metric: string, value: number, note?: string) => newMeasurement({ date: addDays(today, -daysAgo), metric, value, note })
+    db.measurements = [
+      mk(84, 'cmj', 36.0), mk(70, 'cmj', 36.8), mk(56, 'cmj', 37.5), mk(42, 'cmj', 37.2, 'Settimana di carico alto'), mk(28, 'cmj', 38.4), mk(14, 'cmj', 39.1), mk(3, 'cmj', 39.8, 'Dopo il blocco di forza'),
+      mk(84, 'sprint10', 1.95), mk(56, 'sprint10', 1.91), mk(28, 'sprint10', 1.88), mk(3, 'sprint10', 1.85),
+      mk(84, 'squat', 110), mk(56, 'squat', 117.5), mk(28, 'squat', 122.5), mk(3, 'squat', 127.5),
+      mk(84, 'bodyweight', 79.2), mk(42, 'bodyweight', 78.4), mk(3, 'bodyweight', 78.1),
+    ]
+  }
   return db
 }

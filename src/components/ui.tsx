@@ -197,9 +197,9 @@ export function Sheet({
   )
 }
 
-export function Confirm({ open, title, text, confirmLabel, onConfirm, onClose }: { open: boolean; title: string; text?: string; confirmLabel: string; onConfirm: () => void; onClose: () => void }) {
+export function Confirm({ open, title, text, confirmLabel, onConfirm, onClose, zIndex }: { open: boolean; title: string; text?: string; confirmLabel: string; onConfirm: () => void; onClose: () => void; /** sopra un altro foglio (es. un elenco a z-index 60) */ zIndex?: number }) {
   return (
-    <Sheet open={open} onClose={onClose} title={title}
+    <Sheet open={open} onClose={onClose} title={title} zIndex={zIndex}
       footer={<div className="flex gap-2"><button className="btn btn-soft flex-1" onClick={onClose}>{t('Annulla')}</button><button className="btn btn-danger flex-1" onClick={() => { onConfirm(); onClose() }}>{confirmLabel}</button></div>}>
       {text && <p className="text-sm text-muted">{text}</p>}
     </Sheet>

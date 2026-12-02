@@ -9,9 +9,11 @@ import {
   Users,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { focusText } from '../lib/labels'
 import { ManageAthleteSheet, NewAthleteSheet } from '../components/AthleteSheets'
 import { GroupDetailSheet, MemberHistorySheet } from '../components/GroupHistorySheets'
 import { ImportExportSheet } from '../components/ImportExport'
+import { MeasurementsPanel } from '../components/MeasurementsPanel'
 import { SourcePicker, SyncBadge, useActive } from '../components/common'
 import { WorkoutDetail, WorkoutRow } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
@@ -19,7 +21,7 @@ import { Badge, EmptyState, PageHeader, Segmented } from '../components/ui'
 import { getGroupColor, getGroupIcon } from '../lib/branding'
 import { FEELS } from '../lib/disciplines'
 import { addDays, fmtDay, todayISO, weekStart } from '../lib/dates'
-import { lastCompleted, periodStats } from '../lib/db'
+import { lastCompleted, newMeasurement, periodStats, removeMeasurement, upsertMeasurement } from '../lib/db'
 import { useEngine } from '../state/store'
 import type { TrainingPlanDatabase, WorkoutSession } from '../types'
 
@@ -131,7 +133,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                     <div className="flex items-center gap-2">
                       <Badge className={`font-bold ${groupColor.bg} ${groupColor.text}`}>
                         <GroupIconComp size={12} />
-                        {isGrp ? t('Gruppo ({n})', { n: db.athlete.members?.length ?? 0 }) : t('Individual Athlete')}
+                        {isGrp ? t('Gruppo ({n})', { n: db.athlete.members?.length ?? 0 }) : t('Atleta individuale')}
                       </Badge>
                       {db.athlete.schedule && <span className="truncate text-xs text-muted">{db.athlete.schedule}</span>}
                     </div>
@@ -146,7 +148,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                       {db.athlete.name}
                       {s.kind === 'demo' && <span className="ml-2 text-xs font-semibold text-muted">{t('demo')}</span>}
                     </h2>
-                    <p className="truncate text-sm text-muted">{db.athlete.focus || t('Nessun obiettivo indicato')}</p>
+                    <p className="truncate text-sm text-muted">{focusText(db.athlete.focus) || t('Nessun obiettivo indicato')}</p>
                   </div>
                 </div>
                 <div className="flex items-center shrink-0">
@@ -371,7 +373,7 @@ const sessionsLogged = (db: TrainingPlanDatabase) =>
   db.sessions.filter((s) => s.status === 'done' || s.status === 'partial')
 
 function Progress() {
-  const { src, db, canEdit, canLog, members } = useActive()
+  const { e, src, db, canEdit, canLog, members } = useActive()
   const sheets = useWorkoutSheets(src, db, canEdit, canLog)
   const [period, setPeriod] = useState<'week' | 'month'>('week')
   if (!src || !db) return <PageHeader title={t('Progressi')} />
@@ -441,6 +443,19 @@ function Progress() {
             </p>
           )}
         </section>
+        {db.athlete.targetKind !== 'group' && ((db.measurements?.length ?? 0) > 0 || canEdit) && (
+          <section>
+            <h3 className="mb-2 px-1 font-bold">{t('Test e misurazioni')}</h3>
+            <div className="card p-3">
+              <MeasurementsPanel
+                measurements={db.measurements ?? []}
+                editable={canEdit}
+                onAdd={(m) => e.mutate(src.id, (d) => upsertMeasurement(d, newMeasurement(m), e.by()))}
+                onRemove={(id) => e.mutate(src.id, (d) => removeMeasurement(d, id, e.by()))}
+              />
+            </div>
+          </section>
+        )}
         <section>
           <h3 className="mb-2 px-1 font-bold">{t('Storico allenamenti')}</h3>
           {history.length ? (

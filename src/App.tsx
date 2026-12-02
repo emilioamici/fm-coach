@@ -7,6 +7,11 @@ import { SettingsSheet } from './pages/Profile'
 import { isLangChosen, useLangPref } from './i18n'
 import { Gate } from './components/Gate'
 import { LanguageGate } from './components/LanguageGate'
+import { GiftScreen } from './components/GiftScreen'
+import { InstallBanner, startVisitCount } from './components/InstallBanner'
+import { InstallSheet } from './components/InstallSheet'
+import { captureGiftFromUrl, giftPending, markGiftSeen } from './lib/gift'
+import { UpdatePrompt } from './components/UpdatePrompt'
 import { captureJoinFromUrl, pendingJoin } from './lib/invite'
 import { Walkthrough } from './components/Walkthrough'
 import { shouldAutoStartTour, type TourTab } from './lib/walkthrough'
@@ -30,6 +35,10 @@ export default function App() {
   // Il tour guidato è la guida iniziale: parte da solo alla prima apertura e si rivede da Impostazioni
   // La lingua si sceglie per prima, prima dell'accesso e prima di tutto il resto (una volta sola)
   const [langOpen, setLangOpen] = useState(() => !isLangChosen())
+  // La dedica di Natale (solo dal QR «?regalo», una volta) viene subito dopo la lingua e prima dell'accesso
+  const [giftOpen, setGiftOpen] = useState(() => { captureGiftFromUrl(); return giftPending() })
+  const [installOpen, setInstallOpen] = useState(false)
+  useState(() => { startVisitCount() }) // conta questa apertura (serve a proporre l'installazione dalla seconda)
   const [tourOpen, setTourOpen] = useState(() => shouldAutoStartTour())
   // «Novità»: una volta dopo ogni aggiornamento (mai alla prima apertura, c'è il tutorial); riapribile da Impostazioni
   const [news, setNews] = useState<ChangelogEntry[]>(pendingWhatsNew)
@@ -45,7 +54,12 @@ export default function App() {
   }, [tab])
 
   const gate = e.gateMode()
-  const newsOpen = news.length > 0 && !langOpen && !gate && !tourOpen && e.ready
+  // Ordine delle schermate a tutto campo: lingua → dedica → accesso → tour → Novità. Gli avvisi (aggiornamento, installazione) solo quando nessuna è aperta.
+  const showGift = !langOpen && giftOpen
+  const showGate = !langOpen && !giftOpen && !!gate
+  const showTour = !langOpen && !giftOpen && !gate && e.ready && tourOpen
+  const showNews = !langOpen && !giftOpen && !gate && !tourOpen && e.ready && news.length > 0
+  const calm = !(langOpen || giftOpen || gate || tourOpen || showNews || settingsOpen || installOpen)
   // il ruolo decide quali schede esistono: coach = Gruppi + Atleti, atleta = Progressi (cambiando ruolo la scheda si adegua)
   const tabNow: Tab = e.role === 'coach' ? (tab === 'team' ? 'groups' : tab) : tab === 'groups' || tab === 'athletes' ? 'team' : tab
   const goPlan = (date?: string) => {
@@ -58,7 +72,8 @@ export default function App() {
       <Background />
       <ToastHost />
       {langOpen && <LanguageGate onDone={() => setLangOpen(false)} />}
-      {gate && !langOpen && <Gate mode={gate} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
+      {showGift && <GiftScreen onDone={() => { markGiftSeen(); setGiftOpen(false) }} />}
+      {showGate && gate && <Gate mode={gate} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
       {!e.ready ? (
         <div className="flex h-full items-center justify-center text-sm text-muted">…</div>
       ) : (
@@ -70,6 +85,7 @@ export default function App() {
               onOpenSettings={() => setSettingsOpen(true)}
             />
           </div>
+          {tab === 'today' && <InstallBanner calm={calm} onHowTo={() => setInstallOpen(true)} />}
           <AnimatePresence mode="wait" initial={false}>
             <m.main
               key={tabNow}
@@ -92,9 +108,12 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         onOpenTour={startTour}
         onOpenNews={() => setNews(CHANGELOG.slice(0, 3))} // si apre sopra le Impostazioni, che restano dietro
+        onOpenInstall={() => setInstallOpen(true)}
       />
-      <WhatsNew open={newsOpen} entries={news} onClose={closeNews} />
-      <Walkthrough open={tourOpen && !langOpen && !gate && e.ready} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
+      <InstallSheet open={installOpen} onClose={() => setInstallOpen(false)} />
+      <WhatsNew open={showNews} entries={news} onClose={closeNews} />
+      <UpdatePrompt calm={calm} />
+      <Walkthrough open={showTour} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
     </>
   )
 }

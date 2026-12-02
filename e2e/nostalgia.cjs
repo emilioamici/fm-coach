@@ -27,7 +27,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   ok((await theme()) === 'dark' && await p.getByRole('img', { name: 'LUCE' }).count() === 1, 'dopo il ricaricamento resta accesa')
   // l'atleta non la vede e torna tutto normale
   await open()
-  await p.getByRole('tab', { name: 'Atleta' }).click(); await p.waitForTimeout(600)
+  await p.getByRole('tab', { name: 'Atleta', exact: true }).click(); await p.waitForTimeout(600)
   ok(await p.getByRole('switch', { name: 'Modalità Nostalgia' }).count() === 0, 'atleta: l’interruttore non c’è')
   ok((await theme()) === 'light' && /mascot-atleta-bust/.test(await mascot()), 'atleta: tema chiaro e mascotte atleta (il flag non vale)')
   await p.getByRole('tab', { name: 'Coach' }).click(); await p.waitForTimeout(600)
