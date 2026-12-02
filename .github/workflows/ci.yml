@@ -26,6 +26,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Audit delle dipendenze di produzione (solo avviso)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
 
   e2e:
     name: Prove nel browser (e2e)

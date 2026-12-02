@@ -11,7 +11,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.0.12',
     date: '2026-12-02',
-    title: { it: 'Più solida e più chiara', en: 'Sturdier and clearer' },
+    title: { it: 'Più solida e molto più utile', en: 'Sturdier and a lot more useful' },
     items: [
       { it: 'Nelle schede degli atleti «Individual Athlete» ora si legge «Atleta individuale».', en: 'On athlete cards, “Individual Athlete” now reads “Individual athlete” in your language.' },
       { it: 'Se l’app incontra un errore imprevisto non resta più la pagina bianca: compare una schermata con il tasto «Ricarica l’app».', en: 'If the app hits an unexpected error you no longer get a blank page: a screen with a “Reload the app” button appears.' },
