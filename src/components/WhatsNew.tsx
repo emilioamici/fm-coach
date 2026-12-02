@@ -1,4 +1,4 @@
-import { Check, Sparkles } from 'lucide-react'
+import { Check, Megaphone } from 'lucide-react'
 import { lang, locale, t } from '../i18n'
 import type { ChangelogEntry } from '../lib/changelog'
 import { Mascot } from './Mascot'
@@ -26,7 +26,7 @@ export function WhatsNew({ open, entries, onClose }: { open: boolean; entries: C
           <section key={en.version} className="space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-2.5 py-1 text-xs font-bold text-brand">
-                <Sparkles size={13} />{t('Versione {v}', { v: en.version })}
+                <Megaphone size={13} />{t('Versione {v}', { v: en.version })}
               </span>
               <span className="text-xs text-muted">{when(en.date)}</span>
             </div>

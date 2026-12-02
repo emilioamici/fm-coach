@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.11',
+    date: '2026-12-02',
+    title: { it: 'Rifiniture a «Info sull’app»', en: 'Polish for “About the app”' },
+    items: [
+      { it: 'Aprendo «Novità» le Impostazioni restano aperte dietro, e ci torni subito dopo averle chiuse.', en: 'Opening “What’s new” keeps Settings open behind it, so you are right back there when you close it.' },
+      { it: '«Novità» ha una nuova icona, diversa da quella dell’importazione con l’AI.', en: '“What’s new” has a new icon, different from the AI import one.' },
+      { it: 'In «Info sull’app» restano i collegamenti a LinkedIn e Instagram dell’autore.', en: 'The author’s LinkedIn and Instagram links stay in “About the app”.' },
+    ],
+  },
+  {
     version: '1.0.10',
     date: '2026-12-02',
     title: { it: 'Info sull’app', en: 'About the app' },
