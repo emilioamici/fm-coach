@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // Versione dell'app (1.0.<numero PR>): una sola fonte, package.json.
 const appVersion = (JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }).version
 
-// Su GitHub Pages l'app vive in /<nome-repo>/: la GitHub Action passa BASE_PATH.
+// Con il dominio personalizzato (fm-coach.it) l'app vive alla radice; su un indirizzo github.io/<nome-repo>/ la GitHub Action passerebbe BASE_PATH=/<nome-repo>/.
 const base = process.env.BASE_PATH || '/'
 
 // Email dei coach (VITE_COACH_EMAILS, separate da virgola): nell'app entrano solo gli hash SHA-256, mai gli indirizzi in chiaro.

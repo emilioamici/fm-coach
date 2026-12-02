@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.7',
+    date: '2026-12-02',
+    title: { it: 'FM Coach ha il suo indirizzo', en: 'FM Coach has its own address' },
+    items: [
+      { it: 'Ora l’app si apre da fm-coach.it.', en: 'The app now opens at fm-coach.it.' },
+      { it: 'Se l’avevi aggiunta alla schermata Home dal vecchio indirizzo, rimuovila e aggiungila di nuovo da fm-coach.it.', en: 'If you had added it to your Home Screen from the old address, remove it and add it again from fm-coach.it.' },
+    ],
+  },
+  {
     version: '1.0.6',
     date: '2026-12-02',
     title: { it: 'Nuove mascotte per gli atleti', en: 'New mascots for athletes' },
