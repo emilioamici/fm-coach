@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Github, Info, Instagram, Link2, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, Megaphone, Palette, RefreshCw, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
 import { LinkedinFilled } from '../components/BrandIcons'
 import { APP_VERSION } from '../lib/version'
@@ -20,7 +20,7 @@ import { isIos, isStandalone, pushSupported } from '../services/pushService'
 import { saveWorkerCfg, vapidKey, workerUrl } from '../services/workerService'
 import type { UserRole } from '../types'
 
-const ABOUT_ICONS: Record<AboutLinkId, ComponentType<{ size?: string | number; className?: string }>> = { linkedin: LinkedinFilled, instagram: Instagram, github: Github }
+const ABOUT_ICONS: Record<AboutLinkId, ComponentType<{ size?: string | number; className?: string }>> = { linkedin: LinkedinFilled, instagram: Instagram }
 
 export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () => void; onOpenNews?: () => void }) {
   const { e, src, db } = useActive()
@@ -294,7 +294,7 @@ export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () =>
         {onOpenNews && (
           <button type="button" className="flex w-full items-center justify-between gap-3 rounded-2xl bg-bg p-3 text-left active:bg-line/30" onClick={onOpenNews}>
             <span className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Sparkles size={17} /></span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Megaphone size={17} /></span>
               <span>
                 <span className="block text-sm font-bold text-ink">{t('Novità')}</span>
                 <span className="block text-xs text-muted">{t('Cosa è cambiato negli ultimi aggiornamenti')}</span>

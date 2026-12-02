@@ -91,7 +91,7 @@ export default function App() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         onOpenTour={startTour}
-        onOpenNews={() => { setSettingsOpen(false); setNews(CHANGELOG.slice(0, 3)) }}
+        onOpenNews={() => setNews(CHANGELOG.slice(0, 3))} // si apre sopra le Impostazioni, che restano dietro
       />
       <WhatsNew open={newsOpen} entries={news} onClose={closeNews} />
       <Walkthrough open={tourOpen && !langOpen && !gate && e.ready} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
