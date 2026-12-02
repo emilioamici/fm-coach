@@ -501,7 +501,7 @@ export const en: Record<string, string> = {
   "…oppure incolla il JSON": "…or paste the JSON",
   "Collegato con successo al piano del coach!": "Successfully linked to the coach's plan!",
   "Benvenuto Coach su FM Coach": "Welcome Coach to FM Coach",
-  "FM Coach è l’applicazione progettata per preparatori atletici e maestri di tennis FIT: gestisci i gruppi della scuola tennis, gli atleti agonisti individuali e le tabelle di lavoro con facilità.": "FM Coach is designed for FIT tennis athletic trainers and coaches: manage tennis school groups, individual athletes, and workout plans with ease.",
+  "FM Coach è l’app progettata appositamente per Francesco Marziali: gestisci i gruppi della scuola tennis, gli atleti agonisti individuali e le tabelle di lavoro con facilità.": "FM Coach is the app designed especially for Francesco Marziali: manage the tennis school groups, individual competitive athletes and training sheets with ease.",
   "Con FM Coach rimani sempre allineato con il tuo preparatore atletico per dare il massimo nei tornei e in campo.": "With FM Coach you stay aligned with your athletic trainer to perform at your best on court and in tournaments.",
   "Indietro": "Back",
   "Salta": "Skip",

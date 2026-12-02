@@ -82,7 +82,7 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
   }
   if (role === 'coach') {
     return [
-      { id: 'welcome', mascot: true, title: t('Benvenuto Coach su FM Coach'), body: t('FM Coach è l’applicazione progettata per preparatori atletici e maestri di tennis FIT: gestisci i gruppi della scuola tennis, gli atleti agonisti individuali e le tabelle di lavoro con facilità.') },
+      { id: 'welcome', mascot: true, title: t('Benvenuto Coach su FM Coach'), body: t('FM Coach è l’app progettata appositamente per Francesco Marziali: gestisci i gruppi della scuola tennis, gli atleti agonisti individuali e le tabelle di lavoro con facilità.') },
       common.nav,
       { id: 'team-add', target: 'team-add', tab: 'groups', title: t('Aggiungi gruppi e atleti'), body: t('Nelle schede Gruppi e Atleti: da qui crei un gruppo della scuola tennis o un atleta individuale. Ognuno ha un file dedicato sul tuo Drive, così i dati restano separati.') },
       { id: 'team-card', target: 'team-card', tab: 'groups', title: t('La scheda di un gruppo o atleta'), body: t('Vedi i progressi della settimana e lo stato della sincronizzazione. «Vedi piano» apre il suo calendario; l’icona a destra apre impostazioni e invito (codice o link da dare all’atleta).') },

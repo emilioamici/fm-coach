@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.6',
+    date: '2026-12-02',
+    title: { it: 'Un benvenuto su misura', en: 'A tailor-made welcome' },
+    items: [
+      { it: 'Il messaggio di benvenuto del tour guidato ora è dedicato a Francesco Marziali.', en: 'The welcome message of the guided tour is now dedicated to Francesco Marziali.' },
+    ],
+  },
+  {
     version: '1.0.5',
     date: '2026-12-02',
     title: { it: 'Una nuova icona', en: 'A new icon' },
