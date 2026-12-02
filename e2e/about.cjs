@@ -24,11 +24,10 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   const gh = sheet.getByRole('link', { name: /GitHub/ })
   ok(await gh.getAttribute('href') === 'https://github.com/emilioamici/marziali-trainer', 'GitHub: punta alla repo del progetto')
   ok(await gh.getAttribute('target') === '_blank' && /noopener/.test(await gh.getAttribute('rel')), 'GitHub: si apre in una nuova scheda con noopener')
-  for (const l of ['LinkedIn', 'Instagram']) {
-    const a = sheet.getByRole('link', { name: new RegExp(l) })
-    if (await a.count()) ok(/^https:\/\//.test(await a.getAttribute('href')) && await a.getAttribute('target') === '_blank', `${l}: https e nuova scheda`)
-    else console.log('INFO', l, 'non ancora impostato: il pulsante non compare')
-  }
+  const li = sheet.getByRole('link', { name: /LinkedIn/ }), ig = sheet.getByRole('link', { name: /Instagram/ })
+  ok(await li.getAttribute('href') === 'https://www.linkedin.com/in/emilioamici' && await li.getAttribute('target') === '_blank', 'LinkedIn: indirizzo giusto, nuova scheda')
+  ok(await ig.getAttribute('href') === 'https://www.instagram.com/emilioamici' && await ig.getAttribute('target') === '_blank', 'Instagram: indirizzo giusto, nuova scheda')
+  ok(await sheet.locator('a[href^="https://"][target="_blank"]').count() >= 3, 'tre collegamenti esterni in tutto')
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/about.png` })
   await sheet.getByRole('button', { name: /Novità/ }).click()
   await p.getByRole('dialog', { name: 'Novità' }).waitFor({ timeout: 5000 })

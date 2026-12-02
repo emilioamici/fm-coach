@@ -5,8 +5,8 @@
 export const ABOUT = {
   author: 'Emilio Amici',
   github: 'https://github.com/emilioamici/marziali-trainer',
-  linkedin: '',
-  instagram: '',
+  linkedin: 'https://www.linkedin.com/in/emilioamici',
+  instagram: 'https://www.instagram.com/emilioamici',
 }
 
 export type AboutLinkId = 'linkedin' | 'instagram' | 'github'

@@ -10,6 +10,11 @@ describe('info sull’app: riferimenti dell’autore', () => {
       expect(u.hostname, l.id).toMatch(host[l.id])
     }
   })
+  it('ci sono LinkedIn, Instagram e GitHub, in questo ordine', () => {
+    expect(aboutLinks().map((l) => l.id)).toEqual(['linkedin', 'instagram', 'github'])
+    expect(aboutLinks().find((l) => l.id === 'linkedin')?.url).toBe('https://www.linkedin.com/in/emilioamici')
+    expect(aboutLinks().find((l) => l.id === 'instagram')?.url).toBe('https://www.instagram.com/emilioamici')
+  })
   it('c’è sempre il collegamento alla repo GitHub del progetto', () => {
     expect(aboutLinks().find((l) => l.id === 'github')?.url).toBe('https://github.com/emilioamici/marziali-trainer')
     expect(ABOUT.author).toBe('Emilio Amici')
