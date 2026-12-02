@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.5',
+    date: '2026-12-02',
+    title: { it: 'Una nuova icona', en: 'A new icon' },
+    items: [
+      { it: 'L’icona di FM Coach ora è il mezzobusto del coach con il cappellino, su sfondo grigio scuro, con la scritta FM Coach.', en: 'The FM Coach icon is now the coach’s bust with the cap on a dark grey background, with the FM Coach name underneath.' },
+      { it: 'Per vederla sulla schermata Home, aggiungi di nuovo l’app: le icone già installate si aggiornano da sole solo in parte.', en: 'To see it on your Home Screen, add the app again: icons that are already installed only partly update on their own.' },
+    ],
+  },
+  {
     version: '1.0.4',
     date: '2026-12-01',
     title: { it: 'Una guida sola, e la Home a portata di mano', en: 'One guide, and the Home Screen at hand' },
