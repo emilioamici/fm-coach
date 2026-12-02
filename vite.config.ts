@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'FM Coach',
         short_name: 'FM Coach',
-        description: 'Piani di allenamento per atleti e coach, sincronizzati su Google Drive.',
+        description: "L'app ufficiale del Coach Francesco Marziali",
         lang: 'it',
         start_url: base,
         scope: base,

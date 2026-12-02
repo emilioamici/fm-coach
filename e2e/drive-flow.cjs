@@ -10,7 +10,7 @@ const canSee = (f, u) => f.owner === u || f.granted.has(u)
 
 async function setup(browser, email) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
-  await ctx.addInitScript((email) => {
+  await ctx.addInitScript((email) => { localStorage.setItem('trainer:lang_chosen', '1');
     localStorage.setItem('trainer:cfg:clientId', 'cid.apps.googleusercontent.com')
     localStorage.setItem('trainer:cfg:apiKey', 'key'); localStorage.setItem('trainer:cfg:appId', '123')
     localStorage.setItem('trainer:demo', '0'); localStorage.setItem('trainer:tutorial_completed', 'true')

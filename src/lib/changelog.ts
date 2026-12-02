@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.8',
+    date: '2026-12-02',
+    title: { it: 'Scegli la tua lingua', en: 'Choose your language' },
+    items: [
+      { it: 'La prima cosa che vedi, prima ancora dell’accesso, è la scelta della lingua: italiano o inglese.', en: 'The very first thing you see, even before signing in, is the choice of language: Italian or English.' },
+      { it: 'Puoi cambiarla quando vuoi da Impostazioni → Aspetto.', en: 'You can change it any time from Settings → Appearance.' },
+      { it: 'La descrizione dell’app ora è «L’app ufficiale del Coach Francesco Marziali».', en: 'The app description is now “The official app of Coach Francesco Marziali”.' },
+    ],
+  },
+  {
     version: '1.0.7',
     date: '2026-12-02',
     title: { it: 'FM Coach ha il suo indirizzo', en: 'FM Coach has its own address' },

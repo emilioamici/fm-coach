@@ -4,7 +4,7 @@ const { chromium } = require('playwright')
 const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.exitCode = 1 }
 const mk = async (b, role, w = 390, h = 844) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'it-IT', colorScheme: 'dark' })
-  await ctx.addInitScript((role) => { localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true'); localStorage.setItem('trainer:role', role) }, role)
+  await ctx.addInitScript((role) => { localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true'); localStorage.setItem('trainer:role', role) }, role)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
   await p.goto('http://localhost:4173/'); await p.waitForSelector('text=Oggi')
   return { ctx, p, errs }
