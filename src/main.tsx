@@ -7,8 +7,10 @@ import { StoreProvider } from './state/store'
 import { getTheme, applyTheme } from './lib/theme'
 import './index.css'
 import './palettes.css'
+import { initInstallCapture } from './lib/install'
 
 applyTheme(getTheme())
+initInstallCapture() // «beforeinstallprompt» arriva presto: va ascoltato prima di disegnare l'app
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

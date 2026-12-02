@@ -696,4 +696,11 @@ export const en: Record<string, string> = {
   "Nuova versione disponibile": "New version available",
   "Più tardi": "Later",
   "Aggiorna": "Update",
+  "Aggiungi alla schermata Home": "Add to Home Screen",
+  "Si apre a schermo intero, anche senza connessione": "It opens full screen, even offline",
+  "Installa": "Install",
+  "Come fare": "How to",
+  "Aggiungi FM Coach alla schermata Home": "Add FM Coach to your Home Screen",
+  "Si apre con un tocco, a schermo intero.": "It opens with one tap, full screen.",
+  "Su iPhone l’app aggiunta alla Home parte da zero: dovrai scegliere di nuovo la lingua e accedere a Google. È normale, perché Safari e l’app sulla Home non condividono i dati.": "On iPhone the app added to the Home Screen starts from scratch: you will have to choose the language again and sign in to Google. That is normal, because Safari and the Home Screen app do not share data.",
 }
