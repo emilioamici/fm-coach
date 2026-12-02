@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Link2, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Github, Info, Instagram, Link2, Linkedin, ListOrdered, Palette, RefreshCw, Sparkles, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
 import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
 import { Mascot } from '../components/Mascot'
@@ -17,6 +18,8 @@ import { config, pickerAvailable } from '../services/googleDriveService'
 import { isIos, isStandalone, pushSupported } from '../services/pushService'
 import { saveWorkerCfg, vapidKey, workerUrl } from '../services/workerService'
 import type { UserRole } from '../types'
+
+const ABOUT_ICONS: Record<AboutLinkId, LucideIcon> = { linkedin: Linkedin, instagram: Instagram, github: Github }
 
 export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () => void; onOpenNews?: () => void }) {
   const { e, src, db } = useActive()
@@ -106,23 +109,6 @@ export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () =>
           </div>
           <button type="button" className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold" onClick={onOpenTour}>
             {t('Avvia')}
-          </button>
-        </div>
-      )}
-
-      {onOpenNews && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand">
-              <Sparkles size={17} />
-            </span>
-            <div>
-              <p className="text-sm font-bold text-ink">{t('Novità')}</p>
-              <p className="text-xs text-muted">{t('Cosa è cambiato negli ultimi aggiornamenti')}</p>
-            </div>
-          </div>
-          <button type="button" className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold" onClick={onOpenNews}>
-            {t('Apri')}
           </button>
         </div>
       )}
@@ -295,13 +281,51 @@ export function SettingsContent({ onOpenTour, onOpenNews }: { onOpenTour?: () =>
         {e.demoEnabled && <button className="btn btn-soft w-full" onClick={() => void e.resetDemo().then(() => e.notify(t('Dati demo ripristinati')))}>{t('Ripristina dati demo')}</button>}
       </Accordion>
 
+      <Accordion id="about" icon={<Info size={22} />} title={t('Info sull’app')} summary={t('Versione {v}', { v: APP_VERSION })}>
+        <div className="flex items-center gap-3">
+          <img src={`${import.meta.env.BASE_URL}brand/logo-mark.png`} alt="" draggable={false} className="h-14 w-14 shrink-0 rounded-2xl" />
+          <div className="min-w-0">
+            <p className="text-lg font-extrabold leading-tight">FM Coach</p>
+            <p className="text-xs font-semibold text-brand">{t('Versione {v}', { v: APP_VERSION })}</p>
+            <p className="text-xs text-muted">{t('L’app ufficiale del Coach Francesco Marziali')}</p>
+          </div>
+        </div>
+        {onOpenNews && (
+          <button type="button" className="flex w-full items-center justify-between gap-3 rounded-2xl bg-bg p-3 text-left active:bg-line/30" onClick={onOpenNews}>
+            <span className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Sparkles size={17} /></span>
+              <span>
+                <span className="block text-sm font-bold text-ink">{t('Novità')}</span>
+                <span className="block text-xs text-muted">{t('Cosa è cambiato negli ultimi aggiornamenti')}</span>
+              </span>
+            </span>
+            <span className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold">{t('Apri')}</span>
+          </button>
+        )}
+        <div className="space-y-2.5 rounded-2xl bg-bg p-3">
+          <div>
+            <p className="label !mb-0">{t('Creata da')}</p>
+            <p className="font-bold">{ABOUT.author}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-3">
+            {aboutLinks().map((l) => {
+              const Icon = ABOUT_ICONS[l.id]
+              return (
+                <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${l.label} · ${ABOUT.author}`} className="btn btn-soft !px-3">
+                  <Icon size={16} className="shrink-0" />{l.label}
+                </a>
+              )
+            })}
+          </div>
+        </div>
+      </Accordion>
+
       <p className="px-2 pt-2 text-center text-xs text-muted">
         {t('I dati stanno nel tuo Google Drive e su questo dispositivo; il server facoltativo non li conserva.')}{' '}
         <a className="font-semibold text-brand underline" href={`${import.meta.env.BASE_URL}privacy.html`}>
           {t('Privacy')}
         </a>
       </p>
-      <p className="px-2 pb-1 text-center text-[11px] font-semibold text-muted/80">{t('FM Coach · versione {v}', { v: APP_VERSION })}</p>
     </div>
   )
 }
