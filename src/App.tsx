@@ -4,8 +4,9 @@ import { BottomNav, type Tab } from './components/BottomNav'
 import { Background, Logo, ToastHost } from './components/ui'
 import { NotificationCenter, TopHeader } from './components/HeaderControls'
 import { SettingsSheet } from './pages/Profile'
-import { useLangPref } from './i18n'
+import { isLangChosen, useLangPref } from './i18n'
 import { Gate } from './components/Gate'
+import { LanguageGate } from './components/LanguageGate'
 import { captureJoinFromUrl, pendingJoin } from './lib/invite'
 import { Walkthrough } from './components/Walkthrough'
 import { shouldAutoStartTour, type TourTab } from './lib/walkthrough'
@@ -27,6 +28,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(() => !!captureJoinFromUrl())
   const [notifOpen, setNotifOpen] = useState(false)
   // Il tour guidato è la guida iniziale: parte da solo alla prima apertura e si rivede da Impostazioni
+  // La lingua si sceglie per prima, prima dell'accesso e prima di tutto il resto (una volta sola)
+  const [langOpen, setLangOpen] = useState(() => !isLangChosen())
   const [tourOpen, setTourOpen] = useState(() => shouldAutoStartTour())
   // «Novità»: una volta dopo ogni aggiornamento (mai alla prima apertura, c'è il tutorial); riapribile da Impostazioni
   const [news, setNews] = useState<ChangelogEntry[]>(pendingWhatsNew)
@@ -42,7 +45,7 @@ export default function App() {
   }, [tab])
 
   const gate = e.gateMode()
-  const newsOpen = news.length > 0 && !gate && !tourOpen && e.ready
+  const newsOpen = news.length > 0 && !langOpen && !gate && !tourOpen && e.ready
   // il ruolo decide quali schede esistono: coach = Gruppi + Atleti, atleta = Progressi (cambiando ruolo la scheda si adegua)
   const tabNow: Tab = e.role === 'coach' ? (tab === 'team' ? 'groups' : tab) : tab === 'groups' || tab === 'athletes' ? 'team' : tab
   const goPlan = (date?: string) => {
@@ -54,7 +57,8 @@ export default function App() {
     <>
       <Background />
       <ToastHost />
-      {gate && <Gate mode={gate} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
+      {langOpen && <LanguageGate onDone={() => setLangOpen(false)} />}
+      {gate && !langOpen && <Gate mode={gate} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
       {!e.ready ? (
         <div className="flex h-full items-center justify-center text-sm text-muted">…</div>
       ) : (
@@ -90,7 +94,7 @@ export default function App() {
         onOpenNews={() => { setSettingsOpen(false); setNews(CHANGELOG.slice(0, 3)) }}
       />
       <WhatsNew open={newsOpen} entries={news} onClose={closeNews} />
-      <Walkthrough open={tourOpen && !gate && e.ready} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
+      <Walkthrough open={tourOpen && !langOpen && !gate && e.ready} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
     </>
   )
 }

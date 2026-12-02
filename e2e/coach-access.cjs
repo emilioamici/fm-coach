@@ -5,7 +5,7 @@ const { chromium } = require('playwright')
 const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.exitCode = 1 }
 const page = async (b, email, role) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT', colorScheme: 'dark' })
-  await ctx.addInitScript(([r]) => {
+  await ctx.addInitScript(([r]) => { localStorage.setItem('trainer:lang_chosen', '1');
     localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true'); localStorage.setItem('trainer:role', r)
     sessionStorage.setItem('trainer:token', JSON.stringify({ token: 'tok', exp: Date.now() + 3600_000 }))
   }, [role])
@@ -19,6 +19,7 @@ const tabs = (p) => p.getByRole('navigation').getByRole('button').allInnerTexts(
   const b = await chromium.launch()
   // schermata di accesso: mascotte e testo
   const g = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT', colorScheme: 'dark' })
+  await g.addInitScript(() => { localStorage.setItem('trainer:lang_chosen', '1') })
   const gp = await g.newPage(); await gp.goto('http://localhost:4173/'); await gp.waitForSelector('[aria-label="Accesso"]')
   const mascot = () => gp.locator('[aria-label="Accesso"] img[src*="mascot"]').first().getAttribute('src')
   ok(await gp.getByText('Sono il Coach').count() === 1 && await gp.getByText('Sono un coach').count() === 0, 'accesso: la scelta si chiama «Sono il Coach»')

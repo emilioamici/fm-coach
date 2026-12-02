@@ -7,7 +7,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
 ;(async () => {
   const b = await chromium.launch()
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
-  await ctx.addInitScript(() => { if (!localStorage.getItem('trainer:gate')) localStorage.setItem('trainer:gate', 'skip') })
+  await ctx.addInitScript(() => { localStorage.setItem('trainer:lang_chosen', '1'); if (!localStorage.getItem('trainer:gate')) localStorage.setItem('trainer:gate', 'skip') })
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
   const dlg = p.getByRole('dialog', { name: 'Tour guidato' })
   await p.goto(BASE); await dlg.waitFor({ timeout: 8000 })
@@ -28,13 +28,14 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   // percorso reale dalla schermata di accesso: «Prova senza account» con il ruolo scelto, il tour è quello giusto
   for (const [pick, title, steps] of [['Sono il Coach', /Benvenuto Coach/, 14], ['Sono un atleta', /Benvenuto in FM Coach/, 12]]) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
+    await c.addInitScript(() => { localStorage.setItem('trainer:lang_chosen', '1') })
     const d = await c.newPage(); await d.goto(BASE); await d.getByText(pick).click(); await d.getByRole('button', { name: /Prova senza account/ }).click()
     const t = d.getByRole('dialog', { name: 'Tour guidato' }); await t.waitFor({ timeout: 8000 })
     ok(title.test(await t.locator('h3').innerText()) && new RegExp('di ' + steps + '$', 'i').test(await t.locator('p.label').first().innerText()), `demo da «${pick}»: parte il tour giusto (${steps} passi)`)
     await c.close()
   }
   const old = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
-  await old.addInitScript(() => { localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true') })
+  await old.addInitScript(() => { localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true') })
   const q = await old.newPage(); await q.goto(BASE); await q.waitForSelector('text=Oggi'); await q.waitForTimeout(1500)
   ok(await q.getByRole('dialog', { name: 'Tour guidato' }).count() === 0, 'chi aveva il vecchio tutorial completato non vede il tour da solo')
   await b.close()
