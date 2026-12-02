@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Copy, Download, FileText, FileUp, Loader2, Sparkles, Wand2 } from 'lucide-react'
 import { lang, t } from '../i18n'
 import { buildImportPrompt } from '../lib/aiPrompt'
-import { copyText, downloadJSON, readFileText, savePdf } from '../lib/files'
-import { buildPlanPdf, planPdfFileName } from '../lib/planPdf'
-import { detectPlatform } from '../lib/walkthrough'
+import { copyText, downloadJSON, readFileText } from '../lib/files'
+import { buildAttendancePdf } from '../lib/attendancePdf'
+import { loadLogoDataUrl } from '../lib/logo'
+import { buildPlanPdf, planPdfFileName, sessionsForPdf } from '../lib/planPdf'
+import { usePdfExport } from '../lib/usePdfExport'
 import { addDays, todayISO, weekStart } from '../lib/dates'
 import { addSessions } from '../lib/db'
 import {
@@ -22,7 +24,7 @@ import { getToken } from '../services/googleDriveService'
 import { WorkerError } from '../services/workerService'
 import { useEngine } from '../state/store'
 import type { Source, TrainingPlanDatabase } from '../types'
-import { Field, Fold, Notice, Segmented, Sheet } from './ui'
+import { Field, Fold, Notice, Segmented, Sheet, Toggle } from './ui'
 
 export function ImportExportSheet({
   open,
@@ -59,9 +61,9 @@ export function ImportExportSheet({
   const aiFile = useRef<HTMLInputElement>(null)
   const [aiOn, setAiOn] = useState(false)
   const [aiBusy, setAiBusy] = useState(false)
-  const [pdfBusy, setPdfBusy] = useState(false)
-  const [pdfErr, setPdfErr] = useState('')
-  const [pdfReady, setPdfReady] = useState<{ id: string; name: string; blob: Blob } | null>(null) // su telefono serve un secondo tocco: il foglio di condivisione vuole un gesto diretto
+  const [pdfScope, setPdfScope] = useState<'week' | 'all'>('all')
+  const [pdfFb, setPdfFb] = useState(false)
+  const pdf = usePdfExport()
   const [aiLeft, setAiLeft] = useState<string>('')
   useEffect(() => { if (open && e.role === 'coach') void aiAvailable().then(setAiOn) }, [open, e.role])
 
@@ -100,24 +102,6 @@ export function ImportExportSheet({
   const canEdit = currentSrc ? e.canEditPlan(currentSrc) : (initialCanEdit ?? true)
   const base = `trainer-${slug(currentDb?.athlete.name ?? 'piano')}`
 
-  const logoData = async (): Promise<string | undefined> => {
-    try {
-      const r = await fetch(`${import.meta.env.BASE_URL}brand/logo-mark.png`)
-      if (!r.ok) return undefined
-      const b = await r.blob()
-      return await new Promise<string>((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b) })
-    } catch { return undefined } // il logo è facoltativo: senza, il PDF si crea lo stesso
-  }
-  const makePdf = async () => {
-    if (!currentDb || pdfBusy) return
-    setPdfBusy(true); setPdfErr(''); setPdfReady(null)
-    try {
-      const blob = await buildPlanPdf(currentDb, { logoDataUrl: await logoData() })
-      const name = planPdfFileName(currentDb)
-      if (detectPlatform() === 'other') await savePdf(name, blob)
-      else setPdfReady({ id: selectedSourceId, name, blob })
-    } catch { setPdfErr(t('Non sono riuscito a creare il PDF. Riprova.')) } finally { setPdfBusy(false) }
-  }
   const exportWeek = week ?? weekStart(today)
 
   const isMulti = isMultiAthletePlan(text)
@@ -234,6 +218,48 @@ export function ImportExportSheet({
     }
   }
 
+  // --- PDF da stampare: settimana o piano intero, con o senza feedback; per i gruppi anche il registro presenze ---
+  const isGroupDb = currentDb?.athlete.targetKind === 'group'
+  const pdfRange = pdfScope === 'week' ? { from: exportWeek, to: addDays(exportWeek, 6) } : {}
+  const pdfCount = currentDb ? sessionsForPdf(currentDb, pdfRange).length : 0
+  const runPdf = (key: 'plan' | 'attendance') => {
+    if (!currentDb) return
+    void pdf.make(key, async () => {
+      const opts = { ...pdfRange, withFeedback: pdfFb, logoDataUrl: await loadLogoDataUrl() }
+      const scope = pdfScope === 'week' ? `-${exportWeek}` : ''
+      return key === 'attendance'
+        ? { blob: await buildAttendancePdf(currentDb, opts), name: planPdfFileName(currentDb, `presenze${scope}`) }
+        : { blob: await buildPlanPdf(currentDb, opts), name: planPdfFileName(currentDb, pdfScope === 'week' ? `settimana${scope}` : 'piano') }
+    })
+  }
+  const pdfCard = currentDb ? (
+    <div className="space-y-2.5 rounded-2xl border border-line bg-surface p-3">
+      <p className="label !mb-0 flex items-center gap-1.5"><FileText size={14} />{t('PDF da stampare')}</p>
+      <Segmented id="pdfscope" value={pdfScope} onChange={setPdfScope} options={[{ value: 'all', label: t('Tutto il piano') }, { value: 'week', label: t('Questa settimana') }]} />
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-bg p-2.5">
+        <span className="text-sm font-semibold">{t('Includi feedback e RPE')}</span>
+        <Toggle checked={pdfFb} onChange={setPdfFb} label={t('Includi feedback e RPE')} />
+      </div>
+      <button className="btn btn-primary w-full" disabled={!!pdf.busy || pdfCount === 0} onClick={() => runPdf('plan')}>
+        {pdf.busy === 'plan' ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}
+        {pdf.busy === 'plan' ? t('Preparo il PDF…') : t('Crea il PDF del piano')}
+      </button>
+      {isGroupDb && (
+        <button className="btn btn-soft w-full" disabled={!!pdf.busy || pdfCount === 0} onClick={() => runPdf('attendance')}>
+          {pdf.busy === 'attendance' ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}
+          {pdf.busy === 'attendance' ? t('Preparo il PDF…') : t('Crea il registro presenze')}
+        </button>
+      )}
+      {pdfCount === 0 && <p className="text-xs text-muted">{t('Non c’è ancora nessun allenamento da stampare.')}</p>}
+      {pdf.ready && (
+        <button className="btn btn-soft w-full" onClick={pdf.save}>
+          <Download size={16} />{t('Il PDF è pronto')} · {t('Salva o condividi il PDF')}
+        </button>
+      )}
+      {pdf.error && <Notice kind="warn">{pdf.error}</Notice>}
+    </div>
+  ) : null
+
   return (
     <Sheet open={open} onClose={onClose} title={t('Importa / Esporta')}>
       <div className="space-y-4 pb-2">
@@ -267,19 +293,8 @@ export function ImportExportSheet({
           <div className="space-y-2">
             {currentDb && (
               <>
-                <div className="space-y-2 pb-1">
-                  <button className="btn btn-primary w-full" disabled={pdfBusy || currentDb.sessions.length === 0} onClick={() => void makePdf()}>
-                    {pdfBusy ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}
-                    {pdfBusy ? t('Preparo il PDF…') : t('Tutto il piano in PDF (da stampare)')}
-                  </button>
-                  {currentDb.sessions.length === 0 && <p className="text-xs text-muted">{t('Non c’è ancora nessun allenamento da stampare.')}</p>}
-                  {pdfReady && pdfReady.id === selectedSourceId && (
-                    <button className="btn btn-soft w-full" onClick={() => void savePdf(pdfReady.name, pdfReady.blob)}>
-                      <Download size={16} />{t('Il PDF è pronto')} · {t('Salva o condividi il PDF')}
-                    </button>
-                  )}
-                  {pdfErr && <Notice kind="warn">{pdfErr}</Notice>}
-                </div>
+                {pdfCard}
+                <p className="label !mb-0 pt-1">{t('File JSON, per importare altrove')}</p>
                 <button
                   className="btn btn-soft w-full"
                   onClick={() =>

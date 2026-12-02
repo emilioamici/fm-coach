@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, CirclePlus, Copy, Dumbbell, Link2, Link2Off, MessageSquare, Pencil, Timer, Trash2, Users, X } from 'lucide-react'
+import { Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Timer, Trash2, Users, X, Loader2, Download } from 'lucide-react'
 import { t } from '../i18n'
 import { DISCIPLINES, DISCIPLINE_ORDER, FEELS, PHASES, PHASE_ORDER, STATUS_BADGE, STATUS_LABEL } from '../lib/disciplines'
 import { fmtLong } from '../lib/dates'
@@ -251,6 +251,8 @@ interface DetailProps {
   groupMembers?: string[]
   onAttendanceChange?: (attendance: string[]) => void
   onStartTimer?: (s: WorkoutSession, blockIds?: string[]) => void
+  /** condivisione dell'allenamento: testo per WhatsApp, copia del testo, PDF da stampare */
+  share?: { whatsapp: (s: WorkoutSession) => void; copy: (s: WorkoutSession) => void; pdf: (s: WorkoutSession) => void; pdfBusy: boolean; pdfReady: boolean; pdfSave: () => void }
 }
 
 export function WorkoutDetail({
@@ -265,6 +267,7 @@ export function WorkoutDetail({
   groupMembers,
   onAttendanceChange,
   onStartTimer,
+  share,
 }: DetailProps) {
   const [ask, setAsk] = useState(false)
   const d = s ? DISCIPLINES[s.discipline] : null
@@ -327,6 +330,21 @@ export function WorkoutDetail({
             )}
 
             <FeedbackSummary fb={s.feedback} status={s.status} />
+
+            {share && (
+              <div className="space-y-2">
+                <div className="grid grid-cols-3 gap-2">
+                  <button className="btn btn-soft !px-2" onClick={() => share.whatsapp(s)}><MessageCircle size={16} />WhatsApp</button>
+                  <button className="btn btn-soft !px-2" onClick={() => share.copy(s)}><Copy size={16} />{t('Copia testo')}</button>
+                  <button className="btn btn-soft !px-2" disabled={share.pdfBusy} onClick={() => share.pdf(s)}>
+                    {share.pdfBusy ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}PDF
+                  </button>
+                </div>
+                {share.pdfReady && (
+                  <button className="btn btn-primary w-full" onClick={share.pdfSave}><Download size={16} />{t('Il PDF è pronto')} · {t('Salva o condividi il PDF')}</button>
+                )}
+              </div>
+            )}
 
             {canEdit && (
               <div className="flex gap-2">
