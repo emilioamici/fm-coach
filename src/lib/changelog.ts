@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.12',
+    date: '2026-12-02',
+    title: { it: 'Più solida e più chiara', en: 'Sturdier and clearer' },
+    items: [
+      { it: 'Nelle schede degli atleti «Individual Athlete» ora si legge «Atleta individuale».', en: 'On athlete cards, “Individual Athlete” now reads “Individual athlete” in your language.' },
+      { it: 'Se l’app incontra un errore imprevisto non resta più la pagina bianca: compare una schermata con il tasto «Ricarica l’app».', en: 'If the app hits an unexpected error you no longer get a blank page: a screen with a “Reload the app” button appears.' },
+      { it: 'Quando esce una versione nuova compare l’avviso «Nuova versione disponibile»: aggiorni tu, quando vuoi, anche dopo un allenamento.', en: 'When a new version comes out you see “New version available”: you update when you want, even after a workout.' },
+    ],
+  },
+  {
     version: '1.0.11',
     date: '2026-12-02',
     title: { it: 'Rifiniture a «Info sull’app»', en: 'Polish for “About the app”' },

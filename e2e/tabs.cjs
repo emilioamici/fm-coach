@@ -18,7 +18,7 @@ const mk = async (b, role, w = 390, h = 844) => {
   await p.getByRole('navigation').getByRole('button', { name: 'Gruppi', exact: true }).click(); await p.waitForSelector('h1:has-text("Gruppi")')
   const gTitles = await p.locator('article h2').allInnerTexts()
   ok(gTitles.length >= 1 && gTitles.every((x) => /Agonistica|Gruppo|U16|SAT|Under/i.test(x)), `scheda Gruppi: solo gruppi (${gTitles.join(' / ')})`)
-  ok(await p.getByRole('tab', { name: /Tutti|Individual Athlete \(/ }).count() === 0, 'niente più filtro Tutti/Gruppi/Atleti dentro la pagina')
+  ok(await p.getByRole('tab', { name: /Tutti|Atleta individuale \(/ }).count() === 0, 'niente più filtro Tutti/Gruppi/Atleti dentro la pagina')
   await p.getByRole('button', { name: 'Aggiungi', exact: true }).first().click()
   ok(await p.getByRole('dialog', { name: /Nuovo gruppo scuola tennis/ }).count() === 1, 'da Gruppi «Aggiungi» propone un nuovo gruppo')
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
@@ -26,7 +26,7 @@ const mk = async (b, role, w = 390, h = 844) => {
   const aTitles = await p.locator('article h2').allInnerTexts()
   ok(aTitles.length >= 1 && aTitles.every((x) => !/Agonistica U16|Gruppo A/i.test(x)), `scheda Atleti: solo atleti individuali (${aTitles.join(' / ')})`)
   await p.getByRole('button', { name: 'Aggiungi', exact: true }).first().click()
-  ok(await p.getByRole('dialog', { name: /Nuovo Individual Athlete/ }).count() === 1, 'da Atleti «Aggiungi» propone un nuovo atleta individuale')
+  ok(await p.getByRole('dialog', { name: /Nuovo atleta individuale/ }).count() === 1, 'da Atleti «Aggiungi» propone un nuovo atleta individuale')
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
   // toccando un atleta (la scheda intera) si apre il suo piano; l'ingranaggio apre invece le impostazioni
   const card = p.locator('article[data-tour="team-card"]').first()
@@ -42,7 +42,7 @@ const mk = async (b, role, w = 390, h = 844) => {
   ok(C.errs.length === 0, 'coach: nessun errore in console ' + C.errs.join(' | '))
   // cambiando ruolo la scheda si adegua senza schermate vuote
   await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click()
-  await p.getByRole('tab', { name: 'Atleta' }).click(); await p.keyboard.press('Escape'); await p.waitForTimeout(600)
+  await p.getByRole('tab', { name: 'Atleta', exact: true }).click(); await p.keyboard.press('Escape'); await p.waitForTimeout(600)
   ok((await nav().allInnerTexts()).map((x) => x.trim()).join('|') === 'Oggi|Piano|Progressi' && await p.getByRole('heading', { level: 1, name: 'Progressi' }).count() === 1, 'cambiando ruolo in Atleta: barra Oggi · Piano · Progressi e pagina Progressi')
   await C.ctx.close()
   // ---- atleta ----

@@ -33,7 +33,7 @@ const tabs = (p) => p.getByRole('navigation').getByRole('button').allInnerTexts(
   const A = await page(b, 'altro@example.com', 'coach')
   ok((await tabs(A.p)) === 'Oggi|Piano|Progressi', 'account non abilitato: il ruolo coach torna atleta (barra Oggi · Piano · Progressi)')
   await A.p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click(); await A.p.waitForTimeout(900)
-  ok(await A.p.getByRole('tab', { name: 'Coach' }).count() === 0 && await A.p.getByRole('tab', { name: 'Atleta' }).count() === 1, 'account non abilitato: in Impostazioni non c’è la scelta Coach')
+  ok(await A.p.getByRole('tab', { name: 'Coach' }).count() === 0 && await A.p.getByRole('tab', { name: 'Atleta', exact: true }).count() === 1, 'account non abilitato: in Impostazioni non c’è la scelta Coach')
   ok(A.errs.length === 0, 'nessun errore ' + A.errs.join('|')); await A.ctx.close()
   // account abilitato (maiuscole diverse): resta coach
   const C = await page(b, 'Coach@Example.com', 'coach')

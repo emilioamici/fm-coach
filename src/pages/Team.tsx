@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { focusText } from '../lib/labels'
 import { ManageAthleteSheet, NewAthleteSheet } from '../components/AthleteSheets'
 import { GroupDetailSheet, MemberHistorySheet } from '../components/GroupHistorySheets'
 import { ImportExportSheet } from '../components/ImportExport'
@@ -131,7 +132,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                     <div className="flex items-center gap-2">
                       <Badge className={`font-bold ${groupColor.bg} ${groupColor.text}`}>
                         <GroupIconComp size={12} />
-                        {isGrp ? t('Gruppo ({n})', { n: db.athlete.members?.length ?? 0 }) : t('Individual Athlete')}
+                        {isGrp ? t('Gruppo ({n})', { n: db.athlete.members?.length ?? 0 }) : t('Atleta individuale')}
                       </Badge>
                       {db.athlete.schedule && <span className="truncate text-xs text-muted">{db.athlete.schedule}</span>}
                     </div>
@@ -146,7 +147,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                       {db.athlete.name}
                       {s.kind === 'demo' && <span className="ml-2 text-xs font-semibold text-muted">{t('demo')}</span>}
                     </h2>
-                    <p className="truncate text-sm text-muted">{db.athlete.focus || t('Nessun obiettivo indicato')}</p>
+                    <p className="truncate text-sm text-muted">{focusText(db.athlete.focus) || t('Nessun obiettivo indicato')}</p>
                   </div>
                 </div>
                 <div className="flex items-center shrink-0">

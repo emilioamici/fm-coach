@@ -3,6 +3,7 @@ import { locale, t } from '../i18n'
 import type { Discipline, TrainingPlanDatabase, WorkoutBlock, WorkoutSession } from '../types'
 import { getGroupColor } from './branding'
 import { addDays, fmtDay, weekStart } from './dates'
+import { focusText } from './labels'
 import { DISCIPLINES, PHASE_ORDER, PHASES } from './disciplines'
 import { groupBlocks } from './timer'
 
@@ -154,7 +155,7 @@ export async function buildPlanPdf(db: TrainingPlanDatabase, opts: PlanPdfOption
     const nameLines = wrap(a.name, 21, CW - (x - M) - 48, 'bold')
     y += lineH(8) + 1
     y += paras(nameLines.slice(0, 2), x, y, { fs: 21, bold: true })
-    const sub = [a.focus, a.coachName].filter(Boolean).join('  ·  ')
+    const sub = [focusText(a.focus), a.coachName].filter(Boolean).join('  ·  ')
     if (sub) y += paras(wrap(sub, 10, CW - (x - M) - 48), x, y + 0.5, { fs: 10, color: MUTED }) + 0.5
     // colonna destra: marchio e data
     txt('FM Coach', W - M, M + 0.5, { fs: 10, bold: true, align: 'right' })

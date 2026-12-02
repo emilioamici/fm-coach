@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { t } from '../i18n'
+import { focusText } from '../lib/labels'
 import { fmtDay } from '../lib/dates'
 import { DISCIPLINES, PHASES } from '../lib/disciplines'
 import type { TrainingPlanDatabase, WorkoutBlock, WorkoutSession } from '../types'
@@ -102,7 +103,7 @@ export function GroupDetailSheet({
           {db.athlete.focus && (
             <p className="text-xs text-muted">
               <span className="font-semibold text-ink">{t('Obiettivo')}: </span>
-              {db.athlete.focus}
+              {focusText(db.athlete.focus)}
             </p>
           )}
 

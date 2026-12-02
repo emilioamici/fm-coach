@@ -7,6 +7,7 @@ import { SettingsSheet } from './pages/Profile'
 import { isLangChosen, useLangPref } from './i18n'
 import { Gate } from './components/Gate'
 import { LanguageGate } from './components/LanguageGate'
+import { UpdatePrompt } from './components/UpdatePrompt'
 import { captureJoinFromUrl, pendingJoin } from './lib/invite'
 import { Walkthrough } from './components/Walkthrough'
 import { shouldAutoStartTour, type TourTab } from './lib/walkthrough'
@@ -94,6 +95,7 @@ export default function App() {
         onOpenNews={() => setNews(CHANGELOG.slice(0, 3))} // si apre sopra le Impostazioni, che restano dietro
       />
       <WhatsNew open={newsOpen} entries={news} onClose={closeNews} />
+      <UpdatePrompt calm={!langOpen && !gate && !tourOpen && !newsOpen && !settingsOpen} />
       <Walkthrough open={tourOpen && !langOpen && !gate && e.ready} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
     </>
   )
