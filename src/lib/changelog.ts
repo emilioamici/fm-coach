@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.9',
+    date: '2026-12-02',
+    title: { it: 'Mascotte: Ragazzo e Ragazza', en: 'Mascots: Boy and Girl' },
+    items: [
+      { it: 'Nella scelta della mascotte dell’atleta le due voci ora si chiamano «Ragazzo» e «Ragazza».', en: 'When choosing the athlete’s mascot, the two options are now called “Boy” and “Girl”.' },
+    ],
+  },
+  {
     version: '1.0.8',
     date: '2026-12-02',
     title: { it: 'Scegli la tua lingua', en: 'Choose your language' },

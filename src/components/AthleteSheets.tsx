@@ -48,7 +48,7 @@ const DEFAULT_POOL = [
 ]
 
 // ---------- Selettore mascotte ----------
-const mascotLabel = (id: AthleteMascotId) => (id === 'atleta-f' ? t('Tennista donna') : t('Tennista'))
+const mascotLabel = (id: AthleteMascotId) => (id === 'atleta-f' ? t('Ragazza') : t('Ragazzo'))
 
 /** Il coach sceglie la mascotte che l'atleta (o il gruppo) vede nell'app. */
 export function MascotPicker({ value, onChange }: { value: AthleteMascotId; onChange: (m: AthleteMascotId) => void }) {
