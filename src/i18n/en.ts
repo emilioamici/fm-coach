@@ -374,6 +374,7 @@ export const en: Record<string, string> = {
   "Rinforzo trapezio medio/inferiore e stabilizzatori scapola.": "Mid/lower trap and scapular stabilizer strength.",
   "Ripetizioni": "Reps",
   "Riposo": "Rest",
+  "Espandi": "Expand",
   "Ripristina dati demo": "Restore demo data",
   "Riscaldamento": "Warm-up",
   "Rotazione dell’anca e trasferimento cinetico contro parete.": "Hip rotation and kinetic transfer against the wall.",
