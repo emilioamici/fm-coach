@@ -24,11 +24,11 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
     const d = DISCIPLINES[s.discipline]
     const Icon = d.icon
     const body = (
-      <article data-tour="today-card" className="card space-y-4 p-4">
+      <article data-tour="today-card" className="card space-y-3 p-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <Badge className={d.badge}><Icon size={12} />{t(d.label)}</Badge>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight">{s.title || t('Senza titolo')}</h2>
+            <h2 className="mt-1.5 text-xl font-extrabold tracking-tight">{s.title || t('Senza titolo')}</h2>
           </div>
           {s.status !== 'planned' && <Badge className={STATUS_BADGE[s.status]}>{t(STATUS_LABEL[s.status])}</Badge>}
         </div>
@@ -42,12 +42,12 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
             }}
           />
         )}
-        {s.coachNotes && <p className="rounded-2xl bg-brand/10 p-3 text-sm"><span className="font-semibold text-brand">{t('Note del coach')}: </span>{s.coachNotes}</p>}
+        {s.coachNotes && <p className="rounded-xl bg-brand/10 px-3 py-2 text-sm"><span className="font-semibold text-brand">{t('Note del coach')}: </span>{s.coachNotes}</p>}
         <BlockList blocks={s.blocks} onTimer={canLog || canEdit ? (ids) => sheets.openTimer(s, ids) : undefined} />
         <FeedbackSummary fb={s.feedback} status={s.status} />
         <div className="flex gap-2">
-          {(canLog || canEdit) && s.blocks.length > 0 && <button data-tour="today-timer" className="btn btn-soft !py-3" aria-label={t('Avvia timer')} onClick={() => sheets.openTimer(s)}><Timer size={18} />{t('Timer')}</button>}
-          {canLog && <button data-tour="today-feedback" className={`btn flex-1 !py-3 ${s.status === 'planned' ? 'btn-primary' : 'btn-soft'}`} onClick={() => sheets.openFeedback(s)}><Check size={18} />{s.status === 'planned' ? t('Completa & inserisci feedback') : t('Modifica feedback')}</button>}
+          {(canLog || canEdit) && s.blocks.length > 0 && <button data-tour="today-timer" className="btn btn-soft !py-2.5" aria-label={t('Avvia timer')} onClick={() => sheets.openTimer(s)}><Timer size={18} />{t('Timer')}</button>}
+          {canLog && <button data-tour="today-feedback" className={`btn flex-1 !py-2.5 ${s.status === 'planned' ? 'btn-primary' : 'btn-soft'}`} onClick={() => sheets.openFeedback(s)}><Check size={18} />{s.status === 'planned' ? t('Completa & inserisci feedback') : t('Modifica feedback')}</button>}
           {canEdit && <button className="btn btn-soft" onClick={() => sheets.openDetail(s)}>{t('Dettagli')}</button>}
         </div>
       </article>
@@ -59,11 +59,11 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
     <div>
       <PageHeader title={t('Oggi')} sub={isCoachView ? `${db.athlete.name} · ${fmtLong(today)}` : fmtLong(today)} />
       <SourcePicker />
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <button className="btn btn-soft !py-2 !text-xs" onClick={() => sheets.openQuickTimer()}><Timer size={15} />{t('Timer rapido')}</button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {list.length ? list.map((s) => <Card key={s.id} s={s} />) : (
           <EmptyState icon={CalendarOff} title={t('Nessun allenamento oggi')} text={upcoming ? t('Prossimo: {title} · {date}', { title: upcoming.title, date: fmtDay(upcoming.date) }) : t('Il piano non ha altre sessioni in programma.')}
             action={canEdit && <button className="btn btn-primary" onClick={() => sheets.openNew(today)}><Plus size={16} />{t('Aggiungi allenamento')}</button>} />
@@ -75,14 +75,14 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
           </button>
         )}
 
-        <section data-tour="today-week" className="card p-4">
-          <h3 className="mb-3 font-bold">{t('Questa settimana')}</h3>
+        <section data-tour="today-week" className="card p-3">
+          <h3 className="mb-2 text-sm font-bold">{t('Questa settimana')}</h3>
           <div className="grid grid-cols-7 gap-1.5">
             {week.map((d) => {
               const ss = db.sessions.filter((s) => s.date === d)
               const done = ss.length > 0 && ss.every((s) => s.status !== 'planned')
               return (
-                <button key={d} onClick={() => onGoPlan(d)} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-xs transition-transform active:scale-90 ${d === today ? 'bg-brand/10 font-bold text-brand' : 'text-muted'}`} aria-label={fmtLong(d)}>
+                <button key={d} onClick={() => onGoPlan(d)} className={`flex flex-col items-center gap-1 rounded-xl py-1 text-xs transition-transform active:scale-90 ${d === today ? 'bg-brand/10 font-bold text-brand' : 'text-muted'}`} aria-label={fmtLong(d)}>
                   <span className="uppercase">{fmtDay(d, { weekday: 'narrow' })}</span>
                   <span className="text-sm font-semibold text-ink">{Number(d.slice(8))}</span>
                   <span className="flex h-3 items-center gap-0.5">
@@ -92,7 +92,7 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
               )
             })}
           </div>
-          <button className="btn btn-soft mt-3 w-full" onClick={() => onGoPlan(addDays(today, 0))}>{t('Apri il piano')}</button>
+          <button className="btn btn-soft mt-2 w-full !min-h-9 !py-1.5 !text-sm" onClick={() => onGoPlan(addDays(today, 0))}>{t('Apri il piano')}</button>
         </section>
       </div>
       {sheets.node}
