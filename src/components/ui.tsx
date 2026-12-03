@@ -14,7 +14,9 @@ export function Background() {
     <>
     {/* striscia piena sotto la barra di stato (iPhone, app installata): il contenuto che scorre non ci passa sotto, quindi non viene sfocato */}
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[45] bg-bg" style={{ height: 'env(safe-area-inset-top)' }} />
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 overflow-hidden" style={{ top: 'env(safe-area-inset-top)' }}>
+    {/* sfumatura morbida sotto la striscia: niente stacco netto tra barra di stato e sfondo */}
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 z-[45] h-6 bg-gradient-to-b from-bg to-transparent" style={{ top: 'env(safe-area-inset-top)' }} />
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 top-0 -z-10 overflow-hidden">
       <div className="absolute -left-24 top-8 h-96 w-96 animate-float1 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-a))' }} />
       <div className="absolute -right-32 top-1/4 h-[28rem] w-[28rem] animate-float2 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-b))' }} />
       <div className="absolute -bottom-32 left-1/4 h-[30rem] w-[30rem] animate-float3 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-c))' }} />
