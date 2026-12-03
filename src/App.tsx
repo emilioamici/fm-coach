@@ -78,7 +78,7 @@ export default function App() {
         <div className="flex h-full items-center justify-center text-sm text-muted">…</div>
       ) : (
         <div key={lang} className="mx-auto min-h-full max-w-md px-4 pb-32 md:ml-72 md:max-w-2xl md:pb-12 md:pl-0 lg:mx-auto lg:pl-0">
-          <div className="flex items-center justify-between gap-3 pb-1 pt-4">
+          <div className="flex items-center justify-between gap-3 pb-1" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}>
             <Logo />
             <TopHeader
               onOpenNotifications={() => setNotifOpen(true)}

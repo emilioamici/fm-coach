@@ -65,7 +65,7 @@ export function SyncPill() {
       ) : (
         <Cloud size={13} className="text-brand" />
       )}
-      <span className="hidden text-[11px] font-bold min-[380px]:inline">
+      <span className="hidden text-[11px] font-bold min-[420px]:inline">
         {isSyncing
           ? t('Sync…')
           : isAuthErr
