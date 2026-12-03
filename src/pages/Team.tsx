@@ -27,6 +27,8 @@ import { useEngine } from '../state/store'
 import type { TrainingPlanDatabase, WorkoutSession } from '../types'
 
 const CLOSED_KEY = 'trainer:team_closed'
+const FB_KEY = 'trainer:team_feedback_closed'
+const readFbClosed = (): boolean => { try { return localStorage.getItem(FB_KEY) === '1' } catch { return false } }
 const readClosed = (): string[] => { try { const v = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [] } catch { return [] } }
 
 /** Coach: `kind` sceglie la scheda (Gruppi o Atleti). Atleta: Progressi. */
@@ -45,6 +47,11 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
   const [selectedMemberName, setSelectedMemberName] = useState<string | null>(null)
   const [viewSession, setViewSession] = useState<WorkoutSession | null>(null)
   const [closed, setClosed] = useState<string[]>(readClosed)
+  const [fbClosed, setFbClosed] = useState(readFbClosed)
+  const toggleFb = () => setFbClosed((c) => {
+    try { localStorage.setItem(FB_KEY, c ? '0' : '1') } catch { /* ignora */ }
+    return !c
+  })
   const toggleCard = (id: string) => setClosed((c) => {
     const next = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]
     try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch { /* ignora */ }
@@ -249,10 +256,11 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
 
         {feedbacks.length > 0 && (
           <section className="mt-4 space-y-1.5">
-            <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-muted">
-              {t('Ultimi feedback')}
-            </h3>
-            <div className="card divide-y divide-line/60 overflow-hidden">
+            <button type="button" onClick={toggleFb} aria-expanded={!fbClosed} className="flex w-full items-center justify-between px-1 py-1 text-xs font-bold uppercase tracking-wider text-muted">
+              <span>{t('Ultimi feedback')} <span className="font-semibold normal-case tracking-normal">({feedbacks.length})</span></span>
+              <ChevronDown size={16} className={`transition-transform ${fbClosed ? '' : 'rotate-180'}`} />
+            </button>
+            {!fbClosed && <div className="card divide-y divide-line/60 overflow-hidden">
               {feedbacks.map(({ s, x }) => {
                 const f = x.feedback!
                 const feel = FEELS.find((item) => item.id === f.feel)
@@ -278,7 +286,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                   </div>
                 )
               })}
-            </div>
+            </div>}
           </section>
         )}
       </div>
