@@ -137,14 +137,14 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <Badge className={`font-bold ${groupColor.bg} ${groupColor.text}`}>
+                      <Badge className={`shrink-0 whitespace-nowrap font-bold ${groupColor.bg} ${groupColor.text}`}>
                         <GroupIconComp size={12} />
                         {isGrp ? t('Gruppo ({n})', { n: db.athlete.members?.length ?? 0 }) : t('Atleta individuale')}
                       </Badge>
                       {db.athlete.schedule && <span className="truncate text-xs text-muted">{db.athlete.schedule}</span>}
                     </div>
                     <h2
-                      className={`mt-0.5 truncate text-base font-bold ${
+                      className={`mt-0.5 line-clamp-2 text-base font-bold leading-snug ${
                         'cursor-pointer hover:text-brand transition-colors'
                       }`}
                       onClick={() => {
