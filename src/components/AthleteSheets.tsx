@@ -191,17 +191,7 @@ export function ScheduleSlotEditor({
     if (exists) {
       onChange(slots.filter((s) => s.day !== day))
     } else {
-      onChange(
-        sortScheduleSlots([
-          ...slots,
-          {
-            id: uid('slot-'),
-            day,
-            startTime: '15:30',
-            endTime: '17:00',
-          },
-        ])
-      )
+      onChange(sortScheduleSlots([...slots, { id: uid('slot-'), day, startTime: '15:30', endTime: '17:00' }]))
     }
   }
 
@@ -213,7 +203,29 @@ export function ScheduleSlotEditor({
     onChange(slots.filter((s) => s.id !== id))
   }
 
+  // un altro orario nello stesso giorno: parte da dove finisce l'ultimo e dura un'ora e mezza
+  const addTime = (day: string) => {
+    const last = sortScheduleSlots(slots.filter((s) => s.day === day)).pop()
+    const startTime = last?.endTime || '15:30'
+    const [h, m] = startTime.split(':').map(Number)
+    const end = Math.min((h || 0) * 60 + (m || 0) + 90, 23 * 60 + 59)
+    const endTime = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
+    onChange(sortScheduleSlots([...slots, { id: uid('slot-'), day, startTime, endTime }]))
+  }
+
   const sortedSlots = useMemo(() => sortScheduleSlots(slots), [slots])
+  // fasce raggruppate per giorno (ogni giorno può avere più orari)
+  const byDay = useMemo(() => {
+    const out: { day: string; items: ScheduleSlot[] }[] = []
+    for (const s of sortedSlots) {
+      const g = out.find((x) => x.day === s.day)
+      if (g) g.items.push(s)
+      else out.push({ day: s.day, items: [s] })
+    }
+    return out
+  }, [sortedSlots])
+  // pillole dell'orario strette, come quelle dei giorni (battono la regola globale dei campi ora)
+  const timeCls = '!w-[6.5rem] !min-h-0 !rounded-full !px-2 !py-1.5 text-center !text-[15px] font-semibold tabular-nums [&::-webkit-calendar-picker-indicator]:hidden'
 
   return (
     <div className="space-y-3 rounded-2xl border border-line bg-surface p-3">
@@ -243,49 +255,47 @@ export function ScheduleSlotEditor({
         })}
       </div>
 
-      {/* Righe con selettore orario (time picker) per ciascun giorno */}
-      {sortedSlots.length > 0 ? (
+      {/* Un riquadro per giorno, con uno o più orari */}
+      {byDay.length > 0 ? (
         <div className="space-y-2 pt-1">
-          {sortedSlots.map((slot) => (
-            <div key={slot.id} className="space-y-2.5 rounded-2xl border border-line bg-bg p-3">
+          {byDay.map(({ day, items }) => (
+            <div key={day} className="space-y-2 rounded-2xl border border-line bg-bg p-2.5">
               <div className="flex items-center justify-between gap-2">
-                {/* il giorno come "bolla", come i campi di testo */}
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3.5 py-1.5 text-sm font-bold text-brand">
-                  <CalendarClock size={14} />
-                  {slot.day}
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+                  <CalendarClock size={13} />
+                  {day}
                 </span>
-                <button
-                  type="button"
-                  className="icon-btn !text-exp shrink-0 !min-h-9 !min-w-9 !p-1.5"
-                  onClick={() => removeSlot(slot.id)}
-                  aria-label={t('Rimuovi fascia oraria')}
-                >
-                  <X size={16} />
+                <button type="button" className="chip whitespace-nowrap !gap-1 !px-3 !py-1.5 !text-xs !text-brand" onClick={() => addTime(day)}>
+                  <Plus size={13} />{t('Aggiungi orario')}
                 </button>
               </div>
-              <div className="flex items-end gap-2">
-                <label className="min-w-0 flex-1">
-                  <span className="mb-1 block px-3.5 text-[10px] font-bold uppercase tracking-wide text-muted">{t('Dalle')}</span>
+              {items.map((slot) => (
+                <div key={slot.id} className="flex items-center gap-1.5">
                   <input
                     type="time"
-                    className="input !rounded-full !px-3 !py-2.5 text-center text-[15px] font-semibold tabular-nums"
+                    className={`input ${timeCls}`}
                     value={slot.startTime}
                     onChange={(e) => updateSlot(slot.id, { startTime: e.target.value })}
-                    aria-label={t('Ora inizio')}
+                    aria-label={`${day}: ${t('Ora inizio')}`}
                   />
-                </label>
-                <span className="pb-3 font-bold text-muted" aria-hidden>→</span>
-                <label className="min-w-0 flex-1">
-                  <span className="mb-1 block px-3.5 text-[10px] font-bold uppercase tracking-wide text-muted">{t('Alle')}</span>
+                  <span className="font-bold text-muted" aria-hidden>→</span>
                   <input
                     type="time"
-                    className="input !rounded-full !px-3 !py-2.5 text-center text-[15px] font-semibold tabular-nums"
+                    className={`input ${timeCls}`}
                     value={slot.endTime}
                     onChange={(e) => updateSlot(slot.id, { endTime: e.target.value })}
-                    aria-label={t('Ora fine')}
+                    aria-label={`${day}: ${t('Ora fine')}`}
                   />
-                </label>
-              </div>
+                  <button
+                    type="button"
+                    className="icon-btn !text-exp ml-auto shrink-0 !min-h-8 !min-w-8 !p-1"
+                    onClick={() => removeSlot(slot.id)}
+                    aria-label={`${day}: ${t('Rimuovi fascia oraria')}`}
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              ))}
             </div>
           ))}
         </div>
@@ -801,7 +811,7 @@ export function ManageAthleteSheet({
         {src && db && (
           <div className="space-y-4 pb-2">
             <div className="flex items-center gap-2">
-              <Badge className={isGroup ? 'bg-brand/10 text-brand font-bold' : 'bg-warn/15 text-warn font-bold'}>
+              <Badge className={isGroup ? 'shrink-0 whitespace-nowrap bg-brand/10 text-brand font-bold' : 'shrink-0 whitespace-nowrap bg-warn/15 text-warn font-bold'}>
                 {isGroup ? <Users size={12} /> : <User size={12} />}
                 {isGroup ? t('Gruppo Scuola Tennis') : t('Atleta individuale')}
               </Badge>
