@@ -374,6 +374,7 @@ export const en: Record<string, string> = {
   "Rinforzo trapezio medio/inferiore e stabilizzatori scapola.": "Mid/lower trap and scapular stabilizer strength.",
   "Ripetizioni": "Reps",
   "Riposo": "Rest",
+  "Per entrare come Coach accedi con Google: senza account puoi provare l’app solo come atleta.": "To enter as Coach, sign in with Google: without an account you can only try the app as an athlete.",
   "Non completato": "Not completed",
   "{c}/{n} completati": "{c}/{n} completed",
   "Espandi": "Expand",
