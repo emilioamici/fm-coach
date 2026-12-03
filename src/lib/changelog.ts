@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.29',
+    date: '2026-12-03',
+    title: { it: 'Barra in alto più pulita su iPhone', en: 'Cleaner top bar on iPhone' },
+    items: [
+      { it: 'Su iPhone la zona sopra l’intestazione (orologio e batteria) si fonde con lo sfondo, senza più la fascia sfocata.', en: 'On iPhone the area above the header (clock and battery) now blends with the background, with no more blurred band.' },
+    ],
+  },
+  {
     version: '1.0.28',
     date: '2026-12-03',
     title: { it: 'Esci dall’account', en: 'Sign out' },
