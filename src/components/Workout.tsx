@@ -204,12 +204,15 @@ export function WorkoutRow({
   onClick,
   groupMembers,
   flat,
+  hideStatus,
 }: {
   s: WorkoutSession
   onClick: () => void
   groupMembers?: string[]
   /** riga piatta per liste compatte (senza riquadro proprio) */
   flat?: boolean
+  /** nasconde il badge di stato (lo mostra già la fascia del giorno) */
+  hideStatus?: boolean
 }) {
   const d = DISCIPLINES[s.discipline]
   const Icon = d.icon
@@ -233,7 +236,7 @@ export function WorkoutRow({
           )}
         </span>
       </span>
-      {s.status !== 'planned' && (
+      {s.status !== 'planned' && !hideStatus && (
         <Badge className={STATUS_BADGE[s.status]}>
           {s.status === 'done' ? <Check size={12} /> : s.status === 'skipped' ? <X size={12} /> : null}
           {t(STATUS_LABEL[s.status])}

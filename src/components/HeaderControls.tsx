@@ -17,6 +17,7 @@ import { timeAgo } from '../lib/dates'
 import { useNotifications, type AppNotification } from '../lib/notifications'
 import { useActive } from './common'
 import { Mascot } from './Mascot'
+import { useEngine } from '../state/store'
 import { Sheet } from './ui'
 
 export function SyncPill() {
@@ -47,7 +48,7 @@ export function SyncPill() {
       onClick={handleClick}
       data-tour="sync"
       aria-label={t('Sincronizza')}
-      className={`group flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
+      className={`group flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
         isAuthErr
           ? 'border-warn/40 bg-warn/10 text-warn'
           : isOffline
@@ -64,7 +65,7 @@ export function SyncPill() {
       ) : (
         <Cloud size={13} className="text-brand" />
       )}
-      <span className="text-[11px] font-bold">
+      <span className="hidden text-[11px] font-bold min-[380px]:inline">
         {isSyncing
           ? t('Sync…')
           : isAuthErr
@@ -108,15 +109,19 @@ export function NotificationBell({ onClick }: { onClick: () => void }) {
 }
 
 export function SettingsButton({ onClick }: { onClick: () => void }) {
+  const e = useEngine()
+  const isCoach = e.role === 'coach'
+  // l'atleta vede l'iniziale del proprio nome; il coach la sua mascotte (un po' più piccola, per non stare stretta)
+  const initial = (e.activeDb()?.athlete.name ?? '').trim().charAt(0).toUpperCase()
   return (
     <button
       type="button"
       onClick={onClick}
       data-tour="settings"
       aria-label={t('Impostazioni')}
-      className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-brand/30 bg-gradient-to-br from-brand/15 via-surface to-warn/15 text-xs font-bold text-brand shadow-sm transition hover:border-brand hover:scale-105 active:scale-95"
+      className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-brand/30 bg-gradient-to-br from-brand/15 via-surface to-warn/15 text-sm font-bold text-brand shadow-sm transition hover:border-brand hover:scale-105 active:scale-95"
     >
-      <Mascot kind="bust" className="h-full w-full scale-[1.35] object-cover object-top" />
+      {isCoach ? <Mascot who="coach" kind="bust" className="h-full w-full scale-[1.2] object-cover object-top" /> : <span aria-hidden>{initial || '?'}</span>}
     </button>
   )
 }
@@ -129,7 +134,7 @@ export function TopHeader({
   onOpenSettings: () => void
 }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-full border border-line/60 bg-surface/90 p-1 shadow-sm backdrop-blur-md">
+    <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-line/60 bg-surface/90 p-1 shadow-sm backdrop-blur-md">
       <SyncPill />
       <NotificationBell onClick={onOpenNotifications} />
       <SettingsButton onClick={onOpenSettings} />

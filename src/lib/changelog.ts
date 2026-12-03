@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.22',
+    date: '2026-12-03',
+    title: { it: 'Piano a giorni comprimibili e nuova intestazione', en: 'Collapsible plan days and a new header' },
+    items: [
+      { it: 'Nel Piano ogni giorno si può chiudere o aprire con la freccia. I giorni passati partono chiusi.', en: 'In the Plan every day can be closed or opened with the arrow. Past days start closed.' },
+      { it: 'Accanto a ogni giorno un’etichetta dice a che punto sei: verde «Completato» (o «2/3 completati»), gialla «Da fare», rossa se il giorno è passato e manca qualcosa.', en: 'Next to each day a badge tells you where you stand: green “Completed” (or “2/3 completed”), yellow “To do”, red if the day has passed and something is missing.' },
+      { it: 'In alto ora c’è la mascotte del coach con «Coach Francesco Marziali». L’atleta vede l’iniziale del proprio nome al posto della mascotte, e quella del coach è un po’ più piccola.', en: 'The top bar now shows the coach mascot with “Coach Francesco Marziali”. Athletes see the initial of their name instead of the mascot, and the coach’s avatar is a little smaller.' },
+    ],
+  },
+  {
     version: '1.0.21',
     date: '2026-12-03',
     title: { it: 'Anche i feedback si comprimono', en: 'Feedback collapses too' },

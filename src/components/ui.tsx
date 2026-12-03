@@ -31,11 +31,14 @@ export function Logo({ className = '' }: { className?: string }) {
     return <img src={`${import.meta.env.BASE_URL}${custom.logo}`} alt={custom.it} className={`h-12 w-12 shrink-0 object-contain ${className}`} />
   }
   return (
-    <div className={`flex items-center gap-2.5 ${className}`} role="img" aria-label="FM Coach">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2B2E35] text-[13px] font-black tracking-tight text-white shadow-md shadow-black/20 ring-1 ring-white/15">
-        FM
+    <div className={`flex min-w-0 items-center gap-2 ${className}`} role="img" aria-label="FM Coach">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2B2E35] shadow-md shadow-black/20 ring-1 ring-white/15">
+        <Mascot who="coach" kind="bust" className="h-full w-full scale-[1.3] object-cover object-top" />
       </span>
-      <span className="text-base font-extrabold tracking-tight text-ink">Coach</span>
+      <span className="min-w-0 leading-tight">
+        <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">Coach</span>
+        <span className="block truncate text-[13px] font-extrabold tracking-tight text-ink">Francesco Marziali</span>
+      </span>
     </div>
   )
 }
