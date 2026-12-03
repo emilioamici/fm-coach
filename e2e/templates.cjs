@@ -18,6 +18,8 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
 
   // salva un allenamento come modello
+  // i giorni passati del Piano partono chiusi: li apre tutti
+  while (await p.locator('main button[aria-expanded="false"]').count()) await p.locator('main button[aria-expanded="false"]').first().click()
   await p.locator('main').getByText(/Forza funzionale/).first().click()
   let det = p.getByRole('dialog').last(); await det.getByRole('button', { name: 'Salva come modello' }).waitFor()
   await det.getByRole('button', { name: 'Salva come modello' }).click()
