@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.24',
+    date: '2026-12-03',
+    title: { it: 'Etichetta del gruppo ordinata', en: 'Tidier group label' },
+    items: [
+      { it: 'Il nome del gruppo o dell’atleta può andare su due righe invece di essere tagliato.', en: 'The group or athlete name can wrap onto two lines instead of being cut off.' },
+      { it: 'Nelle schede dei gruppi l’etichetta «Gruppo (6)» sta su una sola riga, senza andare a capo.', en: 'On group cards the “Group (6)” label now stays on a single line instead of wrapping.' },
+    ],
+  },
+  {
     version: '1.0.23',
     date: '2026-12-03',
     title: { it: 'Intestazione più pulita', en: 'A cleaner header' },
