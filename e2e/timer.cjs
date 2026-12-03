@@ -33,6 +33,8 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   await ctx.close()
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT', colorScheme: 'dark' })
   await ctx2.addInitScript(() => { localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true'); localStorage.setItem('trainer:role', 'coach') })
+  // la demo ha un allenamento ogni giorno tranne il giovedì: si fissa un mercoledì perché «Oggi» ne abbia sempre uno
+  await ctx2.clock.setFixedTime(new Date(2026, 11, 2, 10, 0, 0))
   const q = await ctx2.newPage(); q.on('pageerror', (e) => errs.push(String(e)))
   await q.goto('http://localhost:4173/'); await q.waitForSelector('text=Oggi')
   // dalla card di Oggi (demo) parte il timer guidato

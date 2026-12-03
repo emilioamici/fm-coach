@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   ArrowUpDown,
   ChartNoAxesColumn,
+  ChevronDown,
   ChevronRight,
   MessageSquare,
   Plus,
@@ -25,6 +26,9 @@ import { lastCompleted, newMeasurement, periodStats, removeMeasurement, upsertMe
 import { useEngine } from '../state/store'
 import type { TrainingPlanDatabase, WorkoutSession } from '../types'
 
+const CLOSED_KEY = 'trainer:team_closed'
+const readClosed = (): string[] => { try { const v = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [] } catch { return [] } }
+
 /** Coach: `kind` sceglie la scheda (Gruppi o Atleti). Atleta: Progressi. */
 export default function Team({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPlan: (date?: string) => void }) {
   const e = useEngine()
@@ -40,6 +44,12 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
   const [selectedGroupDb, setSelectedGroupDb] = useState<TrainingPlanDatabase | null>(null)
   const [selectedMemberName, setSelectedMemberName] = useState<string | null>(null)
   const [viewSession, setViewSession] = useState<WorkoutSession | null>(null)
+  const [closed, setClosed] = useState<string[]>(readClosed)
+  const toggleCard = (id: string) => setClosed((c) => {
+    const next = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]
+    try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch { /* ignora */ }
+    return next
+  })
   const today = todayISO()
   const mon = weekStart(today)
   const list = e.sources().filter((s) => s.kind === 'coach-athlete' || s.kind === 'demo')
@@ -108,26 +118,15 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
           const st = periodStats(ws)
           const last = lastCompleted(db)
           const pct = ws.length ? Math.round(((st.done + st.partial) / ws.length) * 100) : 0
+          const open = !closed.includes(s.id)
           const card = (
-            <article
-              data-tour="team-card"
-              className={`card space-y-3 p-4 ${isGrp ? '' : 'cursor-pointer transition-transform active:scale-[0.99]'}`}
-              {...(isGrp
-                ? {}
-                : {
-                    role: 'link',
-                    tabIndex: 0,
-                    'aria-label': `${t('Vedi piano')}: ${db.athlete.name}`,
-                    onClick: () => { e.setActive(s.id); onOpenPlan() },
-                    onKeyDown: (ev: React.KeyboardEvent) => { if (ev.key === 'Enter' && ev.target === ev.currentTarget) { e.setActive(s.id); onOpenPlan() } },
-                  })}
-            >
+            <article data-tour="team-card" className={`card p-3 ${open ? 'space-y-3' : 'space-y-2'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <span
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${groupColor.bg} ${groupColor.border}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${groupColor.bg} ${groupColor.border}`}
                   >
-                    <GroupIconComp size={22} className={groupColor.text} />
+                    <GroupIconComp size={18} className={groupColor.text} />
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -138,27 +137,40 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                       {db.athlete.schedule && <span className="truncate text-xs text-muted">{db.athlete.schedule}</span>}
                     </div>
                     <h2
-                      className={`mt-1 truncate text-lg font-bold ${
-                        isGrp ? 'cursor-pointer hover:text-brand transition-colors' : ''
+                      className={`mt-0.5 truncate text-base font-bold ${
+                        'cursor-pointer hover:text-brand transition-colors'
                       }`}
                       onClick={() => {
                         if (isGrp) setSelectedGroupDb(db)
+                        else { e.setActive(s.id); onOpenPlan() }
                       }}
                     >
                       {db.athlete.name}
                       {s.kind === 'demo' && <span className="ml-2 text-xs font-semibold text-muted">{t('demo')}</span>}
                     </h2>
-                    <p className="truncate text-sm text-muted">{focusText(db.athlete.focus) || t('Nessun obiettivo indicato')}</p>
+                    {open && <p className="truncate text-sm text-muted">{focusText(db.athlete.focus) || t('Nessun obiettivo indicato')}</p>}
                   </div>
                 </div>
-                <div className="flex items-center shrink-0">
-                  <button className="icon-btn" onClick={(ev) => { ev.stopPropagation(); setManage(s.id) }} aria-label={t('Impostazioni')}>
+                <div className="flex items-center shrink-0 gap-1">
+                  <button className="icon-btn !min-h-9 !min-w-9" onClick={(ev) => { ev.stopPropagation(); setManage(s.id) }} aria-label={t('Impostazioni')}>
                     <Settings size={18} />
+                  </button>
+                  <button className="icon-btn !min-h-9 !min-w-9" onClick={() => toggleCard(s.id)} aria-expanded={open} aria-label={`${open ? t('Comprimi') : t('Espandi')}: ${db.athlete.name}`}>
+                    <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                   </button>
                 </div>
               </div>
 
-              {isGrp && (
+              {!open && (
+                <div className="flex items-center gap-2 text-xs">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-full rounded-full bg-gradient-to-r from-brand via-blue-500 to-warn" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="text-muted">{st.done + st.partial}/{ws.length}</span>
+                </div>
+              )}
+
+              {open && isGrp && (
                 <div className="space-y-2 rounded-2xl border border-line/60 bg-bg/50 p-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-muted">
@@ -194,7 +206,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                 </div>
               )}
 
-              <div>
+              {open && <div>
                 <div className="mb-1 flex justify-between text-xs">
                   <span className="font-semibold">{t('Questa settimana')}</span>
                   <span className="text-muted">
@@ -213,8 +225,8 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-              </div>
-              <div className="flex items-center justify-between border-t border-line pt-2 text-xs">
+              </div>}
+              {open && <div className="flex items-center justify-between border-t border-line pt-2 text-xs">
                 <div className="flex items-center gap-1.5 text-muted">
                   <SyncBadge status={e.statusOf(s.id).status} />
                   {last && <span>· {t('Ultimo: {date}', { date: fmtDay(last.date) })}</span>}
@@ -229,37 +241,39 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                 >
                   {t('Vedi piano')} <ChevronRight size={14} />
                 </button>
-              </div>
+              </div>}
             </article>
           )
           return <div key={s.id}>{card}</div>
         })}
 
         {feedbacks.length > 0 && (
-          <section className="mt-6 space-y-2">
+          <section className="mt-4 space-y-1.5">
             <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-muted">
               {t('Ultimi feedback')}
             </h3>
-            <div className="space-y-2">
+            <div className="card divide-y divide-line/60 overflow-hidden">
               {feedbacks.map(({ s, x }) => {
                 const f = x.feedback!
                 const feel = FEELS.find((item) => item.id === f.feel)
                 return (
-                  <div key={x.id} className="card flex items-start gap-3 p-3 text-sm">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                      <MessageSquare size={14} />
+                  <div key={x.id} className="flex items-start gap-2.5 px-3 py-2 text-sm">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                      <MessageSquare size={12} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="truncate font-bold">{s.name}</p>
-                        <span className="text-[11px] text-muted">{fmtDay(x.date)}</span>
+                        <p className="truncate text-sm font-bold">{s.name}</p>
+                        <span className="shrink-0 text-[11px] text-muted">{fmtDay(x.date)}</span>
                       </div>
-                      <p className="text-xs text-muted">{x.title}</p>
-                      {f.comment && <p className="mt-1 text-xs italic">«{f.comment}»</p>}
-                      <div className="mt-1 flex flex-wrap gap-2 text-xs font-semibold">
-                        {f.rpe && <span className="text-brand">RPE {f.rpe}/10</span>}
-                        {feel && <span>{feel.emoji} {t(feel.label)}</span>}
-                      </div>
+                      <p className="truncate text-xs text-muted">{x.title}</p>
+                      {f.comment && <p className="truncate text-xs italic">«{f.comment}»</p>}
+                      {(f.rpe || feel) && (
+                        <div className="flex flex-wrap gap-x-2 text-xs font-semibold">
+                          {f.rpe && <span className="text-brand">RPE {f.rpe}/10</span>}
+                          {feel && <span>{feel.emoji} {t(feel.label)}</span>}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )

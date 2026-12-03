@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.20',
+    date: '2026-12-03',
+    title: { it: 'Gruppi e atleti comprimibili', en: 'Collapsible groups and athletes' },
+    items: [
+      { it: 'Nelle schede Gruppi e Atleti ogni scheda si può comprimere con la freccia: resta solo il nome e la barra della settimana. L’app ricorda cosa hai chiuso.', en: 'In the Groups and Athletes tabs every card can be collapsed with the arrow: only the name and the week bar stay. The app remembers what you closed.' },
+      { it: 'Gli «Ultimi feedback» sono più compatti: una lista unica con righe sottili, come gli esercizi.', en: 'The “Latest feedback” list is tighter: a single list with slim rows, like the exercises.' },
+    ],
+  },
+  {
     version: '1.0.19',
     date: '2026-12-02',
     title: { it: 'Schermate più raccolte', en: 'Tighter screens' },
