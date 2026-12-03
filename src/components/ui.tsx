@@ -11,11 +11,15 @@ import { useEngine } from '../state/store'
 // ---------- sfondo vivo ----------
 export function Background() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute -left-24 -top-24 h-96 w-96 animate-float1 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-a))' }} />
+    <>
+    {/* striscia piena sotto la barra di stato (iPhone, app installata): il contenuto che scorre non ci passa sotto, quindi non viene sfocato */}
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[45] bg-bg" style={{ height: 'env(safe-area-inset-top)' }} />
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 overflow-hidden" style={{ top: 'env(safe-area-inset-top)' }}>
+      <div className="absolute -left-24 top-8 h-96 w-96 animate-float1 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-a))' }} />
       <div className="absolute -right-32 top-1/4 h-[28rem] w-[28rem] animate-float2 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-b))' }} />
       <div className="absolute -bottom-32 left-1/4 h-[30rem] w-[30rem] animate-float3 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-c))' }} />
     </div>
+    </>
   )
 }
 
@@ -32,9 +36,7 @@ export function Logo({ className = '' }: { className?: string }) {
   }
   return (
     <div className={`flex min-w-0 items-center gap-2 ${className}`} role="img" aria-label="FM Coach">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2B2E35] shadow-md shadow-black/20 ring-1 ring-white/15">
-        <Mascot who="coach" kind="bust" className="h-full w-full scale-[1.3] object-cover object-top" />
-      </span>
+      <Mascot who="coach" kind="bust" fade className="h-10 w-auto shrink-0" />
       <span className="min-w-0 leading-tight">
         <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">Coach</span>
         <span className="block truncate text-[13px] font-extrabold tracking-tight text-ink">Francesco Marziali</span>

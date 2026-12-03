@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.23',
+    date: '2026-12-03',
+    title: { it: 'Intestazione più pulita', en: 'A cleaner header' },
+    items: [
+      { it: 'In alto a sinistra la mascotte del coach ora è libera, senza cornice.', en: 'At the top left the coach mascot is now free-standing, without a frame.' },
+      { it: 'Sull’iPhone, con l’app installata, la striscia sotto la barra di stato ha lo stesso colore dello sfondo, così non risulta più sfocata.', en: 'On iPhone, with the app installed, the strip under the status bar now matches the background colour, so it no longer looks blurred.' },
+    ],
+  },
+  {
     version: '1.0.22',
     date: '2026-12-03',
     title: { it: 'Piano a giorni comprimibili e nuova intestazione', en: 'Collapsible plan days and a new header' },
