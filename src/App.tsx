@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { Background, Logo, ToastHost } from './components/ui'
+import { InviteWall } from './components/InviteWall'
 import { NotificationCenter, TopHeader } from './components/HeaderControls'
 import { SettingsSheet } from './pages/Profile'
 import { isLangChosen, useLangPref } from './i18n'
@@ -57,8 +58,9 @@ export default function App() {
   // Ordine delle schermate a tutto campo: lingua → dedica → accesso → tour → Novità. Gli avvisi (aggiornamento, installazione) solo quando nessuna è aperta.
   const showGift = !langOpen && giftOpen
   const showGate = !langOpen && !giftOpen && !!gate
-  const showTour = !langOpen && !giftOpen && !gate && e.ready && tourOpen
-  const showNews = !langOpen && !giftOpen && !gate && !tourOpen && e.ready && news.length > 0
+  const waitingInvite = e.needsInvite() // atleta senza invito: solo la schermata d'attesa
+  const showTour = !langOpen && !giftOpen && !gate && e.ready && tourOpen && !waitingInvite
+  const showNews = !langOpen && !giftOpen && !gate && !tourOpen && e.ready && news.length > 0 && !waitingInvite
   const calm = !(langOpen || giftOpen || gate || tourOpen || showNews || settingsOpen || installOpen)
   // il ruolo decide quali schede esistono: coach = Gruppi + Atleti, atleta = Progressi (cambiando ruolo la scheda si adegua)
   const tabNow: Tab = e.role === 'coach' ? (tab === 'team' ? 'groups' : tab) : tab === 'groups' || tab === 'athletes' ? 'team' : tab
@@ -85,8 +87,9 @@ export default function App() {
               onOpenSettings={() => setSettingsOpen(true)}
             />
           </div>
-          {tab === 'today' && <InstallBanner calm={calm} onHowTo={() => setInstallOpen(true)} />}
-          <AnimatePresence mode="wait" initial={false}>
+          {waitingInvite && <InviteWall />}
+          {!waitingInvite && tab === 'today' && <InstallBanner calm={calm} onHowTo={() => setInstallOpen(true)} />}
+          {!waitingInvite && <AnimatePresence mode="wait" initial={false}>
             <m.main
               key={tabNow}
               initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
@@ -98,10 +101,10 @@ export default function App() {
               {tab === 'plan' && <Plan initialDate={planDate} />}
               {(tabNow === 'team' || tabNow === 'groups' || tabNow === 'athletes') && <Team kind={tabNow === 'athletes' ? 'athletes' : 'groups'} onOpenPlan={goPlan} />}
             </m.main>
-          </AnimatePresence>
+          </AnimatePresence>}
         </div>
       )}
-      <BottomNav tab={tabNow} onChange={(t) => { setPlanDate(null); setTab(t) }} role={e.role} />
+      {!waitingInvite && <BottomNav tab={tabNow} onChange={(t) => { setPlanDate(null); setTab(t) }} role={e.role} />}
       <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} />
       <SettingsSheet
         open={settingsOpen}

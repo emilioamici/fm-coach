@@ -112,7 +112,7 @@ export function SettingsButton({ onClick }: { onClick: () => void }) {
   const e = useEngine()
   const isCoach = e.role === 'coach'
   // l'atleta vede l'iniziale del proprio nome; il coach la sua mascotte (un po' più piccola, per non stare stretta)
-  const initial = (e.activeDb()?.athlete.name ?? '').trim().charAt(0).toUpperCase()
+  const initial = (e.activeDb()?.athlete.name || e.account?.email || '').trim().charAt(0).toUpperCase()
   return (
     <button
       type="button"

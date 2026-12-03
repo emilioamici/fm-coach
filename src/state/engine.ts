@@ -130,19 +130,30 @@ export class Engine {
   private athletes = (): Source[] => this.registry.athletes.map((e) => ({ id: 'athlete:' + e.athleteId, kind: 'coach-athlete' as const, fileId: e.fileId, name: e.name }))
   private linkedSources = (): Source[] => this.linked.map((l) => ({ id: l.id, kind: 'linked' as const, fileId: l.fileId, name: this.rt.get(l.id)?.db?.athlete.name || l.name }))
   allSources = (): Source[] => [this.personal(), ...this.athletes(), ...this.linkedSources(), ...this.demos()]
+  /** App privata del coach (VITE_COACH_EMAILS impostata): l'atleta entra solo su invito del coach, vede solo il piano che il coach gli ha dato
+   *  (nome e disciplina li decide il coach) e non ha un piano suo né la demo. Senza la variabile l'app resta aperta come prima. */
+  inviteOnly = () => coachRestricted()
+  /** Atleta con accesso fatto ma senza nessun invito collegato: vede la schermata «aspetta l'invito». */
+  needsInvite = () => this.inviteOnly() && this.role === 'athlete' && this.authState !== 'out' && this.linked.length === 0
+  /** Nome e disciplina dell'atleta, decisi dal coach nel piano collegato. */
+  athleteProfile = () => {
+    const l = this.linked[0]
+    const a = l ? this.rt.get(l.id)?.db?.athlete : null
+    return { name: a?.name || l?.name || '', focus: a?.focus || '' }
+  }
   /** Piani visibili con il ruolo corrente. */
   /** Piani visibili con il ruolo corrente, nell'ordine scelto (predefinito: i piani dei coach prima del proprio). */
   sources = (): Source[] =>
     orderSources(
       this.role === 'coach'
         ? [...this.athletes(), ...this.demos().slice(0, 2), this.personal()]
-        : [...this.linkedSources(), this.personal(), ...this.demos().slice(0, 1)],
+        : this.inviteOnly() ? this.linkedSources() : [...this.linkedSources(), this.personal(), ...this.demos().slice(0, 1)],
       this.planOrder,
     )
   /** Il piano principale è il primo: si apre all'avvio e dopo il collegamento a un coach. */
   active = (): Source | null => {
     const list = this.sources()
-    const demoFirst = this.demoEnabled && this.role === 'athlete' && !this.linked.length // prima dell'accesso: si parte dalla demo
+    const demoFirst = this.demoEnabled && this.role === 'athlete' && !this.linked.length && !this.inviteOnly() // prima dell'accesso: si parte dalla demo
     return list.find((s) => s.id === this.storedActive) ?? (demoFirst ? list.find((s) => s.kind === 'demo') : undefined) ?? list[0] ?? null
   }
   private persistOrder() { LS.set('planOrder', JSON.stringify(this.planOrder)) }
@@ -333,13 +344,16 @@ export class Engine {
   // ---------- schermata di accesso ----------
   /** 'login' = primo accesso, 'relogin' = sessione scaduta; null = nessuna schermata. Chi ha scelto la demo non la vede. */
   gateMode = (): 'login' | 'relogin' | null => {
-    if (!this.authChecked || LS.get('gate') === 'skip') return null
+    if (!this.authChecked) return null
+    if (this.authState === 'out' && this.inviteOnly()) return 'login' // app privata: senza account non si entra (niente demo)
+    if (LS.get('gate') === 'skip') return null
     if (this.authState === 'out') return 'login'
     if (this.authState === 'expired' && this.online && !this.gateDismissed) return 'relogin'
     return null
   }
   /** Prova senza account: l'app resta locale (dati demo) finché non si collega Google dal Profilo. Vale il ruolo scelto nella schermata iniziale (così il tour è quello giusto). */
   skipGate(role?: UserRole) {
+    if (this.inviteOnly()) return
     if (role && (role !== 'coach' || this.canBeCoach())) { this.role = role; LS.set('role', role) }
     else if (role === 'coach') this.notify(t('Per entrare come Coach accedi con Google: senza account puoi provare l’app solo come atleta.'), 'info')
     LS.set('gate', 'skip'); this.emit()
@@ -360,7 +374,7 @@ export class Engine {
     LS.set('onboard', null); LS.set('onboarded', '1'); LS.set('gate', null)
     this.demoEnabled = false; LS.set('demo', '0')
     void idbDel('db:demo:1'); void idbDel('db:demo:2'); this.rt.delete('demo:1'); this.rt.delete('demo:2')
-    this.storedActive = this.role === 'athlete' ? 'personal' : null; LS.set('active', this.storedActive)
+    this.storedActive = this.role === 'athlete' && !this.inviteOnly() ? 'personal' : null; LS.set('active', this.storedActive)
     this.emit()
   }
   async loadAccount() {
@@ -411,6 +425,7 @@ export class Engine {
     try {
       if (!s.fileId) {
         if (s.kind === 'linked') return
+        if (s.kind === 'personal' && this.role === 'athlete' && this.inviteOnly()) { r.status = 'local'; this.emit(); return } // l'atleta non ha un piano suo
         // il coach non è obbligato ad avere un piano personale: per lui il file nasce quando c'è qualcosa; l'atleta lo ha subito dopo l'accesso
         if (s.kind === 'personal' && this.role === 'coach' && r.db.sessions.length === 0) { r.status = 'local'; this.emit(); return }
         const meta = await drive.createFile(this.fileNameFor(s), r.db, 'athlete')

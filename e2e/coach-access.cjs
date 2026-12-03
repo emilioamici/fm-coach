@@ -6,7 +6,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
 const page = async (b, email, role) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT', colorScheme: 'dark' })
   await ctx.addInitScript(([r]) => { localStorage.setItem('trainer:lang_chosen', '1');
-    localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:tutorial_completed', 'true'); localStorage.setItem('trainer:role', r)
+    localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:cfg:clientId', 'cid.apps.googleusercontent.com'); localStorage.setItem('trainer:tutorial_completed', 'true'); localStorage.setItem('trainer:role', r)
     sessionStorage.setItem('trainer:token', JSON.stringify({ token: 'tok', exp: Date.now() + 3600_000 }))
   }, [role])
   await ctx.route('https://www.googleapis.com/**', (r) => r.request().url().includes('/about') ? r.fulfill({ json: { user: { emailAddress: email, displayName: 'Prova' } } }) : r.fulfill({ status: 404, json: {} }))
@@ -32,22 +32,21 @@ const tabs = (p) => p.getByRole('navigation').getByRole('button').allInnerTexts(
   // primo accesso come atleta senza account Google: non può passare a Coach dalle impostazioni
   const N = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT', colorScheme: 'dark' })
   await N.addInitScript(() => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'athlete') })
-  const np = await N.newPage(); await np.goto('http://localhost:4173/'); await np.waitForSelector('text=Oggi'); await np.waitForTimeout(800)
-  await np.getByRole('button', { name: 'Impostazioni', exact: true }).first().click(); await np.waitForTimeout(900)
-  ok(await np.getByRole('tab', { name: 'Coach' }).count() === 0 && await np.getByRole('tab', { name: 'Atleta', exact: true }).count() === 1, 'atleta senza accesso: in Impostazioni non c’è la scelta Coach')
+  const np = await N.newPage(); await np.goto('http://localhost:4173/'); await np.waitForSelector('[aria-label="Accesso"]')
+  ok(await np.getByRole('button', { name: /Prova senza account/ }).count() === 0, 'atleta senza accesso: niente demo, si resta alla schermata di accesso')
   await N.close()
   // dalla schermata iniziale: «Sono il Coach» + «Prova senza account» non dà il ruolo Coach
   const G2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT', colorScheme: 'dark' })
   await G2.addInitScript(() => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:walkthrough_done', '1') })
   const g2 = await G2.newPage(); await g2.goto('http://localhost:4173/'); await g2.waitForSelector('[aria-label="Accesso"]')
-  await g2.getByText('Sono il Coach').click(); await g2.getByRole('button', { name: /Prova senza account/ }).click(); await g2.waitForSelector('text=Oggi'); await g2.waitForTimeout(600)
-  ok(await g2.getByRole('navigation').getByRole('button', { name: 'Progressi', exact: true }).count() === 1, 'senza account anche scegliendo Coach si entra come atleta')
+  await g2.getByText('Sono il Coach').click()
+  ok(await g2.getByRole('button', { name: /Prova senza account/ }).count() === 0, 'scegliendo Coach senza account non c’è la prova demo')
   await G2.close()
   // account non abilitato: da coach a atleta
   const A = await page(b, 'altro@example.com', 'coach')
-  ok((await tabs(A.p)) === 'Oggi|Piano|Progressi', 'account non abilitato: il ruolo coach torna atleta (barra Oggi · Piano · Progressi)')
+  ok(await A.p.locator('[data-testid="invite-wall"]').count() === 1 && (await tabs(A.p)) === '', 'account non abilitato: il ruolo coach torna atleta e senza invito resta la schermata d’attesa')
   await A.p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click(); await A.p.waitForTimeout(900)
-  ok(await A.p.getByRole('tab', { name: 'Coach' }).count() === 0 && await A.p.getByRole('tab', { name: 'Atleta', exact: true }).count() === 1, 'account non abilitato: in Impostazioni non c’è la scelta Coach')
+  ok(await A.p.getByRole('tab', { name: 'Coach' }).count() === 0 && await A.p.getByRole('tab', { name: 'Atleta', exact: true }).count() === 0, 'account non abilitato: in Impostazioni non c’è nessuna scelta del ruolo')
   ok(A.errs.length === 0, 'nessun errore ' + A.errs.join('|')); await A.ctx.close()
   // account abilitato (maiuscole diverse): resta coach
   const C = await page(b, 'Coach@Example.com', 'coach')

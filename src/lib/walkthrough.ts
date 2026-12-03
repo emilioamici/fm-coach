@@ -1,3 +1,4 @@
+import { coachRestricted } from './coachAccess'
 import { t } from '../i18n'
 import type { UserRole } from '../types'
 
@@ -103,7 +104,7 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
     { id: 'today', target: 'today-card', tab: 'today', title: t('L’allenamento di oggi'), body: t('Qui trovi i blocchi dell’allenamento, le note del coach e le indicazioni su carichi e recuperi.') },
     { id: 'feedback', target: 'today-feedback', tab: 'today', title: t('Completa e lascia il feedback'), body: t('Segna l’allenamento come completato, parziale o saltato, indica lo sforzo (RPE) e le sensazioni e scrivi un commento: il coach lo vede alla prossima sincronizzazione.') },
     { id: 'week', target: 'today-week', tab: 'today', title: t('La tua settimana'), body: t('Un colpo d’occhio sui giorni con allenamenti. Toccane uno per aprirlo nel piano.') },
-    { id: 'source', target: 'source-picker', tab: 'plan', optional: true, title: t('Più piani'), body: t('Se hai un piano personale e uno o più piani del tuo coach, li scegli da qui.') },
+    { id: 'source', target: 'source-picker', tab: 'plan', optional: true, title: t('Più piani'), body: coachRestricted() ? t('Se il coach ti ha dato più piani, li scegli da qui.') : t('Se hai un piano personale e uno o più piani del tuo coach, li scegli da qui.') },
     { id: 'plan-view', target: 'plan-view', tab: 'plan', title: t('Settimana e mese'), body: t('Tocca il periodo per scegliere un’altra settimana o il mese, usa le frecce per scorrere e tocca un allenamento per vederne i dettagli.') },
     { id: 'progress', target: 'progress-stats', tab: 'team', title: t('I tuoi progressi'), body: t('Sessioni completate, ore, tasso di completamento e RPE medio, con grafici e storico.') },
     common.sync, common.bell,
