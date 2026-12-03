@@ -380,6 +380,8 @@ export const en: Record<string, string> = {
   "Nessun invito per ora.": "No invitation yet.",
   "Controlla inviti": "Check invitations",
   "Esci": "Sign out",
+  "Uscire dall’account?": "Sign out?",
+  "Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.": "You’ll be signed out of Google on this device. You can sign back in anytime.",
   "Gli atleti entrano solo su invito del coach: accedi con l’account Google che il coach ha invitato (o incolla il suo link).": "Athletes can only join by their coach’s invitation: sign in with the Google account your coach invited (or paste the link).",
   "Nome e disciplina li decide il tuo coach: li vedi aggiornati dopo la sincronizzazione.": "Your coach decides your name and discipline: you see them updated after syncing.",
   "Disciplina / obiettivo": "Discipline / goal",
