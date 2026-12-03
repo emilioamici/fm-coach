@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, LogOut, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
 import { LinkedinFilled } from '../components/BrandIcons'
 import { promptInstall, useInstallState } from '../lib/install'
@@ -7,7 +7,7 @@ import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
 import { Mascot } from '../components/Mascot'
 import { kindIcon, SyncBadge, useActive } from '../components/common'
-import { Accordion, Badge, Field, Notice, PageHeader, Segmented, Sheet, Toggle } from '../components/ui'
+import { Accordion, Badge, Confirm, Field, Notice, PageHeader, Segmented, Sheet, Toggle } from '../components/ui'
 import { setNostalgia, useNostalgia } from '../lib/nostalgia'
 import { applyTheme, getTheme, type ThemePref } from '../lib/theme'
 import { DEFAULT_COLORS, getPalette, PALETTES, paletteColors, type PaletteId } from '../lib/palette'
@@ -26,6 +26,7 @@ const ABOUT_ICONS: Record<AboutLinkId, ComponentType<{ size?: string | number; c
 export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onOpenTour?: () => void; onOpenNews?: () => void; onOpenInstall?: () => void }) {
   const { e, src, db } = useActive()
   const inst = useInstallState()
+  const [logoutAsk, setLogoutAsk] = useState(false)
   useLangPref()
   const [theme, setTheme] = useState<ThemePref>(getTheme)
   const [palette, setPalette] = useState<PaletteId>(getPalette)
@@ -97,7 +98,9 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
       <div className="rounded-2xl border border-line bg-surface/80 p-3 text-sm">
         <p className="font-bold text-ink">{(e.inviteOnly() && e.role === 'athlete' ? e.athleteProfile().name : e.profileName) || (e.role === 'coach' ? t('Coach') : t('Atleta'))}</p>
         <p className="text-xs text-muted">{e.account?.email ?? t('Non collegato a Google')}</p>
+        {e.isAuthed() && <button className="btn btn-soft mt-2.5 w-full" onClick={() => setLogoutAsk(true)}><LogOut size={16} />{t('Esci')}</button>}
       </div>
+      <Confirm open={logoutAsk} zIndex={70} title={t('Uscire dall’account?')} text={t('Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.')} confirmLabel={t('Esci')} onConfirm={() => void e.disconnect()} onClose={() => setLogoutAsk(false)} />
 
       {onOpenTour && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">

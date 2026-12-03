@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.28',
+    date: '2026-12-03',
+    title: { it: 'Esci dall’account', en: 'Sign out' },
+    items: [
+      { it: 'Nelle Impostazioni c’è ora il pulsante «Esci» per scollegare il tuo account Google da questo dispositivo.', en: 'Settings now has a “Sign out” button to disconnect your Google account from this device.' },
+      { it: 'Prima di uscire ti chiediamo conferma, così non lo fai per errore.', en: 'We ask for confirmation first, so you can’t do it by accident.' },
+    ],
+  },
+  {
     version: '1.0.27',
     date: '2026-12-03',
     title: { it: 'Gli atleti entrano solo su invito', en: 'Athletes join by invitation only' },
