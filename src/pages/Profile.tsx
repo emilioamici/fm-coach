@@ -95,7 +95,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
   return (
     <div className="space-y-3 pb-4">
       <div className="rounded-2xl border border-line bg-surface/80 p-3 text-sm">
-        <p className="font-bold text-ink">{e.profileName || (e.role === 'coach' ? t('Coach') : t('Atleta'))}</p>
+        <p className="font-bold text-ink">{(e.inviteOnly() && e.role === 'athlete' ? e.athleteProfile().name : e.profileName) || (e.role === 'coach' ? t('Coach') : t('Atleta'))}</p>
         <p className="text-xs text-muted">{e.account?.email ?? t('Non collegato a Google')}</p>
       </div>
 
@@ -131,7 +131,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         </div>
       )}
 
-      <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
+      {(e.role === 'coach' || e.canBeCoach() || !e.inviteOnly()) && <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
         <Segmented id="role" value={e.role} onChange={(r: UserRole) => e.setRole(r)} options={[{ value: 'athlete', label: t('Atleta') }, ...(e.canBeCoach() ? [{ value: 'coach' as UserRole, label: t('Coach') }] : [])]} />
         <div className="flex items-center gap-3">
         <Mascot kind="bust" fade className="h-24 shrink-0" />
@@ -141,7 +141,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
             : t('Come atleta vedi il tuo piano, completi gli allenamenti e lasci feedback. Puoi avere un piano personale e uno o più piani collegati a un coach.')}
         </p>
         </div>
-      </Accordion>
+      </Accordion>}
 
       <Accordion id="look" icon={<Palette size={22} />} title={t('Aspetto')} summary={`${paletteOpt.find((o) => o.id === palette)?.label} · ${themeOpt.find((o) => o.id === theme)?.label} · ${{ auto: t('Lingua automatica'), it: 'Italiano', en: 'English' }[getLangPref()]}`}>
         {e.role === 'coach' && (
@@ -180,11 +180,19 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         <p className="text-xs text-muted">{t('Tema e lingua valgono solo per questo dispositivo.')}</p>
       </Accordion>
 
-      <Accordion id="me" icon={<UserRound size={22} />} title={t('Il mio profilo')} summary={e.profileName || t('Nome non impostato')}>
-        <Field label={t('Il tuo nome')}><input className="input" value={name} onChange={(ev) => setName(ev.target.value)} onBlur={() => name !== e.profileName && e.setProfileName(name.trim())} /></Field>
-        {personal && <Field label={t('Disciplina / obiettivo del tuo piano personale')}><input className="input" defaultValue={personal.athlete.focus} placeholder={t('es. Preparazione Atletica Tennis')} onBlur={(ev) => ev.target.value !== personal.athlete.focus && e.mutate('personal', (d) => updateAthlete(d, { focus: ev.target.value.trim() }, e.by()))} /></Field>}
-        <p className="text-xs text-muted">{t('Salvato nel profilo del piano e sincronizzato sui tuoi dispositivi.')}</p>
-      </Accordion>
+      {e.inviteOnly() && e.role === 'athlete' ? (
+        <Accordion id="me" icon={<UserRound size={22} />} title={t('Il mio profilo')} summary={e.athleteProfile().name || t('Nome non impostato')}>
+          <p className="text-sm"><span className="text-muted">{t('Nome')}: </span><span className="font-semibold">{e.athleteProfile().name || '—'}</span></p>
+          <p className="text-sm"><span className="text-muted">{t('Disciplina / obiettivo')}: </span><span className="font-semibold">{e.athleteProfile().focus || '—'}</span></p>
+          <p className="text-xs text-muted">{t('Nome e disciplina li decide il tuo coach: li vedi aggiornati dopo la sincronizzazione.')}</p>
+        </Accordion>
+      ) : (
+        <Accordion id="me" icon={<UserRound size={22} />} title={t('Il mio profilo')} summary={e.profileName || t('Nome non impostato')}>
+          <Field label={t('Il tuo nome')}><input className="input" value={name} onChange={(ev) => setName(ev.target.value)} onBlur={() => name !== e.profileName && e.setProfileName(name.trim())} /></Field>
+          {personal && <Field label={t('Disciplina / obiettivo del tuo piano personale')}><input className="input" defaultValue={personal.athlete.focus} placeholder={t('es. Preparazione Atletica Tennis')} onBlur={(ev) => ev.target.value !== personal.athlete.focus && e.mutate('personal', (d) => updateAthlete(d, { focus: ev.target.value.trim() }, e.by()))} /></Field>}
+          <p className="text-xs text-muted">{t('Salvato nel profilo del piano e sincronizzato sui tuoi dispositivi.')}</p>
+        </Accordion>
+      )}
 
       {e.sources().length > 1 && (
         <Accordion id="order" icon={<ListOrdered size={22} />} title={t('Ordine dei piani')} summary={t('Principale: {name}', { name: e.sources()[0].name })}>
@@ -292,11 +300,11 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
             <p className="text-xs text-muted">{t('Il backup contiene i dati dell’atleta: non metterlo in un repository pubblico.')}</p>
           </>
         )}
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-bg p-3">
+        {!(e.inviteOnly() && e.role === 'athlete') && <div className="flex items-center justify-between gap-3 rounded-2xl bg-bg p-3">
           <span className="text-sm font-semibold">{t('Mostra i dati demo')}</span>
           <Toggle checked={e.demoEnabled} onChange={(v) => e.setDemo(v)} label={t('Mostra i dati demo')} />
-        </div>
-        {e.demoEnabled && <button className="btn btn-soft w-full" onClick={() => void e.resetDemo().then(() => e.notify(t('Dati demo ripristinati')))}>{t('Ripristina dati demo')}</button>}
+        </div>}
+        {e.demoEnabled && !(e.inviteOnly() && e.role === 'athlete') && <button className="btn btn-soft w-full" onClick={() => void e.resetDemo().then(() => e.notify(t('Dati demo ripristinati')))}>{t('Ripristina dati demo')}</button>}
       </Accordion>
 
       <Accordion id="about" icon={<Info size={22} />} title={t('Info sull’app')} summary={t('Versione {v}', { v: APP_VERSION })}>

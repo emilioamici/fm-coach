@@ -14,10 +14,11 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
   const e = useEngine()
   const [role, setRole] = useState<UserRole>(e.role)
   const [code, setCode] = useState('')
-  const [withCode, setWithCode] = useState(false)
+  const [withCode, setWithCode] = useState(() => e.inviteOnly())
   const [busy, setBusy] = useState(false)
   const [cid, setCid] = useState('')
   const configured = !!config.clientId()
+  const inviteOnly = e.inviteOnly()
 
   const go = async () => {
     setBusy(true)
@@ -57,6 +58,7 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
                   <span className="flex items-center gap-3"><Users size={20} className="text-brand" /><span><span className="block font-semibold">{t('Sono il Coach')}</span><span className="block text-xs text-muted">{t('Gestisci gli atleti e programma i loro allenamenti')}</span></span></span>
                 </OptionRow>
               </div>
+              {inviteOnly && role === 'athlete' && <Notice kind="trf">{t('Gli atleti entrano solo su invito del coach: accedi con l’account Google che il coach ha invitato (o incolla il suo link).')}</Notice>}
               {role === 'athlete' && (
                 <div>
                   {withCode ? (
@@ -85,7 +87,7 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
           </button>
           {mode === 'relogin'
             ? <button className="btn btn-ghost w-full" onClick={() => e.dismissRelogin()}>{t('Continua offline')}</button>
-            : <button className="btn btn-soft w-full" onClick={() => e.skipGate(role)}><FlaskConical size={16} />{t('Prova senza account (dati demo)')}</button>}
+            : inviteOnly ? null : <button className="btn btn-soft w-full" onClick={() => e.skipGate(role)}><FlaskConical size={16} />{t('Prova senza account (dati demo)')}</button>}
         </div>
 
         <p className="mt-5 text-center text-xs text-muted">

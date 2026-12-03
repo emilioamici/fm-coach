@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.27',
+    date: '2026-12-03',
+    title: { it: 'Gli atleti entrano solo su invito', en: 'Athletes join by invitation only' },
+    items: [
+      { it: 'Gli atleti entrano solo su invito del coach: senza invito compare una schermata d’attesa con l’account Google da far invitare.', en: 'Athletes join by their coach’s invitation only: without one, a waiting screen shows the Google account to be invited.' },
+      { it: 'L’atleta vede solo il piano assegnato dal coach: niente piano personale e niente dati demo. Il coach decide se può modificarlo.', en: 'Athletes see only the plan their coach assigned: no personal plan and no demo data. The coach decides whether it can be edited.' },
+      { it: 'Nome e disciplina dell’atleta li decide il coach: nel profilo si leggono ma non si cambiano.', en: 'The athlete’s name and discipline are set by the coach: they can be read in the profile but not changed.' },
+    ],
+  },
+  {
     version: '1.0.26',
     date: '2026-12-03',
     title: { it: 'Il ruolo Coach resta del coach', en: 'The Coach role stays with the coach' },
