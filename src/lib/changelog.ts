@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.25',
+    date: '2026-12-03',
+    title: { it: 'Orari dei gruppi: più liberi e più ordinati', en: 'Group times: freer and tidier' },
+    items: [
+      { it: 'Ogni giorno può avere più orari: «Aggiungi orario» sotto il giorno.', en: 'Each day can have several times: “Add time” under the day.' },
+      { it: 'Gli orari sono pillole strette, come i giorni.', en: 'Times are slim pills, like the days.' },
+      { it: 'Corretto un errore: se il gruppo aveva un orario scritto a mano (es. «Lun - Mer - Ven 16:30 - 18:00») restava come riga in più anche dopo aver scelto i giorni; ora diventa un orario per ciascun giorno.', en: 'Fixed a bug: if a group had a hand-written time (e.g. “Mon - Wed - Fri 16:30 - 18:00”) it stayed as an extra row even after choosing the days; it now becomes one time per day.' },
+    ],
+  },
+  {
     version: '1.0.24',
     date: '2026-12-03',
     title: { it: 'Etichetta del gruppo ordinata', en: 'Tidier group label' },
