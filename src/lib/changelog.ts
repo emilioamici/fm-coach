@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.21',
+    date: '2026-12-03',
+    title: { it: 'Anche i feedback si comprimono', en: 'Feedback collapses too' },
+    items: [
+      { it: 'Tocca «Ultimi feedback» per chiudere o riaprire la lista; l’app ricorda la tua scelta.', en: 'Tap “Latest feedback” to close or reopen the list; the app remembers your choice.' },
+    ],
+  },
+  {
     version: '1.0.20',
     date: '2026-12-03',
     title: { it: 'Gruppi e atleti comprimibili', en: 'Collapsible groups and athletes' },
