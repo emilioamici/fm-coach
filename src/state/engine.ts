@@ -170,12 +170,14 @@ export class Engine {
     if (r === 'coach' && !this.canBeCoach()) { this.notify(t('Solo l’account del coach può usare il ruolo Coach.'), 'err'); return }
     this.role = r; LS.set('role', r); this.emit(); void this.syncAll()
   }
-  /** Account abilitato al ruolo Coach? (vero se non c'è restrizione o se non si è ancora entrati con Google) */
-  private coachOk: boolean | null = null
-  canBeCoach = () => !coachRestricted() || this.coachOk !== false
+  /** Account abilitato al ruolo Coach? Con la restrizione attiva serve un account Google verificato: chi non ha fatto l'accesso (o è un atleta)
+   *  non può passare a Coach. L'esito si ricorda sul dispositivo, così il coach lo ritrova anche offline. */
+  private coachOk: boolean | null = LS.get('coach_ok') === '1' ? true : null
+  canBeCoach = () => !coachRestricted() || this.coachOk === true
   /** Dopo aver saputo l'account: chi non è il coach torna atleta. */
   private async checkCoach() {
     this.coachOk = !coachRestricted() || (!!this.account && (await isCoachEmail(this.account.email)))
+    LS.set('coach_ok', this.coachOk ? '1' : '0')
     if (!this.coachOk && this.role === 'coach') {
       this.role = 'athlete'; LS.set('role', 'athlete')
       this.storedActive = 'personal'; LS.set('active', 'personal')
@@ -339,6 +341,7 @@ export class Engine {
   /** Prova senza account: l'app resta locale (dati demo) finché non si collega Google dal Profilo. Vale il ruolo scelto nella schermata iniziale (così il tour è quello giusto). */
   skipGate(role?: UserRole) {
     if (role && (role !== 'coach' || this.canBeCoach())) { this.role = role; LS.set('role', role) }
+    else if (role === 'coach') this.notify(t('Per entrare come Coach accedi con Google: senza account puoi provare l’app solo come atleta.'), 'info')
     LS.set('gate', 'skip'); this.emit()
   }
   dismissRelogin() { this.gateDismissed = true; this.emit() }
@@ -369,7 +372,7 @@ export class Engine {
     if (push.pushWanted()) await push.disablePush(tok).catch(() => undefined)
     await logoutSession()
     drive.signOut()
-    this.account = null; this.coachOk = null; this.authState = 'out'
+    this.account = null; this.coachOk = null; LS.set('coach_ok', '0'); this.authState = 'out'
     this.rt.forEach((r) => { if (r.status !== 'local') r.status = r.dirty ? 'pending' : 'local' })
     this.emit()
   }

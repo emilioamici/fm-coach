@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.26',
+    date: '2026-12-03',
+    title: { it: 'Il ruolo Coach resta del coach', en: 'The Coach role stays with the coach' },
+    items: [
+      { it: 'Chi entra come atleta, o prova l’app senza account, non può più passare a «Coach» dalle impostazioni: la scelta compare solo per gli account del coach.', en: 'Anyone who enters as an athlete, or tries the app without an account, can no longer switch to “Coach” in Settings: the choice only appears for the coach’s accounts.' },
+      { it: 'Il coach la ritrova dopo aver fatto l’accesso con Google, anche offline.', en: 'The coach gets it back after signing in with Google, even offline.' },
+    ],
+  },
+  {
     version: '1.0.25',
     date: '2026-12-03',
     title: { it: 'Orari dei gruppi: più liberi e più ordinati', en: 'Group times: freer and tidier' },
