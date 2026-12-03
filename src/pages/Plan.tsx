@@ -7,7 +7,7 @@ import { ImportExportSheet } from '../components/ImportExport'
 import { WorkoutRow } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
 import { PeriodSheet } from '../components/PeriodSheet'
-import { EmptyState, Fixed, PageHeader } from '../components/ui'
+import { Badge, EmptyState, Fixed, PageHeader } from '../components/ui'
 import { DISCIPLINES } from '../lib/disciplines'
 import { addDays, addMonths, fmtDay, fmtMonth, fmtWeekRange, monthGrid, monthStart, todayISO, weekDays, weekStart } from '../lib/dates'
 import { duplicateSession, upsertSession } from '../lib/db'
@@ -20,6 +20,8 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const [cursor, setCursor] = useState(initialDate ?? today)
   const [ie, setIe] = useState(false)
   const [periodOpen, setPeriodOpen] = useState(false)
+  // giorni aperti/chiusi a mano: di base quelli passati sono chiusi
+  const [dayOpen, setDayOpen] = useState<Record<string, boolean>>({})
   if (!src || !db) return <PageHeader title={t('Piano')} />
 
   const start = weekStart(cursor)
@@ -62,16 +64,31 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
           <div className="card overflow-hidden">
             {days.map((d) => {
               const ss = db.sessions.filter((s) => s.date === d)
+              const past = d < today
+              const open = dayOpen[d] ?? !past
+              const doneN = ss.filter((s) => s.status === 'done' || s.status === 'partial').length
+              const allDone = ss.length > 0 && doneN === ss.length
+              const tone = allDone ? 'bg-inc/15 text-inc' : past ? 'bg-exp/15 text-exp' : 'bg-warn/20 text-warn'
+              const badge = ss.length === 1 ? (allDone ? t('Completato') : past ? t('Non completato') : t('Da fare')) : t('{c}/{n} completati', { c: doneN, n: ss.length })
+              const label = <>{fmtDay(d)}{d === today && ` · ${t('oggi')}`}</>
               return (
                 <section key={d} className="border-t border-line/70 first:border-t-0">
                   <div className={`flex items-center justify-between gap-2 px-3 py-1 ${d === today ? 'bg-brand/10' : 'bg-bg/70'}`}>
-                    <h3 className={`text-xs font-bold capitalize ${d === today ? 'text-brand' : ''}`}>
-                      {fmtDay(d)}{d === today && ` · ${t('oggi')}`}
-                      {!ss.length && <span className="ml-2 font-medium normal-case text-muted">{t('Riposo')}</span>}
-                    </h3>
+                    {ss.length ? (
+                      <button type="button" className={`flex min-h-8 min-w-0 flex-1 items-center gap-1 text-left text-xs font-bold capitalize ${d === today ? 'text-brand' : ''}`} aria-expanded={open}
+                        onClick={() => setDayOpen((o) => ({ ...o, [d]: !open }))} aria-label={`${open ? t('Comprimi') : t('Espandi')}: ${fmtDay(d)}`}>
+                        <ChevronDown size={14} className={`shrink-0 text-muted transition-transform ${open ? '' : '-rotate-90'}`} />
+                        <span className="truncate">{label}</span>
+                      </button>
+                    ) : (
+                      <h3 className={`min-w-0 flex-1 truncate py-1 pl-[18px] text-xs font-bold capitalize ${d === today ? 'text-brand' : ''}`}>
+                        {label}<span className="ml-2 font-medium normal-case text-muted">{t('Riposo')}</span>
+                      </h3>
+                    )}
+                    {ss.length > 0 && <Badge className={`shrink-0 !text-[11px] ${tone}`}>{badge}</Badge>}
                     {canEdit && <button className="icon-btn !min-h-7 !min-w-7 !p-1" onClick={() => sheets.openNew(d)} aria-label={t('Aggiungi allenamento')}><Plus size={15} /></button>}
                   </div>
-                  {ss.length > 0 && <div className="divide-y divide-line/60">{ss.map((s) => <WorkoutRow key={s.id} flat s={s} groupMembers={members} onClick={() => sheets.openDetail(s)} />)}</div>}
+                  {open && ss.length > 0 && <div className="divide-y divide-line/60">{ss.map((s) => <WorkoutRow key={s.id} flat hideStatus={ss.length === 1} s={s} groupMembers={members} onClick={() => sheets.openDetail(s)} />)}</div>}
                 </section>
               )
             })}

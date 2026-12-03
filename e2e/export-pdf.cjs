@@ -68,6 +68,8 @@ const download = async (p, click) => { const [dl] = await Promise.all([p.waitFor
   // ---- singolo allenamento + condivisione ----
   ;({ ctx, p, errs } = await open(b, { viewport: { width: 1280, height: 900 } }))
   await p.getByRole('button', { name: 'Piano' }).first().click(); await p.waitForTimeout(600)
+  // i giorni passati del Piano partono chiusi: li apre tutti
+  while (await p.locator('main button[aria-expanded="false"]').count()) await p.locator('main button[aria-expanded="false"]').first().click()
   await p.locator('main').getByText(/Forza funzionale|Prevenzione|Agilità/).first().click()
   const det = p.getByRole('dialog').last(); await det.getByRole('button', { name: 'WhatsApp' }).waitFor()
   const popupP = ctx.waitForEvent('page', { timeout: 8000 })

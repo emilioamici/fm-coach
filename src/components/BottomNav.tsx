@@ -21,7 +21,7 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
     <nav
       data-tour="nav"
       aria-label={t('Navigazione')}
-      className={`glass fixed inset-x-4 bottom-4 z-40 grid ${items.length === 4 ? 'grid-cols-4' : 'grid-cols-3'} !rounded-full p-1.5 md:inset-x-auto md:bottom-auto md:left-6 md:top-6 md:w-56 md:grid-cols-1 md:!rounded-[28px] md:p-2`}
+      className={`glass fixed inset-x-4 bottom-4 z-40 flex items-center gap-1 !rounded-full p-1.5 md:inset-x-auto md:bottom-auto md:left-6 md:top-6 md:w-56 md:grid md:grid-cols-1 md:!rounded-[28px] md:p-2`}
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
     >
       {items.map((it) => {
@@ -32,8 +32,9 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
             key={it.id}
             onClick={() => onChange(it.id)}
             aria-current={on ? 'page' : undefined}
-            className={`relative flex flex-col items-center gap-0.5 rounded-full px-2 py-2 transition-transform active:scale-90 md:flex-row md:gap-3 md:px-4 md:py-3 ${
-              on ? 'text-brand' : 'text-muted'
+            aria-label={it.label}
+            className={`relative flex min-w-0 items-center justify-center gap-0.5 rounded-full px-2 py-3 transition-[flex-grow,transform] duration-200 active:scale-90 md:flex-none md:justify-start md:gap-3 md:px-4 md:py-3 ${
+              on ? 'flex-[1.7] text-brand md:flex-none' : 'flex-1 text-muted'
             }`}
           >
             {on && (
@@ -43,8 +44,9 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
                 transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }}
               />
             )}
-            <Icon size={22} strokeWidth={on ? 2.6 : 2.1} className="relative" />
-            <span className="relative text-[10px] font-semibold md:text-sm">{it.label}</span>
+            <Icon size={24} strokeWidth={on ? 2.5 : 2} className="relative" />
+            {/* su telefono solo icone (come le app di sistema); il nome resta per i lettori di schermo e nella barra laterale del computer */}
+            <span className="sr-only relative text-sm font-semibold md:not-sr-only">{it.label}</span>
           </button>
         )
       })}

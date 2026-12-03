@@ -29,7 +29,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   await open()
   await p.getByRole('tab', { name: 'Atleta', exact: true }).click(); await p.waitForTimeout(600)
   ok(await p.getByRole('switch', { name: 'Modalità Nostalgia' }).count() === 0, 'atleta: l’interruttore non c’è')
-  ok((await theme()) === 'light' && /mascot-atleta-bust/.test(await mascot()), 'atleta: tema chiaro e mascotte atleta (il flag non vale)')
+  ok((await theme()) === 'light' && await p.locator('button[data-tour="settings"] img').count() === 0, 'atleta: tema chiaro e l’avatar è l’iniziale, non la mascotte (il flag non vale)')
   await p.getByRole('tab', { name: 'Coach' }).click(); await p.waitForTimeout(600)
   ok((await theme()) === 'dark', 'tornando coach la modalità si riattiva')
   // spegni
