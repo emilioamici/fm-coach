@@ -8,7 +8,7 @@ import { loadLogoDataUrl } from '../lib/logo'
 import { buildPlanPdf, planPdfFileName, sessionsForPdf } from '../lib/planPdf'
 import { usePdfExport } from '../lib/usePdfExport'
 import { addDays, todayISO, weekStart } from '../lib/dates'
-import { addSessions } from '../lib/db'
+import { addSessions, replaceSessions } from '../lib/db'
 import {
   cloneSessionsWithNewIds,
   exportAllAthletes,
@@ -53,6 +53,7 @@ export function ImportExportSheet({
   const [selectedSourceId, setSelectedSourceId] = useState<string>(
     initialAthleteSourceId ?? initialSrc?.id ?? e.active()?.id ?? allSources[0]?.id ?? 'personal',
   )
+  const [overwrite, setOverwrite] = useState(false)
   const [importScope, setImportScope] = useState<'selected' | 'all'>('selected')
   const [text, setText] = useState('')
   const [start, setStart] = useState(defaultWeek)
@@ -124,6 +125,7 @@ export function ImportExportSheet({
 
   const doImport = () => {
     setErr('')
+    const put = overwrite ? replaceSessions : addSessions
     try {
       const monday = weekStart(start)
       const byRole = e.role === 'coach' && currentSrc?.kind !== 'linked' ? 'coach' : 'athlete'
@@ -148,7 +150,7 @@ export function ImportExportSheet({
           })
 
           if (match) {
-            e.mutate(match.id, (d) => addSessions(d, item.sessions, e.by()))
+            e.mutate(match.id, (d) => put(d, item.sessions, e.by()))
             e.announce(match.id, { type: 'plan' })
             totalSessions += item.sessions.length
             matchedCount++
@@ -164,7 +166,7 @@ export function ImportExportSheet({
 
         if (currentSrc && parsedMulti.athletes[0]?.sessions.length) {
           const first = parsedMulti.athletes[0]
-          e.mutate(currentSrc.id, (d) => addSessions(d, first.sessions, e.by()))
+          e.mutate(currentSrc.id, (d) => put(d, first.sessions, e.by()))
           e.announce(currentSrc.id, { type: 'plan' })
           e.notify(
             t('Nessun atleta corrispondente trovato: importate {n} sessioni in {name}', {
@@ -190,7 +192,7 @@ export function ImportExportSheet({
       if (e.role === 'coach' && importScope === 'all' && coachAthleteSources.length > 0) {
         for (const s of coachAthleteSources) {
           const sessions = cloneSessionsWithNewIds(r.sessions)
-          e.mutate(s.id, (d) => addSessions(d, sessions, e.by()))
+          e.mutate(s.id, (d) => put(d, sessions, e.by()))
           e.announce(s.id, { type: 'plan' })
         }
         e.notify(t('Importate {n} sessioni per {k} atleti', { n: r.sessions.length, k: coachAthleteSources.length }))
@@ -204,7 +206,7 @@ export function ImportExportSheet({
         return
       }
 
-      e.mutate(currentSrc.id, (d) => addSessions(d, r.sessions, e.by()))
+      e.mutate(currentSrc.id, (d) => put(d, r.sessions, e.by()))
       e.announce(currentSrc.id, { type: 'plan' })
       e.notify(
         r.skipped
@@ -436,6 +438,17 @@ export function ImportExportSheet({
                 'Le sessioni con "day" (1-7) partono da questa settimana; quelle con "date" restano alla loro data. Le sessioni vengono aggiunte al piano esistente.',
               )}
             </p>
+            <div className="rounded-2xl bg-bg p-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold">{t('Sovrascrivi il piano esistente')}</span>
+                <Toggle checked={overwrite} onChange={setOverwrite} label={t('Sovrascrivi il piano esistente')} />
+              </div>
+              <p className="mt-1.5 text-xs text-muted">
+                {overwrite
+                  ? t('Gli allenamenti già presenti nei giorni del file vengono sostituiti (feedback compresi): niente doppioni se reimporti.')
+                  : t('Spento: gli allenamenti del file vengono aggiunti a quelli esistenti. Se reimporti lo stesso file, compaiono doppi.')}
+              </p>
+            </div>
             {err && <Notice kind="exp">{err}</Notice>}
             <button className="btn btn-primary w-full" disabled={!text.trim()} onClick={doImport}>
               {t('Importa nel piano')}
