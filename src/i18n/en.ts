@@ -102,6 +102,8 @@ export const en: Record<string, string> = {
   "Componenti del gruppo ({n} selezionati)": "Group members ({n} selected)",
   "Componenti del gruppo ({n})": "Group members ({n})",
   "Comprimi": "Collapse",
+  "1 esercizio": "1 exercise",
+  "{n} esercizi": "{n} exercises",
   "Com’è andata?": "How did it go?",
   "Condividi": "Share",
   "Condizionamento & Circuiti": "Conditioning & Circuits",
