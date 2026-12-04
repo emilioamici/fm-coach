@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.30',
+    date: '2026-12-04',
+    title: { it: 'Nuovo look «Liquid Glass»', en: 'New “Liquid Glass” look' },
+    items: [
+      { it: 'Schede, pulsanti, barra in basso e fogli ora sono di vetro traslucido, con riflessi di luce e bordi luminosi, come nelle app più recenti di iPhone.', en: 'Cards, buttons, the bottom bar and sheets are now translucent glass with light reflections and glowing edges, like the latest iPhone apps.' },
+      { it: 'Dimensioni e disposizione restano identiche: cambia solo l’aspetto, in chiaro e in scuro.', en: 'Sizes and layout stay exactly the same: only the look changes, in light and dark.' },
+      { it: 'Se su iPhone hai attivato «Riduci trasparenza», l’app torna a superfici piene.', en: 'If you turned on “Reduce Transparency” on iPhone, the app switches back to solid surfaces.' },
+    ],
+  },
+  {
     version: '1.0.29',
     date: '2026-12-03',
     title: { it: 'Barra in alto più pulita su iPhone', en: 'Cleaner top bar on iPhone' },
