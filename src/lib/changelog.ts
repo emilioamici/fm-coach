@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.31',
+    date: '2026-12-04',
+    title: { it: 'Dati in ordine su Google Drive', en: 'Tidy data on Google Drive' },
+    items: [
+      { it: 'I nuovi piani non finiscono più sparsi nel tuo Drive: vengono salvati nella cartella _duoDB/fmcoach, creata in automatico.', en: 'New plans no longer end up scattered in your Drive: they are saved in the _duoDB/fmcoach folder, created automatically.' },
+      { it: 'I piani già esistenti restano dove sono e continuano a funzionare.', en: 'Existing plans stay where they are and keep working.' },
+    ],
+  },
+  {
     version: '1.0.30',
     date: '2026-12-04',
     title: { it: 'Nuovo look «Liquid Glass»', en: 'New “Liquid Glass” look' },
