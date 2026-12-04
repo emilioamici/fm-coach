@@ -358,6 +358,14 @@ export const addSessions = (db: TrainingPlanDatabase, list: WorkoutSession[], by
   return out
 }
 
+/** Importazione che sovrascrive: toglie gli allenamenti già presenti nelle date coperte dal file (così una reimportazione non li duplica), poi aggiunge i nuovi. */
+export const replaceSessions = (db: TrainingPlanDatabase, list: WorkoutSession[], by: string): TrainingPlanDatabase => {
+  const dates = new Set(list.map((s) => s.date))
+  let out = db
+  for (const s of db.sessions) if (dates.has(s.date)) out = removeSession(out, s.id, by)
+  return addSessions(out, list, by)
+}
+
 export const blankSession = (date: string, createdBy: UserRole): WorkoutSession => {
   const now = nowISO()
   return {

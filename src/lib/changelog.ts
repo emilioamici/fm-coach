@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.33',
+    date: '2026-12-04',
+    title: { it: 'Importa senza doppioni', en: 'Import without duplicates' },
+    items: [
+      { it: 'Nell’importazione c’è il nuovo interruttore «Sovrascrivi il piano esistente»: se è acceso, gli allenamenti già presenti negli stessi giorni del file vengono sostituiti.', en: 'Import has a new “Overwrite the existing plan” switch: when on, workouts already on the same days as the file are replaced.' },
+      { it: 'Così puoi modificare un file e reimportarlo senza ritrovarti gli allenamenti doppi. Spento, tutto funziona come prima.', en: 'So you can edit a file and re-import it without ending up with duplicate workouts. When off, everything works as before.' },
+    ],
+  },
+  {
     version: '1.0.32',
     date: '2026-12-04',
     title: { it: 'Oggi più compatta', en: 'A more compact Today' },
