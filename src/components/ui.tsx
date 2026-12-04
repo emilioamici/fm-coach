@@ -343,12 +343,10 @@ export const PageHeader = ({
       </div>
     )}
     <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0 flex-1">
-        <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
-        {sub && <p className="mt-0.5 truncate text-sm text-muted">{sub}</p>}
-      </div>
+      <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight">{title}</h1>
       {action && <div className="shrink-0">{action}</div>}
     </div>
+    {sub && <p className="mt-0.5 truncate text-sm text-muted">{sub}</p>}
   </header>
 )
 

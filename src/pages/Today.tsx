@@ -1,4 +1,5 @@
-import { CalendarOff, Check, Plus, Timer } from 'lucide-react'
+import { useState } from 'react'
+import { CalendarOff, Check, ChevronDown, Plus, Timer } from 'lucide-react'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
 import { AttendanceBox, BlockList, FeedbackSummary } from '../components/Workout'
@@ -9,9 +10,18 @@ import { addDays, fmtDay, fmtLong, todayISO, weekDays, weekStart } from '../lib/
 import { setAttendance } from '../lib/db'
 import type { WorkoutSession } from '../types'
 
+const CLOSED_KEY = 'trainer:today_closed'
+const readClosed = (): string[] => { try { const v = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [] } catch { return [] } }
+
 export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void }) {
   const { e, src, db, canEdit, canLog, role, members: groupMembers } = useActive()
   const sheets = useWorkoutSheets(src, db, canEdit, canLog)
+  const [closed, setClosed] = useState<string[]>(readClosed)
+  const toggle = (id: string) => setClosed((c) => {
+    const next = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]
+    try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch { /* ignora */ }
+    return next
+  })
   const today = todayISO()
   if (!src || !db) return <PageHeader title={t('Oggi')} />
 
@@ -23,15 +33,23 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
   const Card = ({ s }: { s: WorkoutSession }) => {
     const d = DISCIPLINES[s.discipline]
     const Icon = d.icon
+    const open = !closed.includes(s.id)
     const body = (
-      <article data-tour="today-card" className="card space-y-3 p-3">
+      <article data-tour="today-card" className={`card p-3 ${open ? 'space-y-3' : 'space-y-1'}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <Badge className={d.badge}><Icon size={12} />{t(d.label)}</Badge>
             <h2 className="mt-1.5 text-xl font-extrabold tracking-tight">{s.title || t('Senza titolo')}</h2>
           </div>
-          {s.status !== 'planned' && <Badge className={STATUS_BADGE[s.status]}>{t(STATUS_LABEL[s.status])}</Badge>}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {s.status !== 'planned' && <Badge className={STATUS_BADGE[s.status]}>{t(STATUS_LABEL[s.status])}</Badge>}
+            <button className="icon-btn !min-h-9 !min-w-9" onClick={() => toggle(s.id)} aria-expanded={open} aria-label={`${open ? t('Comprimi') : t('Espandi')}: ${s.title || t('Senza titolo')}`}>
+              <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
         </div>
+        {!open && <p className="text-xs text-muted">{s.blocks.length === 1 ? t('1 esercizio') : t('{n} esercizi', { n: s.blocks.length })}</p>}
+        {open && <>
         {groupMembers.length > 0 && (
           <AttendanceBox
             members={groupMembers}
@@ -50,6 +68,7 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
           {canLog && <button data-tour="today-feedback" className={`btn flex-1 !py-2.5 ${s.status === 'planned' ? 'btn-primary' : 'btn-soft'}`} onClick={() => sheets.openFeedback(s)}><Check size={18} />{s.status === 'planned' ? t('Completa & inserisci feedback') : t('Modifica feedback')}</button>}
           {canEdit && <button className="btn btn-soft" onClick={() => sheets.openDetail(s)}>{t('Dettagli')}</button>}
         </div>
+        </>}
       </article>
     )
     return body
@@ -57,11 +76,9 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
 
   return (
     <div>
-      <PageHeader title={t('Oggi')} sub={isCoachView ? `${db.athlete.name} · ${fmtLong(today)}` : fmtLong(today)} />
+      <PageHeader title={t('Oggi')} sub={isCoachView ? `${db.athlete.name} · ${fmtLong(today)}` : fmtLong(today)}
+        action={<button className="btn btn-soft !py-2 !text-xs" onClick={() => sheets.openQuickTimer()}><Timer size={15} />{t('Timer rapido')}</button>} />
       <SourcePicker />
-      <div className="mb-2 flex justify-end">
-        <button className="btn btn-soft !py-2 !text-xs" onClick={() => sheets.openQuickTimer()}><Timer size={15} />{t('Timer rapido')}</button>
-      </div>
 
       <div className="space-y-2">
         {list.length ? list.map((s) => <Card key={s.id} s={s} />) : (

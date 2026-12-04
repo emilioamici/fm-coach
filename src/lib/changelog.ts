@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.32',
+    date: '2026-12-04',
+    title: { it: 'Oggi più compatta', en: 'A more compact Today' },
+    items: [
+      { it: 'Il pulsante «Timer rapido» passa accanto al titolo «Oggi»: la pagina guadagna spazio e si vedono più esercizi.', en: 'The “Quick timer” button moves next to the “Today” title: the page gains space and shows more exercises.' },
+      { it: 'Gli allenamenti di «Oggi» si possono comprimere con la freccia: resta il titolo e il numero di esercizi, e l’app ricorda la scelta.', en: 'Workouts in “Today” can be collapsed with the arrow: the title and exercise count stay, and the app remembers your choice.' },
+    ],
+  },
+  {
     version: '1.0.31',
     date: '2026-12-04',
     title: { it: 'Dati in ordine su Google Drive', en: 'Tidy data on Google Drive' },
