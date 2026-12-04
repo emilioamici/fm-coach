@@ -57,11 +57,9 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
 
   return (
     <div>
-      <PageHeader title={t('Oggi')} sub={isCoachView ? `${db.athlete.name} · ${fmtLong(today)}` : fmtLong(today)} />
+      <PageHeader title={t('Oggi')} sub={isCoachView ? `${db.athlete.name} · ${fmtLong(today)}` : fmtLong(today)}
+        action={<button className="btn btn-soft !py-2 !text-xs" onClick={() => sheets.openQuickTimer()}><Timer size={15} />{t('Timer rapido')}</button>} />
       <SourcePicker />
-      <div className="mb-2 flex justify-end">
-        <button className="btn btn-soft !py-2 !text-xs" onClick={() => sheets.openQuickTimer()}><Timer size={15} />{t('Timer rapido')}</button>
-      </div>
 
       <div className="space-y-2">
         {list.length ? list.map((s) => <Card key={s.id} s={s} />) : (
