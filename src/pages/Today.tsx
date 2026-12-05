@@ -65,7 +65,7 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
         <FeedbackSummary fb={s.feedback} status={s.status} />
         <div className="flex gap-2">
           {(canLog || canEdit) && s.blocks.length > 0 && <button data-tour="today-timer" className="btn btn-soft !py-2.5" aria-label={t('Avvia timer')} onClick={() => sheets.openTimer(s)}><Timer size={18} />{t('Timer')}</button>}
-          {canLog && <button data-tour="today-feedback" className={`btn flex-1 !py-2.5 ${s.status === 'planned' ? 'btn-primary' : 'btn-soft'}`} onClick={() => sheets.openFeedback(s)}><Check size={18} />{s.status === 'planned' ? t('Completa & inserisci feedback') : t('Modifica feedback')}</button>}
+          {canLog && <button data-tour="today-feedback" className={`btn flex-1 !py-2.5 ${s.status === 'planned' ? 'btn-primary' : 'btn-soft'}`} onClick={() => sheets.openFeedback(s)}><Check size={18} />{s.status === 'planned' ? t('Completa') : t('Feedback')}</button>}
           {canEdit && <button className="btn btn-soft" onClick={() => sheets.openDetail(s)}>{t('Dettagli')}</button>}
         </div>
         </>}

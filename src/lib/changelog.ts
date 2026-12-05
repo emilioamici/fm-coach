@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.34',
+    date: '2026-12-05',
+    title: { it: 'Condividi con un solo tasto', en: 'Share with a single button' },
+    items: [
+      { it: 'Nel dettaglio dell’allenamento WhatsApp, PDF e Copia testo sono ora dietro un solo tasto tondo «Condividi».', en: 'In the workout detail, WhatsApp, PDF and Copy text now sit behind a single round “Share” button.' },
+      { it: '«Completa & inserisci feedback» diventa «Completa» e «Modifica feedback» diventa «Feedback»: i pulsanti stanno su una riga sola.', en: '“Complete & add feedback” is now “Complete” and “Edit feedback” is now “Feedback”: the buttons fit on one line.' },
+    ],
+  },
+  {
     version: '1.0.33',
     date: '2026-12-04',
     title: { it: 'Importa senza doppioni', en: 'Import without duplicates' },

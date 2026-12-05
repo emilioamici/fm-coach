@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BookmarkPlus, BookMarked, Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Timer, Trash2, Users, X, Loader2, Download } from 'lucide-react'
+import { BookmarkPlus, BookMarked, Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Share2, Timer, Trash2, Users, X, Loader2, Download } from 'lucide-react'
 import { t } from '../i18n'
 import { DISCIPLINES, DISCIPLINE_ORDER, FEELS, PHASES, PHASE_ORDER, STATUS_BADGE, STATUS_LABEL } from '../lib/disciplines'
 import { fmtLong } from '../lib/dates'
@@ -265,6 +265,28 @@ interface DetailProps {
   share?: { whatsapp: (s: WorkoutSession) => void; copy: (s: WorkoutSession) => void; pdf: (s: WorkoutSession) => void; pdfBusy: boolean; pdfReady: boolean; pdfSave: () => void }
 }
 
+/** Un solo tasto tondo «Condividi»: apre un piccolo menu con WhatsApp, Copia testo e PDF. */
+function ShareMenu({ s, share }: { s: WorkoutSession; share: NonNullable<DetailProps['share']> }) {
+  const [open, setOpen] = useState(false)
+  const pick = (fn: (s: WorkoutSession) => void) => () => { setOpen(false); fn(s) }
+  const item = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink active:bg-ink/5'
+  return (
+    <div className="relative shrink-0">
+      {open && <div className="fixed inset-0 z-[5]" onClick={() => setOpen(false)} aria-hidden />}
+      <button className="icon-btn !min-h-12 !min-w-12" aria-label={t('Condividi')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {share.pdfBusy ? <Loader2 size={20} className="animate-spin" /> : <Share2 size={20} />}
+      </button>
+      {open && (
+        <div role="menu" className="absolute bottom-full left-0 z-10 mb-2 w-52 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
+          <button role="menuitem" className={item} onClick={pick(share.whatsapp)}><MessageCircle size={18} className="text-brand" />WhatsApp</button>
+          <button role="menuitem" className={item} onClick={pick(share.pdf)}><FileText size={18} className="text-brand" />PDF</button>
+          <button role="menuitem" className={item} onClick={pick(share.copy)}><Copy size={18} className="text-brand" />{t('Copia testo')}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function WorkoutDetail({
   s,
   onClose,
@@ -291,17 +313,18 @@ export function WorkoutDetail({
         onClose={onClose}
         title={s?.title || t('Allenamento')}
         footer={
-          s && (canLog || (onStartTimer && s.blocks.length > 0)) && (
-            <div className="flex gap-2">
+          s && (canLog || share || (onStartTimer && s.blocks.length > 0)) && (
+            <div className="flex items-center gap-2">
+              {share && <ShareMenu s={s} share={share} />}
               {onStartTimer && s.blocks.length > 0 && (
                 <button className="btn btn-soft flex-1 !py-3" onClick={() => onStartTimer(s)}>
                   <Timer size={18} />{t('Avvia timer')}
                 </button>
               )}
               {canLog && (
-                <button className="btn btn-primary flex-[2] !py-3" onClick={() => onFeedback(s)}>
+                <button className="btn btn-primary flex-1 !py-3" onClick={() => onFeedback(s)}>
                   <Check size={18} />
-                  {s.status === 'planned' ? t('Completa & inserisci feedback') : t('Modifica feedback')}
+                  {s.status === 'planned' ? t('Completa') : t('Feedback')}
                 </button>
               )}
             </div>
@@ -342,19 +365,8 @@ export function WorkoutDetail({
 
             <FeedbackSummary fb={s.feedback} status={s.status} />
 
-            {share && (
-              <div className="space-y-2">
-                <div className="grid grid-cols-3 gap-2">
-                  <button className="btn btn-soft !px-2" onClick={() => share.whatsapp(s)}><MessageCircle size={16} />WhatsApp</button>
-                  <button className="btn btn-soft !px-2" onClick={() => share.copy(s)}><Copy size={16} />{t('Copia testo')}</button>
-                  <button className="btn btn-soft !px-2" disabled={share.pdfBusy} onClick={() => share.pdf(s)}>
-                    {share.pdfBusy ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}PDF
-                  </button>
-                </div>
-                {share.pdfReady && (
-                  <button className="btn btn-primary w-full" onClick={share.pdfSave}><Download size={16} />{t('Il PDF è pronto')} · {t('Salva o condividi il PDF')}</button>
-                )}
-              </div>
+            {share?.pdfReady && (
+              <button className="btn btn-primary w-full" onClick={share.pdfSave}><Download size={16} />{t('Il PDF è pronto')} · {t('Salva o condividi il PDF')}</button>
             )}
 
             {canEdit && (
