@@ -71,18 +71,19 @@ const download = async (p, click) => { const [dl] = await Promise.all([p.waitFor
   // i giorni passati del Piano partono chiusi: li apre tutti
   while (await p.locator('main button[aria-expanded="false"]').count()) await p.locator('main button[aria-expanded="false"]').first().click()
   await p.locator('main').getByText(/Forza funzionale|Prevenzione|Agilità/).first().click()
-  const det = p.getByRole('dialog').last(); await det.getByRole('button', { name: 'WhatsApp' }).waitFor()
+  const det = p.getByRole('dialog').last(); const share = async (name) => { await det.getByRole('button', { name: 'Condividi' }).click(); await det.getByRole('menuitem', { name, exact: true }).click() }
+  await det.getByRole('button', { name: 'Condividi' }).waitFor()
   const popupP = ctx.waitForEvent('page', { timeout: 8000 })
-  await det.getByRole('button', { name: 'WhatsApp' }).click()
+  await share('WhatsApp')
   const popup = await popupP.catch(() => null)
   const u = popup ? popup.url() : ''
   ok(/^https:\/\/wa\.me\/\?text=/.test(u), 'WhatsApp: si apre wa.me con il testo')
   const sent = decodeURIComponent(u.split('?text=')[1] || '')
   ok(/^\*.+\*\n/.test(sent) && /\*(RISCALDAMENTO|BLOCCO CENTRALE)\*/.test(sent) && /FM Coach · fm-coach\.it$/.test(sent), 'WhatsApp: testo con titolo in grassetto, fasi e firma')
-  await det.getByRole('button', { name: 'Copia testo' }).click(); await p.waitForTimeout(300)
+  await share('Copia testo'); await p.waitForTimeout(300)
   const clip = await p.evaluate(() => navigator.clipboard.readText())
   ok(clip === sent, '«Copia testo»: negli appunti lo stesso testo di WhatsApp')
-  r = await download(p, () => det.getByRole('button', { name: 'PDF', exact: true }).click()); x = inspect(r.path)
+  r = await download(p, () => share('PDF')); x = inspect(r.path)
   ok(/-allenamento-\d{4}-\d{2}-\d{2}\.pdf$/.test(r.dl.suggestedFilename()) && x.pages === 1 && !/Settimana/.test(x.text), `singolo allenamento: ${r.dl.suggestedFilename()}, una pagina, senza intestazione di settimana`)
   ok(errs.length === 0, 'condivisione: nessun errore in console ' + errs.join(' | ')); await ctx.close()
 
