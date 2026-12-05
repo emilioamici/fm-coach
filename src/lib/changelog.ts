@@ -15,6 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       { it: 'Nel dettaglio dell’allenamento WhatsApp, PDF e Copia testo sono ora dietro un solo tasto tondo «Condividi».', en: 'In the workout detail, WhatsApp, PDF and Copy text now sit behind a single round “Share” button.' },
       { it: '«Completa & inserisci feedback» diventa «Completa» e «Modifica feedback» diventa «Feedback»: i pulsanti stanno su una riga sola.', en: '“Complete & add feedback” is now “Complete” and “Edit feedback” is now “Feedback”: the buttons fit on one line.' },
+      { it: '«Salva come modello» è ora un tasto tondo accanto alla X, all’altezza del titolo.', en: '“Save as template” is now a round button next to the X, level with the title.' },
     ],
   },
   {

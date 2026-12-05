@@ -312,6 +312,9 @@ export function WorkoutDetail({
         open={!!s}
         onClose={onClose}
         title={s?.title || t('Allenamento')}
+        headerAction={s && canEdit && onSaveTemplate && s.blocks.length > 0 && (
+          <button className="icon-btn" onClick={() => onSaveTemplate(s)} aria-label={t('Salva come modello')} title={t('Salva come modello')}><BookmarkPlus size={18} /></button>
+        )}
         footer={
           s && (canLog || share || (onStartTimer && s.blocks.length > 0)) && (
             <div className="flex items-center gap-2">
@@ -383,11 +386,6 @@ export function WorkoutDetail({
                   <Trash2 size={16} />
                 </button>
               </div>
-            )}
-            {canEdit && onSaveTemplate && s.blocks.length > 0 && (
-              <button className="btn btn-ghost w-full" onClick={() => onSaveTemplate(s)}>
-                <BookmarkPlus size={16} />{t('Salva come modello')}
-              </button>
             )}
           </div>
         )}

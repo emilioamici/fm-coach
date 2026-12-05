@@ -83,6 +83,7 @@ export function Sheet({
   title,
   children,
   headerExtra,
+  headerAction,
   footer,
   zIndex = 50,
 }: {
@@ -91,6 +92,8 @@ export function Sheet({
   title: string
   children: ReactNode
   headerExtra?: ReactNode
+  /** tasto tondo accanto alla X, all'altezza del titolo */
+  headerAction?: ReactNode
   footer?: ReactNode
   zIndex?: number
 }) {
@@ -178,7 +181,10 @@ export function Sheet({
               </div>
               <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-1">
                 <h2 className="text-xl font-bold">{title}</h2>
-                <button className="icon-btn" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
+                <div className="flex shrink-0 items-center gap-2">
+                  {headerAction}
+                  <button className="icon-btn" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
+                </div>
               </div>
               {headerExtra && <div className="border-b border-line/50 px-5 pb-3">{headerExtra}</div>}
               <div
