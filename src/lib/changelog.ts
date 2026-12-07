@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.39',
+    date: '2026-12-07',
+    title: { it: 'Importa i file Excel con l’AI', en: 'Import Excel files with AI' },
+    items: [
+      { it: 'Nell’importazione con l’AI puoi ora scegliere direttamente un file Excel (.xlsx): l’app lo legge, anche con più fogli, e l’AI lo trasforma in piano.', en: 'In AI import you can now pick an Excel file (.xlsx) directly: the app reads it, even with several sheets, and the AI turns it into a plan.' },
+      { it: 'I vecchi file .xls vanno prima salvati come .xlsx; Word resta da esportare in PDF.', en: 'Old .xls files must first be saved as .xlsx; Word still needs exporting to PDF.' },
+    ],
+  },
+  {
     version: '1.0.34',
     date: '2026-12-05',
     title: { it: 'Condividi con un solo tasto', en: 'Share with a single button' },
