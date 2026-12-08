@@ -16,11 +16,13 @@ const mkEnv = (extra: Record<string, string> = {}) => ({
 }) as never as Parameters<typeof worker.fetch>[1] & { KV: FakeKV }
 
 let gemini: { status: number; body: unknown }
+let queue: { status: number; body: unknown }[] = []
 let geminiCalls: { url: string; key: string; body: { contents: { parts: unknown[] }[]; generationConfig: unknown } }[]
 
 beforeEach(() => {
   gemini = { status: 200, body: { candidates: [{ content: { parts: [{ text: '{"format":"trainer-team-plan","sessions":[]}' }] } }] } }
   geminiCalls = []
+  queue = []
   vi.stubGlobal('fetch', async (input: string | Request, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.url
     const auth = (init?.headers as Record<string, string> | undefined)?.Authorization?.replace('Bearer ', '') ?? ''
@@ -28,7 +30,8 @@ beforeEach(() => {
     if (url.startsWith('https://www.googleapis.com/drive/v3/about')) return Response.json({ user: { emailAddress: auth.replace('tok-', '') + '@x.it' } })
     if (url.startsWith('https://generativelanguage.googleapis.com/')) {
       geminiCalls.push({ url, key: (init?.headers as Record<string, string>)['x-goog-api-key'], body: JSON.parse(String(init?.body)) })
-      return Response.json(gemini.body, { status: gemini.status })
+      const next = queue.shift() ?? gemini
+      return Response.json(next.body, { status: next.status })
     }
     throw new Error('fetch non previsto: ' + url)
   })
@@ -53,9 +56,39 @@ describe('importazione con AI', () => {
     expect(r.status).toBe(200)
     expect(await r.json()).toMatchObject({ text: expect.stringContaining('trainer-team-plan'), used: 1, limit: 10, remaining: 9 })
     expect(geminiCalls[0].key).toBe('gk')
-    expect(geminiCalls[0].url).toContain('gemini-2.5-flash')
+    expect(geminiCalls[0].url).toContain('gemini-3.5-flash-lite')
     expect(geminiCalls[0].body.generationConfig).toMatchObject({ responseMimeType: 'application/json' })
     expect(JSON.stringify(geminiCalls[0].body)).toContain('"mime_type":"application/pdf"')
+  })
+  it('chiede un’uscita ampia e segnala la risposta interrotta', async () => {
+    const env = mkEnv()
+    gemini = { status: 200, body: { candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '{"a":' }] } }] } }
+    const r = await ai(env, good)
+    expect(await r.json()).toMatchObject({ truncated: true })
+    expect(geminiCalls.at(-1)!.body.generationConfig.maxOutputTokens).toBeGreaterThan(8192)
+  })
+  it('i blocchi successivi di un file lungo non consumano le importazioni dell’utente', async () => {
+    const env = mkEnv({ AI_MONTHLY_LIMIT: '1' })
+    const post = (part?: number) => ai(env, { ...good, ...(part ? { part } : {}) })
+    expect((await post(1)).status).toBe(200)
+    const r2 = await post(2)
+    expect(r2.status).toBe(200)
+    expect(await r2.json()).toMatchObject({ used: 1, remaining: 0 })
+    expect((await post(3)).status).toBe(200)
+    expect((await post()).status).toBe(429) // una nuova importazione è oltre il tetto
+  })
+  it('se Gemini è sovraccarico (503) riprova e poi risponde', async () => {
+    const env = mkEnv({ AI_RETRY_MS: '0' })
+    queue = [{ status: 503, body: { error: { message: 'high demand' } } }, { status: 503, body: {} }]
+    expect((await ai(env, good)).status).toBe(200)
+    expect(geminiCalls).toHaveLength(3)
+    // dopo 3 tentativi falliti: errore, con il motivo, e l'importazione non conta
+    queue = [{ status: 503, body: { error: { message: 'high demand' } } }, { status: 503, body: { error: { message: 'high demand' } } }, { status: 503, body: { error: { message: 'high demand' } } }]
+    geminiCalls = []
+    const bad = await ai(env, good)
+    expect(bad.status).toBe(502)
+    expect(JSON.stringify(await bad.json())).toContain('503')
+    expect(geminiCalls).toHaveLength(3)
   })
   it('tetto mensile per account: oltre il limite 429 e Gemini non viene chiamato', async () => {
     const env = mkEnv({ AI_MONTHLY_LIMIT: '2' })
@@ -76,6 +109,13 @@ describe('importazione con AI', () => {
     expect((await ai(env, good)).status).toBe(502)
     gemini = { status: 429, body: {} }
     expect((await ai(env, good)).status).toBe(429)
+    gemini = { status: 400, body: { error: { message: 'API key not valid AIzaSyABC-123' } } }
+    const bad = await ai(env, good)
+    const msg = JSON.stringify(await bad.json())
+    expect(bad.status).toBe(502)
+    expect(msg).toContain('400')
+    expect(msg).toContain('API key not valid')
+    expect(msg).not.toContain('AIzaSyABC')
     gemini = { status: 200, body: { candidates: [] } }
     expect((await ai(env, good)).status).toBe(502)
     gemini = { status: 200, body: { candidates: [{ content: { parts: [{ text: '{}' }] } }] } }

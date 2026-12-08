@@ -1,4 +1,6 @@
-import { health, workerPost } from './workerService'
+import { mergeAiJson, splitRows } from './chunks'
+import { health, WorkerError, workerPost } from './workerService'
+import { isOldExcel, isXlsx, xlsxToText } from './xlsx'
 
 /** Importazione con AI (Gemini) tramite il Worker: la chiave API non è mai nell'app. */
 export const aiAvailable = async (): Promise<boolean> => !!(await health())?.ai
@@ -9,29 +11,7 @@ const BY_EXT: Record<string, string> = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif',
   txt: 'text/plain', csv: 'text/csv', md: 'text/markdown', html: 'text/html', htm: 'text/html', json: 'application/json',
 }
-export const isXlsx = (f: { name: string }): boolean => f.name.toLowerCase().endsWith('.xlsx')
-
-const csvCell = (v: unknown): string => {
-  if (v == null) return ''
-  const x = v instanceof Date ? v.toISOString().slice(0, 10) : String(v)
-  return /[;"\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x
-}
-/** Tutti i fogli di un file Excel (.xlsx) come testo CSV con «;», un blocco per foglio: Gemini non legge Excel direttamente. */
-export const sheetsToCsv = (sheets: { sheet: string; data: unknown[][] }[]): string =>
-  sheets
-    .map((sh) => ({ ...sh, rows: sh.data.filter((r) => r.some((c) => c != null && c !== '')) }))
-    .filter((sh) => sh.rows.length)
-    .map((sh) => `## ${sh.sheet}\n${sh.rows.map((r) => r.map(csvCell).join(';')).join('\n')}`)
-    .join('\n\n')
-
-const xlsxToCsvFile = async (f: File): Promise<File> => {
-  const { default: readExcelFile } = await import('read-excel-file/browser')
-  const csv = sheetsToCsv((await readExcelFile(f)) as { sheet: string; data: unknown[][] }[])
-  if (!csv) throw new Error('Il file Excel è vuoto')
-  return new File([csv], f.name.replace(/\.xlsx$/i, '') + '.csv', { type: 'text/csv' })
-}
-
-/** Tipo MIME accettato da Gemini, oppure null (Word e vecchi .xls non sono leggibili: .xlsx si converte in CSV prima dell'invio). */
+/** Tipo MIME accettato da Gemini, oppure null (Word/Excel non sono leggibili direttamente). */
 export const aiMime = (f: { name: string; type: string }): string | null => {
   const ext = f.name.toLowerCase().split('.').pop() ?? ''
   const t = f.type || BY_EXT[ext] || ''
@@ -52,15 +32,42 @@ export const cleanAiJson = (raw: string): string => {
   try { return JSON.stringify(JSON.parse(s), null, 2) } catch { return s }
 }
 
-export interface AiResult { text: string; remaining: number; limit: number }
-export const convertWithAi = async (input: File, prompt: string, token: string): Promise<AiResult> => {
-  let file = input
-  if (isXlsx(input)) {
-    try { file = await xlsxToCsvFile(input) } catch (e) { throw new Error(e instanceof Error && e.message === 'Il file Excel è vuoto' ? e.message : 'Lettura del file Excel non riuscita: salvalo di nuovo come .xlsx o esportalo in PDF') }
-  } else if (/\.xls$/i.test(input.name)) throw new Error('Il vecchio formato .xls non è supportato: salva il file come .xlsx (o esportalo in PDF)')
+export interface AiResult { text: string; remaining: number; limit: number; truncated: boolean }
+interface AiReply { text: string; remaining: number; limit: number; truncated?: boolean }
+export interface AiOptions {
+  /** Tabelle lunghe (Excel/CSV): una chiamata ogni blocco di righe, risultati uniti. Solo per elenchi in cui ogni riga è indipendente. */
+  chunk?: boolean
+  onProgress?: (part: number, parts: number) => void
+  /** Excel: nomi dei fogli da importare (tutti se omesso). */
+  sheets?: string[]
+}
+
+export const convertWithAi = async (input: File, prompt: string, token: string, opts: AiOptions = {}): Promise<AiResult> => {
+  if (isOldExcel(input)) throw new Error('Il vecchio formato Excel (.xls) non è leggibile: salvalo come .xlsx oppure esportalo in CSV o PDF')
+  const tabular = isXlsx(input) || /\.csv$/i.test(input.name) || input.type === 'text/csv'
+  // Excel: si converte in testo sul dispositivo e a Gemini arriva quel testo
+  const file = isXlsx(input) ? new File([await xlsxToText(input, opts.sheets)], input.name.replace(/\.xlsx$/i, '') + '.txt', { type: 'text/plain' }) : input
   const mimeType = aiMime(file)
-  if (!mimeType) throw new Error('Formato non supportato: usa PDF, immagine, testo, CSV o Excel (.xlsx); per Word esporta in PDF')
-  if (file.size > AI_MAX_BYTES) throw new Error('File troppo grande (massimo 5 MB)')
-  const r = await workerPost<{ text: string; remaining: number; limit: number }>('/ai/import', token, { mimeType, data: await toBase64(file), prompt })
-  return { text: cleanAiJson(r.text), remaining: r.remaining, limit: r.limit }
+  if (!mimeType) throw new Error('Formato non supportato: usa PDF, immagine, testo o CSV (Word: esporta in PDF)')
+  if (input.size > AI_MAX_BYTES || file.size > AI_MAX_BYTES) throw new Error('File troppo grande (massimo 5 MB)')
+  const parts = opts.chunk && tabular ? splitRows(await file.text()) : null
+  if (!parts || parts.length === 1) {
+    const r = await workerPost<AiReply>('/ai/import', token, { mimeType, data: await toBase64(file), prompt })
+    return { text: cleanAiJson(r.text), remaining: r.remaining, limit: r.limit, truncated: !!r.truncated }
+  }
+  const texts: string[] = []
+  let last: AiReply | undefined, truncated = false
+  for (const [i, body] of parts.entries()) {
+    opts.onProgress?.(i + 1, parts.length)
+    const note = `\n\nNOTA: questo è il blocco ${i + 1} di ${parts.length} dello stesso file (la prima riga è l'intestazione). Converti SOLO le righe di questo blocco e tutte, senza riassumere. / This is part ${i + 1} of ${parts.length} of the same file: convert ONLY the rows of this part, all of them.`
+    const data = await toBase64(new File([body], 'parte.txt', { type: 'text/plain' }))
+    // se Gemini è sovraccarico (il Worker ha già riprovato) si riprova ancora qualche volta con una pausa
+    for (let attempt = 1; ; attempt++) {
+      try { last = await workerPost<AiReply>('/ai/import', token, { mimeType: 'text/plain', data, prompt: prompt + note, part: i + 1 }); break }
+      catch (e) { if (attempt >= 3 || !(e instanceof WorkerError) || e.status !== 502) throw e; await new Promise((r) => setTimeout(r, 4000 * attempt)) }
+    }
+    truncated ||= !!last!.truncated
+    texts.push(cleanAiJson(last!.text))
+  }
+  return { text: mergeAiJson(texts), remaining: last!.remaining, limit: last!.limit, truncated }
 }
