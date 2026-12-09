@@ -1,6 +1,6 @@
 import { Bike, Dumbbell, Flame, Footprints, HeartPulse, Leaf, Route, Timer, Trophy, Zap, type LucideIcon } from 'lucide-react'
 import { T } from '../i18n'
-import type { Discipline, Feel, Phase, SessionStatus } from '../types'
+import type { Discipline, Feel, Phase, SessionStatus, SheetSlot, StrengthSheet, WorkoutBlock, WorkoutSession } from '../types'
 
 export interface DisciplineInfo {
   label: string
@@ -64,3 +64,12 @@ export const FEELS: { id: Feel; emoji: string; label: string }[] = [
   { id: 'tired', emoji: '😮‍💨', label: T('Stanco') },
   { id: 'bad', emoji: '🤕', label: T('Male') },
 ]
+
+/** Scheda da fare: quella assegnata dal coach, altrimenti quella scelta dall'atleta (prima o nel feedback). Solo per gli allenamenti di forza. */
+export const sheetSlotOf = (s: WorkoutSession): SheetSlot | undefined => (s.discipline === 'strength' ? s.sheet ?? s.chosenSheet ?? s.feedback?.sheet : undefined)
+export const sheetOf = (s: WorkoutSession, sheets: StrengthSheet[] | undefined): StrengthSheet | undefined => {
+  const slot = sheetSlotOf(s)
+  return slot ? sheets?.find((x) => x.slot === slot) : undefined
+}
+/** Blocchi per il timer: quelli dell'allenamento più quelli della scheda da fare. */
+export const timerBlocksOf = (s: WorkoutSession, sheets: StrengthSheet[] | undefined): WorkoutBlock[] => [...s.blocks, ...(sheetOf(s, sheets)?.blocks ?? [])]

@@ -1,5 +1,5 @@
 import type {
-  AthleteProfile, CoachRegistry, DbMeta, RegistryEntry, ScheduleSlot, SessionStatus, TargetKind, TrainingPlanDatabase,
+  AthleteProfile, CoachRegistry, DbMeta, RegistryEntry, ScheduleSlot, SessionStatus, SheetSlot, StrengthSheet, TargetKind, TrainingPlanDatabase,
   UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate, Measurement } from '../types'
 import { CUSTOM_METRIC, isIsoDate, MAX_MEASUREMENTS, METRICS } from './measurements'
 import { parseMascot } from './mascots'
@@ -108,10 +108,14 @@ export const parseMeasurement = (raw: unknown): Measurement | null => {
 /** Tiene al massimo MAX_MEASUREMENTS misurazioni (le più recenti). */
 const capMeasurements = (ms: Measurement[]): Measurement[] => (ms.length > MAX_MEASUREMENTS ? [...ms].sort((a, b) => a.date.localeCompare(b.date)).slice(-MAX_MEASUREMENTS) : ms)
 
+export const SHEET_SLOTS: SheetSlot[] = [1, 2, 3, 4, 5]
+export const parseSlot = (v: unknown): SheetSlot | undefined => SHEET_SLOTS.find((n) => n === v)
+
 export const parseFeedback = (raw: unknown): WorkoutFeedback | null => {
   if (!isObj(raw)) return null
   const rpe = num(raw.rpe)
   return {
+    ...(parseSlot(raw.sheet) ? { sheet: parseSlot(raw.sheet) } : {}),
     durationMin: num(raw.durationMin), distanceKm: num(raw.distanceKm), avgPace: opt(raw.avgPace),
     rpe: rpe === undefined ? undefined : Math.min(10, Math.max(1, Math.round(rpe))),
     feel: FEELS.includes(raw.feel as string) ? (raw.feel as WorkoutFeedback['feel']) : undefined,
@@ -120,10 +124,20 @@ export const parseFeedback = (raw: unknown): WorkoutFeedback | null => {
   }
 }
 
+export const parseSheet = (raw: unknown): StrengthSheet | null => {
+  if (!isObj(raw)) return null
+  const slot = parseSlot(raw.slot)
+  if (!slot) return null
+  const blocks = Array.isArray(raw.blocks) ? raw.blocks.slice(0, MAX_TEMPLATE_BLOCKS).map(parseBlock).filter((b): b is WorkoutBlock => !!b) : []
+  return { id: `sheet-${slot}`, slot, name: str(raw.name).trim().slice(0, 80) || `Scheda ${slot}`, notes: str(raw.notes), blocks, updatedAt: str(raw.updatedAt) || nowISO() }
+}
+
 export const parseSession = (raw: unknown): WorkoutSession | null => {
   if (!isObj(raw) || !/^\d{4}-\d{2}-\d{2}$/.test(str(raw.date))) return null
   const base = str(raw.updatedAt) || nowISO()
   const blocks = Array.isArray(raw.blocks) ? raw.blocks.map(parseBlock).filter((b): b is WorkoutBlock => !!b) : []
+  const sheet = parseSlot(raw.sheet)
+  const chosenSheet = parseSlot(raw.chosenSheet)
   const attendance = Array.isArray(raw.attendance) ? raw.attendance.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : undefined
   return {
     id: str(raw.id) || uid('s-'),
@@ -139,6 +153,8 @@ export const parseSession = (raw: unknown): WorkoutSession | null => {
     logUpdatedAt: str(raw.logUpdatedAt) || base,
     updatedAt: base,
     ...(attendance && attendance.length > 0 ? { attendance } : {}),
+    ...(sheet ? { sheet } : {}),
+    ...(chosenSheet ? { chosenSheet } : {}),
   }
 }
 
@@ -197,8 +213,11 @@ export const parseDb = (raw: unknown): TrainingPlanDatabase => {
   }
   const sessions = (Array.isArray(raw.sessions) ? raw.sessions : []).map(parseSession).filter((s): s is WorkoutSession => !!s)
   const measurements = (Array.isArray(raw.measurements) ? raw.measurements : []).map(parseMeasurement).filter((x): x is Measurement => !!x)
-  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, ...(measurements.length ? { measurements: capMeasurements(measurements) } : {}), deleted: parseDeleted(raw.deleted) }
+  const strengthSheets = (Array.isArray(raw.strengthSheets) ? raw.strengthSheets : []).map(parseSheet).filter((x): x is StrengthSheet => !!x)
+  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, ...(measurements.length ? { measurements: capMeasurements(measurements) } : {}), ...(strengthSheets.length ? { strengthSheets } : {}), deleted: parseDeleted(raw.deleted) }
 }
+
+const rateOf = (v: unknown): number | undefined => { const n = num(v); return n !== undefined && n >= 0 && n <= 100000 ? Math.round(n * 100) / 100 : undefined }
 
 export const parseRegistry = (raw: unknown): CoachRegistry => {
   const r = isObj(raw) ? raw : {}
@@ -221,6 +240,7 @@ export const parseRegistry = (raw: unknown): CoachRegistry => {
       color: opt(a.color),
       icon: opt(a.icon),
       mascot: parseMascot(a.mascot),
+      ...(rateOf(a.rate) !== undefined ? { rate: rateOf(a.rate) } : {}),
       ...(rawSlots && rawSlots.length > 0 ? { scheduleSlots: rawSlots } : {}),
     }]
   })
@@ -234,9 +254,11 @@ const newerOrEqual = (a: string, b: string) => a >= b
 export const mergeSession = (a: WorkoutSession, b: WorkoutSession): WorkoutSession => {
   const plan = newerOrEqual(a.planUpdatedAt, b.planUpdatedAt) ? a : b
   const log = newerOrEqual(a.logUpdatedAt, b.logUpdatedAt) ? a : b
+  const { chosenSheet: _c, ...planRest } = plan
   return {
-    ...plan,
+    ...planRest,
     status: log.status, feedback: log.feedback, logUpdatedAt: log.logUpdatedAt,
+    ...(log.chosenSheet ? { chosenSheet: log.chosenSheet } : {}),
     attendance: newerOrEqual(a.planUpdatedAt, b.planUpdatedAt) ? (a.attendance ?? b.attendance) : (b.attendance ?? a.attendance),
     updatedAt: a.updatedAt > b.updatedAt ? a.updatedAt : b.updatedAt,
   }
@@ -267,6 +289,11 @@ export const mergeDb = (local: TrainingPlanDatabase, remote: TrainingPlanDatabas
   const measurements = capMeasurements(
     mergeById(local.measurements ?? [], remote.measurements ?? [], (x) => x.id, (x, y) => (x.updatedAt >= y.updatedAt ? x : y)).filter((x) => !deleted[x.id] || x.updatedAt > deleted[x.id]),
   ).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+  // schede di forza: unione per id (= posto 1-5), vince l'ultima modifica; le lapidi valgono come sopra
+  const strengthSheets = mergeById(local.strengthSheets ?? [], remote.strengthSheets ?? [], (x) => x.id, (x, y) => (x.updatedAt >= y.updatedAt ? x : y))
+    .filter((x) => !deleted[x.id] || x.updatedAt > deleted[x.id])
+    .sort((a, b) => a.slot - b.slot)
+  for (const x of strengthSheets) if (deleted[x.id] && x.updatedAt > deleted[x.id]) delete deleted[x.id]
   const metaNew = local.meta.updatedAt >= remote.meta.updatedAt ? local.meta : remote.meta
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -274,6 +301,7 @@ export const mergeDb = (local: TrainingPlanDatabase, remote: TrainingPlanDatabas
     athlete: local.athlete.updatedAt >= remote.athlete.updatedAt ? local.athlete : remote.athlete,
     sessions: sessions.sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id)),
     ...(measurements.length ? { measurements } : {}),
+    ...(strengthSheets.length ? { strengthSheets } : {}),
     deleted,
   }
 }
@@ -429,6 +457,29 @@ export const templateFromSession = (s: WorkoutSession, name: string): WorkoutTem
 export const applyTemplate = (s: WorkoutSession, tpl: WorkoutTemplate): WorkoutSession => ({
   ...s, title: tpl.name, discipline: tpl.discipline, coachNotes: tpl.coachNotes, blocks: cloneBlocks(tpl.blocks),
 })
+
+/** L'atleta sceglie quale scheda fare (parte «log»: non tocca il piano del coach). */
+export const setChosenSheet = (db: TrainingPlanDatabase, id: string, slot: SheetSlot | undefined, by: string): TrainingPlanDatabase => {
+  const now = nowISO()
+  return { ...db, meta: touch(db, by), sessions: db.sessions.map((s) => (s.id === id ? { ...s, chosenSheet: slot, logUpdatedAt: now, updatedAt: now } : s)) }
+}
+
+/** Scheda condivisa (posto 1-5) a partire da un modello del coach: blocchi copiati con id nuovi, poi il coach la può affinare. */
+export const sheetFromTemplate = (tpl: WorkoutTemplate, slot: SheetSlot): StrengthSheet => ({
+  id: `sheet-${slot}`, slot, name: tpl.name, notes: tpl.coachNotes, blocks: cloneBlocks(tpl.blocks), updatedAt: nowISO(),
+})
+/** Inserisce/sostituisce la scheda nel posto indicato (una lapide precedente non conta più). */
+export const putSheet = (db: TrainingPlanDatabase, sheet: StrengthSheet, by: string): TrainingPlanDatabase => {
+  const entry = { ...sheet, id: `sheet-${sheet.slot}`, updatedAt: nowISO() }
+  const deleted = { ...db.deleted }; delete deleted[entry.id]
+  const rest = (db.strengthSheets ?? []).filter((x) => x.id !== entry.id)
+  return { ...db, strengthSheets: [...rest, entry].sort((a, b) => a.slot - b.slot), deleted, meta: touch(db, by) }
+}
+export const dropSheet = (db: TrainingPlanDatabase, slot: SheetSlot, by: string): TrainingPlanDatabase => {
+  const { strengthSheets: cur, ...others } = db
+  const rest = (cur ?? []).filter((x) => x.slot !== slot)
+  return { ...others, ...(rest.length ? { strengthSheets: rest } : {}), deleted: { ...db.deleted, [`sheet-${slot}`]: nowISO() }, meta: touch(db, by) }
+}
 
 export const upsertTemplate = (r: CoachRegistry, tpl: WorkoutTemplate): CoachRegistry => {
   const entry = { ...tpl, updatedAt: nowISO() }

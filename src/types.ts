@@ -38,6 +38,7 @@ export interface WorkoutBlock {
 }
 
 export interface WorkoutFeedback {
+  sheet?: SheetSlot // forza: scheda eseguita dall'atleta (se il coach non ne ha assegnata una)
   durationMin?: number
   distanceKm?: number
   avgPace?: string
@@ -47,12 +48,28 @@ export interface WorkoutFeedback {
   loggedAt: string
 }
 
+export type SheetSlot = 1 | 2 | 3 | 4 | 5
+
+/** Scheda di forza condivisa dal coach con un atleta o gruppo: 5 posti (scheda 1-5), nel file del piano. */
+export interface StrengthSheet {
+  id: string // "sheet-1" … "sheet-5"
+  slot: SheetSlot
+  name: string
+  notes: string
+  blocks: WorkoutBlock[]
+  updatedAt: string
+}
+
 export interface WorkoutSession {
   id: string
   date: string // YYYY-MM-DD (data locale)
   title: string
   discipline: Discipline
   blocks: WorkoutBlock[]
+  /** forza: quale scheda (1-5) condivisa con l'atleta */
+  sheet?: SheetSlot
+  /** forza senza scheda del coach: la scheda che l'atleta sceglie di fare (parte «log», la scrive l'atleta) */
+  chosenSheet?: SheetSlot
   coachNotes: string
   createdBy: UserRole
   // parte "piano" (coach/autore) e parte "log" (atleta) hanno marche temporali separate:
@@ -121,6 +138,8 @@ export interface TrainingPlanDatabase {
   sessions: WorkoutSession[]
   /** test e misurazioni (campo facoltativo: i file e i client più vecchi non lo conoscono e lo ignorano) */
   measurements?: Measurement[]
+  /** schede di forza condivise dal coach (facoltativo: i client più vecchi lo ignorano) */
+  strengthSheets?: StrengthSheet[]
   deleted: Record<string, string> // lapidi: id → data di eliminazione
 }
 
@@ -142,6 +161,8 @@ export interface RegistryEntry {
   icon?: string
   scheduleSlots?: ScheduleSlot[]
   mascot?: AthleteMascotId
+  /** tariffa per lezione in euro: resta nel registro privato del coach, non nel file dell'atleta */
+  rate?: number
 }
 
 /** Modello di allenamento riutilizzabile (sta nel registro del coach, quindi si ritrova su ogni suo dispositivo): una sessione senza data né registro. */

@@ -1,0 +1,21 @@
+// E2E (demo): riepilogo mensile del coach. Uso: npm run build && npx vite preview --port 4173 & poi node e2e/recap.cjs
+const { chromium } = require('playwright')
+const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.exitCode = 1 }
+;(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
+  await ctx.addInitScript(() => { if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'coach'); localStorage.setItem('trainer:seenVersion', '99.0.0') })
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
+  await p.goto('http://localhost:4173/'); await p.waitForSelector('text=Oggi')
+  await p.getByRole('navigation').getByRole('button', { name: 'Atleti', exact: true }).click(); await p.waitForTimeout(500)
+  await p.getByRole('button', { name: 'Riepilogo mensile' }).click()
+  const d = p.getByRole('dialog', { name: 'Riepilogo mensile' }); await d.waitFor()
+  ok(await d.getByTestId('recap-month').count() === 1, 'si vede il mese')
+  const rows = d.getByTestId('recap-row'); ok(await rows.count() >= 1, 'una riga per atleta')
+  const inp = rows.first().locator('input'); await inp.fill('30'); await inp.blur(); await p.waitForTimeout(300)
+  const tot = await rows.first().getByTestId('recap-total').innerText()
+  ok(/€/.test(tot), 'con la tariffa compare un totale in euro: ' + tot)
+  await d.getByRole('button', { name: 'Mese precedente' }).click()
+  ok(await d.getByTestId('recap-sum').count() === 1, 'riga del totale del mese')
+  ok(errs.length === 0, 'nessun errore di pagina ' + errs.join('|'))
+  await b.close()
+})()

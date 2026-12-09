@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate } from './db'
+import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet } from './db'
 import { sampleDb } from './sample'
 import { athleteMascotOf, parseMascot } from './mascots'
 
@@ -214,5 +214,46 @@ describe('modelli di allenamento', () => {
     expect(upsertTemplate(upsertTemplate(emptyRegistry(), t), { ...t, name: 'M1b' }).templates.map((x) => x.name)).toEqual(['M1b'])
     let r = emptyRegistry(); for (let i = 0; i < 105; i++) r = upsertTemplate(r, { ...t, id: 'tpl-' + i, name: 'M' + i })
     expect(r.templates.length).toBe(100)
+  })
+})
+
+describe('schede di forza', () => {
+  const sheet = (slot: 1 | 2 | 3 | 4 | 5, name: string) => ({ id: `sheet-${slot}`, slot, name, notes: '', blocks: [], updatedAt: '' })
+  it('putSheet sostituisce il posto, dropSheet lo svuota e lascia una lapide', () => {
+    let db = newDb(newAthlete('T'), 'x')
+    db = putSheet(db, sheet(1, 'A'), 'x')
+    db = putSheet(db, sheet(1, 'B'), 'x')
+    db = putSheet(db, sheet(3, 'C'), 'x')
+    expect(db.strengthSheets!.map((s) => s.name)).toEqual(['B', 'C'])
+    db = dropSheet(db, 1, 'x')
+    expect(db.strengthSheets!.map((s) => s.slot)).toEqual([3])
+    expect(db.deleted['sheet-1']).toBeTruthy()
+    expect(putSheet(db, sheet(1, 'D'), 'x').deleted['sheet-1']).toBeUndefined()
+  })
+  it('il merge unisce le schede (vince la più recente) e rispetta le lapidi', () => {
+    const a = putSheet(newDb(newAthlete('T'), 'x'), sheet(1, 'A'), 'x')
+    const b = { ...a, strengthSheets: [{ ...a.strengthSheets![0]!, name: 'B', updatedAt: '9999' }] }
+    expect(mergeDb(a, b).strengthSheets![0]!.name).toBe('B')
+    const gone = dropSheet(a, 1, 'x')
+    expect(mergeDb(gone, { ...a, strengthSheets: [{ ...a.strengthSheets![0]!, updatedAt: '1' }] }).strengthSheets).toBeUndefined()
+  })
+  it('la scheda scelta dall’atleta sopravvive a un merge con il piano del coach', () => {
+    let db = newDb(newAthlete('T'), 'x')
+    db = upsertSession(db, { ...blankSession('2026-03-02', 'coach'), discipline: 'strength' }, 'x')
+    const id = db.sessions[0]!.id
+    const chosen = setChosenSheet(db, id, 2, 'a')
+    const athlete = { ...chosen, sessions: chosen.sessions.map((x) => ({ ...x, logUpdatedAt: '9999' })) } // tempo esplicito: niente gare al millisecondo
+    const coach = upsertSession(db, { ...db.sessions[0]!, title: 'Nuovo titolo' }, 'x')
+    const m = mergeDb(coach, athlete).sessions[0]!
+    expect(m.chosenSheet).toBe(2)
+    expect(m.title).toBe('Nuovo titolo')
+  })
+  it('parseDb conserva schede, scheda assegnata e scheda del feedback', () => {
+    let db = newDb(newAthlete('T'), 'x')
+    db = putSheet(db, sheet(2, 'Gambe'), 'x')
+    db = upsertSession(db, { ...blankSession('2026-03-02', 'coach'), discipline: 'strength', sheet: 2 }, 'x')
+    const back = parseDb(JSON.parse(JSON.stringify(db)))!
+    expect(back.strengthSheets![0]!.name).toBe('Gambe')
+    expect(back.sessions[0]!.sheet).toBe(2)
   })
 })
