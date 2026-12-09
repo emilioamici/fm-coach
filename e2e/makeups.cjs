@@ -18,9 +18,16 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   await d.locator('button.btn-primary.w-full').click(); await p.waitForTimeout(800)
   await p.keyboard.press('Escape'); await p.waitForTimeout(300)
 
-  // Oggi, Gruppo A: aggiungi Luca come recupero
-  await p.getByRole('navigation').getByRole('button', { name: 'Oggi', exact: true }).click(); await p.waitForTimeout(400)
+  // Gruppo A: una lezione oggi (la demo non ne ha tutti i giorni), poi in Oggi aggiungi Luca come recupero
+  const d0 = new Date(); const today = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`
+  await p.getByRole('navigation').getByRole('button', { name: 'Piano', exact: true }).click(); await p.waitForTimeout(400)
   await p.getByRole('tab', { name: /Agonistica U16 - Gruppo A/ }).first().click(); await p.waitForTimeout(400)
+  await p.locator('[data-tour="plan-add"]').click(); await p.getByRole('button', { name: /^Allenamento/ }).click(); await p.waitForTimeout(400)
+  const w = p.getByRole('dialog', { name: 'Nuovo allenamento' })
+  await w.getByPlaceholder('es. Forza funzionale & Core').fill('Lezione con recupero')
+  await w.getByLabel('Data', { exact: true }).fill(today)
+  await w.getByRole('button', { name: 'Salva', exact: true }).click(); await p.waitForTimeout(600)
+  await p.getByRole('navigation').getByRole('button', { name: 'Oggi', exact: true }).click(); await p.waitForTimeout(400)
   const box = p.getByTestId('makeups').first(); await box.waitFor({ timeout: 5000 }).catch(() => {})
   ok(await box.count() === 1, 'con due gruppi compare il riquadro Recuperi')
   await box.getByLabel('Aggiungi un recupero').selectOption({ label: 'Luca Neri · Gruppo B' })

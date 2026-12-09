@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet, parseGoal, putGoal, dropGoal, blankGoal, goalsIn, taperFor, nextGoal } from './db'
+import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet, parseGoal, putGoal, dropGoal, blankGoal, goalsIn, taperFor, nextGoal, copySessions } from './db'
 import { sampleDb } from './sample'
 import { athleteMascotOf, parseMascot } from './mascots'
 
@@ -286,5 +286,14 @@ describe('obiettivi / tornei', () => {
   it('i tornei non sono allenamenti: non entrano nelle sessioni', () => {
     const d = putGoal(base(), { ...blankGoal('2027-03-12', 'coach'), title: 'Open' }, 'c')
     expect(d.sessions).toEqual([])
+  })
+})
+
+describe('copia settimana', () => {
+  it('nello stesso piano tiene la scheda, in un altro la toglie; stato e presenze ripartono', () => {
+    const s = { ...blankSession('2027-01-04', 'coach'), title: 'Forza', discipline: 'strength' as const, sheet: 2 as const, status: 'done' as const, attendance: ['Luca'] }
+    const [same] = copySessions([s], 7, true); const [other] = copySessions([s], 0, false)
+    expect(same.date).toBe('2027-01-11'); expect(same.sheet).toBe(2); expect(same.status).toBe('planned'); expect(same.attendance).toBeUndefined()
+    expect(other.date).toBe('2027-01-04'); expect(other.sheet).toBeUndefined(); expect(other.id).not.toBe(s.id)
   })
 })

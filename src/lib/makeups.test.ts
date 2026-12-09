@@ -12,7 +12,8 @@ const add = (g: GroupPlan, date: string, attendance: string[], makeups: { name: 
 describe('recuperi tra gruppi', () => {
   it('assenze solo dove c’è l’appello, recuperi altrove, saldo mai negativo', () => {
     const a = group('A', 'Gruppo A', ['Luca', 'Sara']); const b = group('B', 'Gruppo B', ['Teo'])
-    add(a, '2027-01-04', ['Sara']); add(a, '2027-01-11', ['Sara']); add(a, '2027-01-18', []) // senza appello: non conta
+    add(a, '2026-12-28', ['Sara']) // prima che Luca entrasse: non è un'assenza
+    add(a, '2027-01-02', ['Luca', 'Sara']); add(a, '2027-01-04', ['Sara']); add(a, '2027-01-11', ['Sara']); add(a, '2027-01-18', []) // senza appello: non conta
     add(b, '2027-01-07', ['Teo'], [{ name: 'Luca', from: 'A' }])
     const gs = [a, b]
     expect(absencesOf(a.db, 'Luca', '2027-02-01')).toBe(2)
@@ -21,8 +22,9 @@ describe('recuperi tra gruppi', () => {
     expect(owedOf(gs, a, 'Sara', '2027-02-01')).toBe(0)
     const c = makeupCandidates(gs, 'B', '2027-02-01')
     expect(c[0]).toMatchObject({ name: 'Luca', from: 'A', owed: 1 })
-    expect(monthPresences(gs, a, 'Luca', '2027-01-01')).toEqual({ own: 0, makeups: 1, total: 1 })
-    expect(monthPresences(gs, a, 'Sara', '2027-01-01').total).toBe(2)
+    expect(monthPresences(gs, a, 'Luca', '2027-01-01')).toEqual({ own: 1, makeups: 1, total: 2 })
+    expect(absencesOf(a.db, 'Mai', '2027-02-01')).toBe(0)
+    expect(monthPresences(gs, a, 'Sara', '2027-01-01').total).toBe(3)
   })
   it('parse, merge (parte piano) e duplicazione senza presenze', () => {
     const g = group('A', 'A', ['Luca'])

@@ -15,7 +15,7 @@ import type { Goal } from '../types'
 import { Badge, EmptyState, Fixed, PageHeader } from '../components/ui'
 import { DISCIPLINES } from '../lib/disciplines'
 import { addDays, addMonths, fmtDay, fmtMonth, fmtWeekRange, monthGrid, monthStart, todayISO, weekDays, weekStart } from '../lib/dates'
-import { blankGoal, dropGoal, duplicateSession, goalsIn, putGoal, taperFor, upsertSession } from '../lib/db'
+import { blankGoal, copySessions, dropGoal, goalsIn, putGoal, taperFor, upsertSession } from '../lib/db'
 
 export default function Plan({ initialDate }: { initialDate: string | null }) {
   const { e, src, db, canEdit, canLog, members } = useActive()
@@ -52,7 +52,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const copyWeek = (from: string, days: number, toId: string) => {
     const list = db.sessions.filter((s) => s.date >= from && s.date <= addDays(from, 6))
     if (!list.length) { e.notify(t('La settimana è vuota'), 'info'); return }
-    e.mutate(toId, (d) => list.reduce((acc, s) => upsertSession(acc, duplicateSession(s, addDays(s.date, days)), e.by()), d))
+    e.mutate(toId, (d) => copySessions(list, days, toId === src.id).reduce((acc, s) => upsertSession(acc, s, e.by()), d))
     e.announce(toId, { type: 'plan' })
     e.notify(list.length === 1 ? t('Copiato 1 allenamento') : t('Copiati {n} allenamenti', { n: list.length }))
   }

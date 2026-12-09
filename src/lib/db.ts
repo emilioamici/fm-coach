@@ -453,6 +453,10 @@ export const duplicateSession = (s: WorkoutSession, date: string): WorkoutSessio
   }
 }
 
+/** Copia degli allenamenti spostati di `days` giorni; verso un altro piano senza la «Scheda N», che lì indicherebbe un'altra scheda. */
+export const copySessions = (list: WorkoutSession[], days: number, samePlan: boolean): WorkoutSession[] =>
+  list.map((s) => { const c = duplicateSession(s, addDays(s.date, days)); return samePlan ? c : { ...c, sheet: undefined } })
+
 // ---------- registro del coach ----------
 export const upsertEntry = (r: CoachRegistry, e: RegistryEntry): CoachRegistry => {
   const entry = { ...e, updatedAt: nowISO() }

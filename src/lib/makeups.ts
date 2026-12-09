@@ -7,7 +7,12 @@ export interface GroupPlan { id: string; name: string; db: TrainingPlanDatabase 
 export const recorded = (ss: WorkoutSession[], today: string) => ss.filter((s) => s.date <= today && s.status !== 'skipped' && (s.attendance?.length ?? 0) > 0)
 
 /** Lezioni perse da un allievo nel suo gruppo (solo dove è stato fatto l'appello). */
-export const absencesOf = (db: TrainingPlanDatabase, name: string, today: string) => recorded(db.sessions, today).filter((s) => !s.attendance!.includes(name)).length
+export const absencesOf = (db: TrainingPlanDatabase, name: string, today: string) => {
+  const rec = recorded(db.sessions, today)
+  // si conta dalla prima presenza: le lezioni prima che l'allievo entrasse nel gruppo non sono assenze
+  const first = rec.filter((s) => s.attendance!.includes(name)).map((s) => s.date).sort()[0]
+  return first ? rec.filter((s) => s.date >= first && !s.attendance!.includes(name)).length : 0
+}
 
 /** Recuperi fatti dall'allievo (di casa nel gruppo `from`) in qualsiasi gruppo. */
 export const makeupsDone = (groups: GroupPlan[], name: string, from: string, today?: string) =>
