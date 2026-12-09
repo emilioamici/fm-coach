@@ -907,4 +907,10 @@ export const en: Record<string, string> = {
   "La stessa": "The same",
   "Settimana di arrivo": "Target week",
   "Si copiano gli allenamenti con i blocchi e le note; stato, feedback e presenze ripartono da zero.": "Workouts are copied with their blocks and notes; status, feedback and attendance start fresh.",
+  "Cerca": "Search",
+  "Cerca negli allenamenti": "Search workouts",
+  "Nessun allenamento trovato.": "No workouts found.",
+  "Questo piano": "This plan",
+  "Tutti i piani": "All plans",
+  "es. spider, servizio, squat": "e.g. spider, serve, squat",
 }

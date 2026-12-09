@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpDown, BatteryLow, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus, Trophy } from 'lucide-react'
+import { ArrowUpDown, BatteryLow, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus, Search, Trophy } from 'lucide-react'
 import { m } from 'framer-motion'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
@@ -7,6 +7,7 @@ import { ImportExportSheet } from '../components/ImportExport'
 import { WorkoutRow } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
 import { PeriodSheet } from '../components/PeriodSheet'
+import { SearchSheet } from '../components/SearchSheet'
 import { CopyWeekSheet, type CopyWeekAction } from '../components/CopyWeekSheet'
 import { AddChoiceSheet, GoalEditor, GoalsSheet } from '../components/GoalEditor'
 import { goalDayLabel } from '../lib/goals'
@@ -30,6 +31,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const [goalEdit, setGoalEdit] = useState<Goal | null>(null)
   const [goalsOpen, setGoalsOpen] = useState(false)
   const [copyOpen, setCopyOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   if (!src || !db) return <PageHeader title={t('Piano')} />
 
   const start = weekStart(cursor)
@@ -65,6 +67,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
     <div>
       <PageHeader title={t('Piano')} sub={view === 'week' ? fmtWeekRange(start) : fmtMonth(cursor)}
         action={<div className="flex items-center gap-2">
+          <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label={t('Cerca negli allenamenti')}><Search size={18} /></button>
           <button className="icon-btn" onClick={() => setGoalsOpen(true)} aria-label={t('Tornei')}><Trophy size={18} /></button>
           <button className="icon-btn" onClick={() => setIe(true)} aria-label={t('Importa / Esporta')}><ArrowUpDown size={18} /></button>
         </div>} />
@@ -167,6 +170,8 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       <PeriodSheet open={periodOpen} view={view} cursor={cursor} today={today} onPick={(v, d) => { setView(v); setCursor(d) }} onClose={() => setPeriodOpen(false)} />
       <ImportExportSheet open={ie} onClose={() => setIe(false)} src={src} db={db} week={start} canEdit={canEdit} />
       {sheets.node}
+      <SearchSheet open={searchOpen} current={src} onClose={() => setSearchOpen(false)}
+        onPick={(h) => { setSearchOpen(false); if (h.sourceId !== src.id) e.setActive(h.sourceId); setView('week'); setCursor(h.s.date); setDayOpen((o) => ({ ...o, [h.s.date]: true })); sheets.openDetail(h.s) }} />
       <CopyWeekSheet open={copyOpen} week={start} targets={copyTargets} onCopy={onCopy} onClose={() => setCopyOpen(false)} />
       <AddChoiceSheet open={!!choiceFor} onWorkout={() => choiceFor && sheets.openNew(choiceFor)} onGoal={() => choiceFor && newGoal(choiceFor)} onClose={() => setChoiceFor(null)} />
       <GoalsSheet open={goalsOpen} goals={db.goals ?? []} today={today} canAdd={canGoal} onAdd={() => newGoal(today)} onOpen={(g) => canGoal && setGoalEdit(g)} onClose={() => setGoalsOpen(false)} />
