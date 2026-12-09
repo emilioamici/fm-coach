@@ -11,12 +11,12 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.0.42',
     date: '2026-12-09',
-    title: { it: 'Tornei, recuperi, ricerca e copia settimana', en: 'Tournaments, make-ups, search and copy week' },
+    title: { it: 'Tornei, recuperi, ricerca e import delle schede', en: 'Tournaments, make-ups, search and sheet import' },
     items: [
-      { it: 'Il «+» del Piano chiede se aggiungere un allenamento o un torneo. Il torneo va dal giorno al giorno, con categoria, superficie, luogo e turno raggiunto; la coppa in alto apre l’elenco dei tornei.', en: 'The Plan’s “+” asks whether to add a workout or a tournament. A tournament runs from one day to another, with category, surface, place and round reached; the trophy at the top opens the tournament list.' },
-      { it: 'Nella settimana prima il Piano ricorda lo scarico, e in «Oggi» vedi quanti giorni mancano. Il torneo lo possono aggiungere sia il coach sia l’atleta.', en: 'In the week before, the Plan reminds you to taper, and “Today” shows how many days are left. Both coach and athlete can add a tournament.' },
+      { it: 'Il «+» del Piano chiede se aggiungere un allenamento o un torneo. Il torneo va dal giorno al giorno, con categoria, superficie e turno raggiunto; la settimana prima il Piano ricorda lo scarico e «Oggi» conta i giorni che mancano.', en: 'The Plan’s “+” asks whether to add a workout or a tournament. A tournament runs from one day to another, with category, surface and round reached; the week before, the Plan reminds you to taper and “Today” counts down the days.' },
       { it: 'Recuperi tra gruppi: chi ha perso una lezione la recupera in un altro gruppo. Nel gruppo vedi chi ha lezioni da recuperare, e il riepilogo mensile conta le presenze di ogni allievo.', en: 'Make-ups between groups: a student who missed a lesson makes it up in another group. In the group you see who has lessons to make up, and the monthly recap counts each student’s attendance.' },
-      { it: 'Nel Piano: la lente cerca in tutti gli allenamenti (anche negli esercizi e nei commenti), e «Copia settimana» copia nella prossima o in un altro atleta o gruppo. In Progressi il grafico delle ore ha valori arrotondati e c’è l’elenco dei tornei giocati.', en: 'In the Plan: the magnifier searches all workouts (exercises and comments too), and “Copy week” copies to the next one or to another athlete or group. In Progress the hours chart has rounded values, plus the tournaments played.' },
+      { it: 'Nel Piano la lente cerca in tutti gli allenamenti (anche negli esercizi e nei commenti), e «Copia settimana» copia nella prossima o in un altro atleta o gruppo.', en: 'In the Plan the magnifier searches all workouts (exercises and comments too), and “Copy week” copies to the next one or to another athlete or group.' },
+      { it: 'Le schede di forza si importano da Excel, PDF o foto con l’AI e si esportano. In Progressi il grafico delle ore ha valori arrotondati e c’è l’elenco dei tornei giocati.', en: 'Strength sheets can be imported from Excel, PDF or photos with AI, and exported. In Progress the hours chart has rounded values, plus the tournaments played.' },
     ],
   },
   {

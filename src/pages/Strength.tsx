@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ChevronDown, Dumbbell, Pencil, Plus, Send, Trash2 } from 'lucide-react'
+import { ChevronDown, Dumbbell, FileUp, Pencil, Plus, Send, Trash2 } from 'lucide-react'
 import { t } from '../i18n'
 import { BlockList, BlocksEditor } from '../components/Workout'
+import { SheetsImportSheet } from '../components/SheetsImport'
 import { Badge, Confirm, EmptyState, Field, PageHeader, Sheet } from '../components/ui'
 import { dropSheet, putSheet, SHEET_SLOTS, sheetFromTemplate } from '../lib/db'
 import { uid } from '../lib/ids'
@@ -72,6 +73,7 @@ function CoachStrength() {
   const library = e.templates().filter((x) => x.discipline === 'strength').sort((a, b) => a.name.localeCompare(b.name))
   const athletes: Source[] = e.sources().filter((s) => s.kind === 'coach-athlete' || s.kind === 'demo')
   const [editTpl, setEditTpl] = useState<{ id: string | null; draft: Draft } | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
   const [delTpl, setDelTpl] = useState<WorkoutTemplate | null>(null)
   const [shareTpl, setShareTpl] = useState<WorkoutTemplate | null>(null)
   const [shareTo, setShareTo] = useState('')
@@ -87,9 +89,11 @@ function CoachStrength() {
   return (
     <>
       <PageHeader title={t('Schede')} sub={t('Schede di forza da condividere con atleti e gruppi')} />
-      <div className="mb-4">
-        <button className="btn btn-primary w-full !py-3" onClick={() => setEditTpl({ id: null, draft: { name: '', notes: '', blocks: [] } })}><Plus size={18} />{t('Nuova scheda')}</button>
+      <div className="mb-4 grid grid-cols-[1fr_auto] gap-2">
+        <button className="btn btn-primary !py-3" onClick={() => setEditTpl({ id: null, draft: { name: '', notes: '', blocks: [] } })}><Plus size={18} />{t('Nuova scheda')}</button>
+        <button className="btn btn-soft !py-3" onClick={() => setImportOpen(true)}><FileUp size={18} />{t('Importa')}</button>
       </div>
+      <SheetsImportSheet open={importOpen} onClose={() => setImportOpen(false)} />
 
       <section className="space-y-2" aria-label={t('Modelli di scheda')}>
         <h2 className="label">{t('Le tue schede modello')}</h2>

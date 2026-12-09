@@ -35,3 +35,12 @@ describe('mergeAiJson', () => {
     expect(() => mergeAiJson(['{"sessions":[]}', 'rotto'])).toThrow(/parte 2 di 2/)
   })
 })
+
+describe('schede nei blocchi', () => {
+  it('le schede con lo stesso nome si uniscono', () => {
+    const a = JSON.stringify({ sessions: [], sheets: [{ name: 'Scheda 1', blocks: [{ title: 'Squat' }] }] })
+    const b = JSON.stringify({ sessions: [], sheets: [{ name: 'scheda 1 ', blocks: [{ title: 'Panca' }] }, { name: 'Scheda 2', blocks: [{ title: 'Stacco' }] }] })
+    const out = JSON.parse(mergeAiJson([a, b]))
+    expect(out.sheets).toHaveLength(2); expect(out.sheets[0].blocks.map((x: { title: string }) => x.title)).toEqual(['Squat', 'Panca'])
+  })
+})
