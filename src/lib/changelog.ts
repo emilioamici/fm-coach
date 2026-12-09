@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.41',
+    date: '2026-12-09',
+    title: { it: 'Schede di forza', en: 'Strength sheets' },
+    items: [
+      { it: 'Nuova scheda «Schede» in basso: il coach crea schede di forza, le condivide con un atleta o un gruppo (fino a 5 posti) e le può affinare per ognuno.', en: 'New “Sheets” tab at the bottom: the coach creates strength sheets, shares them with an athlete or group (up to 5 slots) and can refine them for each one.' },
+      { it: 'Negli allenamenti di forza si sceglie la scheda da fare; se il coach non l’ha assegnata, la sceglie l’atleta in «Oggi» o nel feedback («Quale scheda hai fatto?»).', en: 'In strength workouts you pick the sheet to do; if the coach did not assign one, the athlete picks it in “Today” or in the feedback (“Which sheet did you do?”).' },
+      { it: 'Il timer parte anche con gli esercizi della scheda, e le schede si possono comprimere per risparmiare spazio.', en: 'The timer also runs with the sheet’s exercises, and sheets can be collapsed to save space.' },
+    ],
+  },
+  {
     version: '1.0.40',
     date: '2026-12-08',
     title: { it: 'Importa gli Excel con l’AI, molto meglio', en: 'Importing Excel with AI, much better' },

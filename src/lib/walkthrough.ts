@@ -2,7 +2,7 @@ import { coachRestricted } from './coachAccess'
 import { t } from '../i18n'
 import type { UserRole } from '../types'
 
-export type TourTab = 'today' | 'plan' | 'team' | 'groups' | 'athletes'
+export type TourTab = 'today' | 'plan' | 'team' | 'groups' | 'athletes' | 'sheets'
 
 export interface TourStep {
   id: string

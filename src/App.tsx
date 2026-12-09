@@ -18,6 +18,7 @@ import { Walkthrough } from './components/Walkthrough'
 import { shouldAutoStartTour, type TourTab } from './lib/walkthrough'
 import Plan from './pages/Plan'
 import Team from './pages/Team'
+import Strength from './pages/Strength'
 import Today from './pages/Today'
 import { useEngine } from './state/store'
 import { setNostalgiaCoach, useNostalgia } from './lib/nostalgia'
@@ -99,6 +100,7 @@ export default function App() {
             >
               {tab === 'today' && <Today onGoPlan={goPlan} />}
               {tab === 'plan' && <Plan initialDate={planDate} />}
+              {tab === 'sheets' && <Strength />}
               {(tabNow === 'team' || tabNow === 'groups' || tabNow === 'athletes') && <Team kind={tabNow === 'athletes' ? 'athletes' : 'groups'} onOpenPlan={goPlan} />}
             </m.main>
           </AnimatePresence>}

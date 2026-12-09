@@ -305,6 +305,11 @@ export class Engine {
     this.registry = upsertTemplate(this.registry, templateFromSession(s, name))
     this.touchRegistry()
   }
+  /** Scheda/modello già pronto (id e contenuto decisi dalla pagina Schede). */
+  saveTemplateRaw(tpl: WorkoutTemplate) {
+    this.registry = upsertTemplate(this.registry, tpl)
+    this.touchRegistry()
+  }
   removeTemplate(id: string) {
     this.registry = removeTemplate(this.registry, id)
     this.touchRegistry()

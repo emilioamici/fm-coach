@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
-import { blankSession, duplicateSession, removeSession, setAttendance, setLog, upsertSession } from '../lib/db'
+import { blankSession, duplicateSession, putSheet, removeSession, setAttendance, setChosenSheet, setLog, upsertSession } from '../lib/db'
+import { timerBlocksOf } from '../lib/disciplines'
 import { addDays } from '../lib/dates'
 import type { Source, TrainingPlanDatabase, UserRole, WorkoutSession } from '../types'
 import { useEngine } from '../state/store'
@@ -45,7 +46,8 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
   const detail = live(detailId)
   const fb = live(fbId)
   const timerS = live(timerId)
-  const timerSteps = useMemo(() => (timerS ? buildSteps(timerBlocks ? timerS.blocks.filter((b) => timerBlocks.includes(b.id)) : timerS.blocks) : []), [timerS?.id, timerS?.blocks, timerBlocks]) // eslint-disable-line react-hooks/exhaustive-deps
+  const timerAll = useMemo(() => (timerS ? timerBlocksOf(timerS, db?.strengthSheets) : []), [timerS, db?.strengthSheets])
+  const timerSteps = useMemo(() => buildSteps(timerBlocks ? timerAll.filter((b) => timerBlocks.includes(b.id)) : timerAll), [timerAll, timerBlocks])
   const suggestions = [...new Set((db?.sessions ?? []).map((s) => s.title).filter(Boolean))]
   const groupMembers = visibleMembers(src, db)
 
@@ -73,6 +75,8 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           onEdit={(s) => { setDetailId(null); setEditing(s) }}
           onFeedback={(s) => { setDetailId(null); setFbMin(undefined); setFbId(s.id) }}
           share={share}
+          sheets={db?.strengthSheets}
+          onChooseSheet={(x, slot) => { if (src) e.mutate(src.id, (d) => setChosenSheet(d, x.id, slot, e.by())) }}
           onSaveTemplate={canEdit ? (s) => setTplFor(s) : undefined}
           onStartTimer={canLog || canEdit ? (s, ids) => { setDetailId(null); setTimerBlocks(ids ?? null); setTimerId(s.id) } : undefined}
           onDuplicate={(s) => { if (src) { e.mutate(src.id, (d) => upsertSession(d, duplicateSession(s, addDays(s.date, 7)), e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Duplicato alla settimana successiva')) } setDetailId(null) }}
@@ -86,13 +90,14 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           groupMembers={groupMembers}
           templates={e.templates()}
           onDeleteTemplate={(id) => e.removeTemplate(id)}
-          onSave={(s) => { if (src) { e.mutate(src.id, (d) => upsertSession(d, s, e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Allenamento salvato')) } }}
+          sheets={db?.strengthSheets}
+          onSave={(s, newSheet) => { if (src) { e.mutate(src.id, (d) => upsertSession(newSheet ? putSheet(d, newSheet, e.by()) : d, s, e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Allenamento salvato')) } }}
         />
-        <FeedbackSheet s={fb} defaultDurationMin={fbMin} onClose={() => setFbId(null)}
+        <FeedbackSheet s={fb} sheets={db?.strengthSheets} defaultDurationMin={fbMin} onClose={() => setFbId(null)}
           onSave={(status, f) => { if (src && fb) { e.mutate(src.id, (d) => setLog(d, fb.id, status, f, e.by())); e.announce(src.id, { type: 'log', session: { ...fb, feedback: f }, status }); e.notify(t('Feedback salvato: il coach lo vedrà alla prossima sincronizzazione')) } }} />
         <WorkoutTimer
           open={!!timerS}
-          title={timerBlocks && timerS ? timerS.blocks.filter((b) => timerBlocks.includes(b.id)).map((b) => b.title).filter(Boolean).join(' + ') || t('Timer') : timerS?.title || t('Allenamento')}
+          title={timerBlocks && timerS ? timerAll.filter((b) => timerBlocks.includes(b.id)).map((b) => b.title).filter(Boolean).join(' + ') || t('Timer') : timerS?.title || t('Allenamento')}
           steps={timerSteps}
           onClose={() => setTimerId(null)}
           onFinish={canLog && timerS && !timerBlocks ? (min) => { setTimerId(null); setFbMin(min); setFbId(timerS.id) } : undefined}

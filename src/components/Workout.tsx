@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BookmarkPlus, BookMarked, Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Share2, Timer, Trash2, Users, X, Loader2, Download } from 'lucide-react'
 import { t } from '../i18n'
-import { DISCIPLINES, DISCIPLINE_ORDER, FEELS, PHASES, PHASE_ORDER, STATUS_BADGE, STATUS_LABEL } from '../lib/disciplines'
+import { DISCIPLINES, DISCIPLINE_ORDER, FEELS, PHASES, PHASE_ORDER, STATUS_BADGE, STATUS_LABEL, sheetOf, sheetSlotOf, timerBlocksOf } from '../lib/disciplines'
 import { fmtLong } from '../lib/dates'
 import { parseNum } from '../lib/files'
 import { uid } from '../lib/ids'
-import { applyTemplate } from '../lib/db'
+import { applyTemplate, SHEET_SLOTS, sheetFromTemplate } from '../lib/db'
 import { groupBlocks } from '../lib/timer'
 import { EXERCISE_CATEGORIES, searchExercises, type ExerciseCategory, type ExerciseItem } from '../lib/exercises'
-import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession, WorkoutTemplate } from '../types'
+import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession, WorkoutTemplate, SheetSlot, StrengthSheet } from '../types'
 import { TemplatePickerSheet } from './TemplateSheets'
 import { Badge, Confirm, Field, Segmented, Sheet } from './ui'
 
@@ -93,7 +93,33 @@ export function BlockList({ blocks, onTimer }: { blocks: WorkoutBlock[]; onTimer
   )
 }
 
-export function FeedbackSummary({ fb, status }: { fb: WorkoutFeedback | null; status: SessionStatus }) {
+/** Forza senza scheda assegnata dal coach: l'atleta sceglie quale fare. */
+export function SheetChooser({ s, sheets, onChoose }: { s: WorkoutSession; sheets: StrengthSheet[]; onChoose: (s: WorkoutSession, slot: SheetSlot | undefined) => void }) {
+  return (
+    <label className="block">
+      <span className="label">{t('Quale scheda fai oggi?')}</span>
+      <select className="input" value={s.chosenSheet ?? ''} aria-label={t('Scheda')} onChange={(e) => onChoose(s, e.target.value ? (Number(e.target.value) as SheetSlot) : undefined)}>
+        <option value="">{t('Nessuna scheda')}</option>
+        {sheets.map((x) => <option key={x.slot} value={x.slot}>{t('Scheda {n}', { n: x.slot })} · {x.name}</option>)}
+      </select>
+    </label>
+  )
+}
+
+/** Scheda collegata alla sessione: nome e, se richiesto, gli esercizi. */
+export function SheetRef({ s, sheets, onTimer }: { s: WorkoutSession; sheets: StrengthSheet[] | undefined; onTimer?: (ids: string[]) => void }) {
+  const slot = sheetSlotOf(s)
+  if (!slot) return null
+  const sh = sheetOf(s, sheets)
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-3" data-testid="sheet-ref">
+      <p className="flex items-center gap-1.5 text-sm font-semibold"><Dumbbell size={14} className="text-warn" />{t('Scheda {n}', { n: slot })}{sh ? ` · ${sh.name}` : ''}</p>
+      {sh && <div className="mt-2"><BlockList blocks={sh.blocks} onTimer={onTimer} /></div>}
+    </div>
+  )
+}
+
+export function FeedbackSummary({ fb, status, sheets }: { fb: WorkoutFeedback | null; status: SessionStatus; sheets?: StrengthSheet[] }) {
   if (status === 'planned') return null
   const feel = FEELS.find((f) => f.id === fb?.feel)
   const bits = [
@@ -110,6 +136,7 @@ export function FeedbackSummary({ fb, status }: { fb: WorkoutFeedback | null; st
           </span>
         )}
       </p>
+      {fb?.sheet && <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold" data-testid="fb-sheet"><Dumbbell size={13} className="text-warn" />{t('Scheda eseguita')}: {t('Scheda {n}', { n: fb.sheet })}{sheets?.find((x) => x.slot === fb.sheet) ? ` · ${sheets.find((x) => x.slot === fb.sheet)?.name}` : ''}</p>}
       {bits.length > 0 && <p className="mt-1.5 text-muted">{bits.join(' · ')}</p>}
       {fb?.comment && (
         <p className="mt-1.5 flex gap-1.5">
@@ -259,6 +286,9 @@ interface DetailProps {
   groupMembers?: string[]
   onAttendanceChange?: (attendance: string[]) => void
   onStartTimer?: (s: WorkoutSession, blockIds?: string[]) => void
+  /** schede di forza condivise nel piano e scelta dell'atleta */
+  sheets?: StrengthSheet[]
+  onChooseSheet?: (s: WorkoutSession, slot: SheetSlot | undefined) => void
   /** coach: salva l'allenamento come modello riutilizzabile */
   onSaveTemplate?: (s: WorkoutSession) => void
   /** condivisione dell'allenamento: testo per WhatsApp, copia del testo, PDF da stampare */
@@ -301,6 +331,8 @@ export function WorkoutDetail({
   onStartTimer,
   onSaveTemplate,
   share,
+  sheets,
+  onChooseSheet,
 }: DetailProps) {
   const [ask, setAsk] = useState(false)
   const d = s ? DISCIPLINES[s.discipline] : null
@@ -316,10 +348,10 @@ export function WorkoutDetail({
           <button className="icon-btn" onClick={() => onSaveTemplate(s)} aria-label={t('Salva come modello')} title={t('Salva come modello')}><BookmarkPlus size={18} /></button>
         )}
         footer={
-          s && (canLog || share || (onStartTimer && s.blocks.length > 0)) && (
+          s && (canLog || share || (onStartTimer && timerBlocksOf(s, sheets).length > 0)) && (
             <div className="flex items-center gap-2">
               {share && <ShareMenu s={s} share={share} />}
-              {onStartTimer && s.blocks.length > 0 && (
+              {onStartTimer && timerBlocksOf(s, sheets).length > 0 && (
                 <button className="btn btn-soft flex-1 !py-3" onClick={() => onStartTimer(s)}>
                   <Timer size={18} />{t('Avvia timer')}
                 </button>
@@ -366,7 +398,10 @@ export function WorkoutDetail({
               <p className="text-sm text-muted">{t('Nessun blocco: aggiungili con Modifica.')}</p>
             )}
 
-            <FeedbackSummary fb={s.feedback} status={s.status} />
+            {s.discipline === 'strength' && !s.sheet && canLog && onChooseSheet && (sheets?.length ?? 0) > 0 && <SheetChooser s={s} sheets={sheets!} onChoose={onChooseSheet} />}
+            <SheetRef s={s} sheets={sheets} onTimer={onStartTimer && ((ids) => onStartTimer(s, ids))} />
+
+            <FeedbackSummary fb={s.feedback} status={s.status} sheets={sheets} />
 
             {share?.pdfReady && (
               <button className="btn btn-primary w-full" onClick={share.pdfSave}><Download size={16} />{t('Il PDF è pronto')} · {t('Salva o condividi il PDF')}</button>
@@ -514,14 +549,16 @@ interface EditorProps {
   open: boolean
   initial: WorkoutSession | null
   onClose: () => void
-  onSave: (s: WorkoutSession) => void
+  /** `newSheet`: scheda presa dalla libreria e messa in un posto libero (da salvare insieme all'allenamento) */
+  onSave: (s: WorkoutSession, newSheet?: StrengthSheet) => void
   suggestions: string[]
   groupMembers?: string[]
   templates?: WorkoutTemplate[]
   onDeleteTemplate?: (id: string) => void
+  sheets?: StrengthSheet[]
 }
 
-export function WorkoutEditor({ open, initial, onClose, onSave, suggestions, groupMembers, templates, onDeleteTemplate }: EditorProps) {
+export function WorkoutEditor({ open, initial, onClose, onSave, suggestions, groupMembers, templates, onDeleteTemplate, sheets }: EditorProps) {
   return (
     <Sheet
       open={open}
@@ -538,6 +575,7 @@ export function WorkoutEditor({ open, initial, onClose, onSave, suggestions, gro
           groupMembers={groupMembers}
           templates={templates}
           onDeleteTemplate={onDeleteTemplate}
+          sheets={sheets}
         />
       )}
     </Sheet>
@@ -553,39 +591,16 @@ const cleanSupersets = (blocks: WorkoutBlock[]): WorkoutBlock[] => {
   return blocks.map((b) => (b.supersetId && !keep.has(b.id) ? { ...b, supersetId: undefined } : b))
 }
 
-function EditorForm({
-  initial,
-  onSave,
-  onClose,
-  suggestions,
-  groupMembers,
-  templates,
-  onDeleteTemplate,
-}: {
-  initial: WorkoutSession
-  onSave: (s: WorkoutSession) => void
-  onClose: () => void
-  suggestions: string[]
-  groupMembers?: string[]
-  templates?: WorkoutTemplate[]
-  onDeleteTemplate?: (id: string) => void
-}) {
-  const [s, setS] = useState<WorkoutSession>(initial)
-  const [tplOpen, setTplOpen] = useState(false)
-  const [showSug, setShowSug] = useState(false)
+// ---------- elenco esercizi (per fasi): usato dall'allenamento e dalle schede ----------
+export function BlocksEditor({ blocks, onChange }: { blocks: WorkoutBlock[]; onChange: (b: WorkoutBlock[]) => void }) {
   const [pickerPhase, setPickerPhase] = useState<WorkoutBlock['phase'] | null>(null)
 
-  const sug = useMemo(() => {
-    const q = s.title.trim().toLowerCase()
-    return suggestions.filter((x) => x.toLowerCase().includes(q) && x.toLowerCase() !== q).slice(0, 5)
-  }, [s.title, suggestions])
-
   const patchBlock = (id: string, p: Partial<WorkoutBlock>) =>
-    setS({ ...s, blocks: s.blocks.map((b) => (b.id === id ? { ...b, ...p } : b)) })
+    onChange(blocks.map((b) => (b.id === id ? { ...b, ...p } : b)))
 
   const addBlock = (phase: WorkoutBlock['phase']) => {
     const newId = uid('b-')
-    setS({ ...s, blocks: [...s.blocks, { id: newId, phase, title: '' }] })
+    onChange([...blocks, { id: newId, phase, title: '' }])
     setTimeout(() => {
       const el = document.getElementById(`block-${newId}`)
       if (el) {
@@ -599,44 +614,41 @@ function EditorForm({
   const addSuperset = (phase: WorkoutBlock['phase']) => {
     const id = uid('ss-')
     const a = { id: uid('b-'), phase, title: '', supersetId: id }
-    setS({ ...s, blocks: [...s.blocks, a, { id: uid('b-'), phase, title: '', supersetId: id }] })
+    onChange([...blocks, a, { id: uid('b-'), phase, title: '', supersetId: id }])
     setTimeout(() => document.getElementById(`block-${a.id}`)?.querySelector<HTMLInputElement>('input')?.focus(), 150)
   }
 
   /** Unisce il blocco al precedente (della stessa fase) in un superset, oppure lo separa. */
   const toggleSuperset = (phase: WorkoutBlock['phase'], blockId: string) => {
-    const list = s.blocks.filter((b) => b.phase === phase)
+    const list = blocks.filter((b) => b.phase === phase)
     const i = list.findIndex((b) => b.id === blockId)
     if (i < 1) return
     const cur = list[i]
     const prev = list[i - 1]
     if (cur.supersetId && cur.supersetId === prev.supersetId) {
-      setS({ ...s, blocks: s.blocks.map((b) => (b.id === cur.id ? { ...b, supersetId: undefined } : b)) })
+      onChange(blocks.map((b) => (b.id === cur.id ? { ...b, supersetId: undefined } : b)))
       return
     }
     const id = prev.supersetId ?? uid('ss-')
-    setS({ ...s, blocks: s.blocks.map((b) => (b.id === prev.id || b.id === cur.id ? { ...b, supersetId: id } : b)) })
+    onChange(blocks.map((b) => (b.id === prev.id || b.id === cur.id ? { ...b, supersetId: id } : b)))
   }
 
   const addFromLibrary = (phase: WorkoutBlock['phase'], item: ExerciseItem) => {
     const newId = uid('b-')
-    setS({
-      ...s,
-      blocks: [
-        ...s.blocks,
-        {
-          id: newId,
-          phase,
-          title: item.name,
-          sets: item.defaultSets,
-          reps: item.defaultReps,
-          rest: item.defaultRest,
-          load: item.suggestedLoad,
-          notes: item.notes,
-          equipment: item.equipment,
-        },
-      ],
-    })
+    onChange([
+      ...blocks,
+      {
+        id: newId,
+        phase,
+        title: item.name,
+        sets: item.defaultSets,
+        reps: item.defaultReps,
+        rest: item.defaultRest,
+        load: item.suggestedLoad,
+        notes: item.notes,
+        equipment: item.equipment,
+      },
+    ])
     setTimeout(() => {
       const el = document.getElementById(`block-${newId}`)
       if (el) {
@@ -645,101 +657,12 @@ function EditorForm({
     }, 200)
   }
 
-  const valid = s.title.trim().length > 0
-
   return (
-    <div className="space-y-4 pb-2 w-full max-w-full overflow-x-hidden">
-      {/* «Da modello»: solo su un allenamento ancora vuoto (non sovrascrive nulla) */}
-      {(templates?.length ?? 0) > 0 && s.blocks.length === 0 && !s.title.trim() && (
-        <button type="button" className="btn btn-soft w-full" onClick={() => setTplOpen(true)}>
-          <BookMarked size={16} />{t('Da modello')}
-        </button>
-      )}
-      <TemplatePickerSheet open={tplOpen} templates={templates ?? []} onPick={(tpl) => setS(applyTemplate(s, tpl))} onDelete={onDeleteTemplate} onClose={() => setTplOpen(false)} />
-      <div className="relative">
-        <Field label={t('Titolo')}>
-          <input
-            className="input"
-            value={s.title}
-            placeholder={t('es. Forza funzionale & Core')}
-            onChange={(e) => setS({ ...s, title: e.target.value })}
-            onFocus={() => setShowSug(true)}
-            onBlur={() => setTimeout(() => setShowSug(false), 250)}
-          />
-        </Field>
-        {showSug && sug.length > 0 && (
-          <ul className="card absolute inset-x-0 top-full z-10 mt-1 overflow-hidden">
-            {sug.map((x) => (
-              <li key={x}>
-                <button
-                  type="button"
-                  className="w-full px-3.5 py-2.5 text-left text-sm active:bg-line/40"
-                  onMouseDown={(e) => {
-                    e.preventDefault()
-                    setS({ ...s, title: x })
-                    setShowSug(false)
-                  }}
-                >
-                  {x}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <Field label={t('Data')}>
-        <input
-          type="date"
-          className="input"
-          value={s.date}
-          onChange={(e) => e.target.value && setS({ ...s, date: e.target.value })}
-        />
-      </Field>
-
-      <div>
-        <span className="label">{t('Disciplina')}</span>
-        <div className="flex flex-wrap gap-2">
-          {DISCIPLINE_ORDER.map((k) => {
-            const Icon = DISCIPLINES[k].icon
-            return (
-              <button
-                key={k}
-                type="button"
-                className={`chip ${s.discipline === k ? 'chip-on' : ''}`}
-                onClick={() => {
-                  const currentTitle = s.title.trim()
-                  const isGenericTitle =
-                    !currentTitle ||
-                    Object.values(DISCIPLINES).some((d) => currentTitle === t(d.label) || currentTitle === d.label)
-                  setS({
-                    ...s,
-                    discipline: k,
-                    title: isGenericTitle ? t(DISCIPLINES[k].label) : s.title,
-                  })
-                }}
-              >
-                <Icon size={14} />
-                {t(DISCIPLINES[k].label)}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {groupMembers && groupMembers.length > 0 && (
-        <AttendanceBox
-          members={groupMembers}
-          attendance={s.attendance ?? []}
-          onChange={(att) => setS({ ...s, attendance: att })}
-          canEdit={true}
-        />
-      )}
-
+    <>
       {PHASE_ORDER.map((ph) => (
         <div key={ph} className="space-y-2">
           <p className="label">{t(PHASES[ph])}</p>
-          {s.blocks
+          {blocks
             .filter((b) => b.phase === ph)
             .map((b, bi, arr) => (
               <div
@@ -769,7 +692,7 @@ function EditorForm({
                     type="button"
                     className="icon-btn !text-exp shrink-0"
                     aria-label={t('Rimuovi blocco')}
-                    onClick={() => setS({ ...s, blocks: s.blocks.filter((x) => x.id !== b.id) })}
+                    onClick={() => onChange(blocks.filter((x) => x.id !== b.id))}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -862,6 +785,166 @@ function EditorForm({
           </button>
         </div>
       ))}
+      <ExercisePickerSheet
+        open={pickerPhase !== null}
+        onClose={() => setPickerPhase(null)}
+        onSelect={(item) => {
+          if (pickerPhase) addFromLibrary(pickerPhase, item)
+        }}
+      />
+    </>
+  )
+}
+
+function EditorForm({
+  initial,
+  onSave,
+  onClose,
+  suggestions,
+  groupMembers,
+  templates,
+  onDeleteTemplate,
+  sheets,
+}: {
+  initial: WorkoutSession
+  sheets?: StrengthSheet[]
+  onSave: (s: WorkoutSession, newSheet?: StrengthSheet) => void
+  onClose: () => void
+  suggestions: string[]
+  groupMembers?: string[]
+  templates?: WorkoutTemplate[]
+  onDeleteTemplate?: (id: string) => void
+}) {
+  const [s, setS] = useState<WorkoutSession>(initial)
+  const [tplOpen, setTplOpen] = useState(false)
+  const [libPick, setLibPick] = useState<StrengthSheet | null>(null)
+  const [showSug, setShowSug] = useState(false)
+  const sug = useMemo(() => {
+    const q = s.title.trim().toLowerCase()
+    return suggestions.filter((x) => x.toLowerCase().includes(q) && x.toLowerCase() !== q).slice(0, 5)
+  }, [s.title, suggestions])
+
+  const valid = s.title.trim().length > 0
+  const library = (templates ?? []).filter((x) => x.discipline === 'strength')
+  const freeSlot = libPick ? libPick.slot : SHEET_SLOTS.find((n) => !sheets?.some((x) => x.slot === n))
+
+  return (
+    <div className="space-y-4 pb-2 w-full max-w-full overflow-x-hidden">
+      {/* «Da modello»: solo su un allenamento ancora vuoto (non sovrascrive nulla) */}
+      {(templates?.length ?? 0) > 0 && s.blocks.length === 0 && !s.title.trim() && (
+        <button type="button" className="btn btn-soft w-full" onClick={() => setTplOpen(true)}>
+          <BookMarked size={16} />{t('Da modello')}
+        </button>
+      )}
+      <TemplatePickerSheet open={tplOpen} templates={templates ?? []} onPick={(tpl) => setS(applyTemplate(s, tpl))} onDelete={onDeleteTemplate} onClose={() => setTplOpen(false)} />
+      <div className="relative">
+        <Field label={t('Titolo')}>
+          <input
+            className="input"
+            value={s.title}
+            placeholder={t('es. Forza funzionale & Core')}
+            onChange={(e) => setS({ ...s, title: e.target.value })}
+            onFocus={() => setShowSug(true)}
+            onBlur={() => setTimeout(() => setShowSug(false), 250)}
+          />
+        </Field>
+        {showSug && sug.length > 0 && (
+          <ul className="card absolute inset-x-0 top-full z-10 mt-1 overflow-hidden">
+            {sug.map((x) => (
+              <li key={x}>
+                <button
+                  type="button"
+                  className="w-full px-3.5 py-2.5 text-left text-sm active:bg-line/40"
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    setS({ ...s, title: x })
+                    setShowSug(false)
+                  }}
+                >
+                  {x}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Field label={t('Data')}>
+        <input
+          type="date"
+          className="input"
+          value={s.date}
+          onChange={(e) => e.target.value && setS({ ...s, date: e.target.value })}
+        />
+      </Field>
+
+      <div>
+        <span className="label">{t('Disciplina')}</span>
+        <div className="flex flex-wrap gap-2">
+          {DISCIPLINE_ORDER.map((k) => {
+            const Icon = DISCIPLINES[k].icon
+            return (
+              <button
+                key={k}
+                type="button"
+                className={`chip ${s.discipline === k ? 'chip-on' : ''}`}
+                onClick={() => {
+                  const currentTitle = s.title.trim()
+                  const isGenericTitle =
+                    !currentTitle ||
+                    Object.values(DISCIPLINES).some((d) => currentTitle === t(d.label) || currentTitle === d.label)
+                  setS({
+                    ...s,
+                    discipline: k,
+                    title: isGenericTitle ? t(DISCIPLINES[k].label) : s.title,
+                  })
+                }}
+              >
+                <Icon size={14} />
+                {t(DISCIPLINES[k].label)}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {s.discipline === 'strength' && ((sheets?.length ?? 0) > 0 || library.length > 0) && (
+        <Field label={t('Scheda')}>
+          <select className="input" value={libPick ? `tpl:${libPick.id}` : s.sheet ?? ''} aria-label={t('Scheda')}
+            onChange={(e) => {
+              const v = e.target.value
+              if (v.startsWith('tpl:')) {
+                const tpl = library.find((x) => `tpl:${x.id}` === v)
+                const slot = freeSlot
+                if (!tpl || !slot) return
+                setLibPick({ ...sheetFromTemplate(tpl, slot), id: `tpl:${tpl.id}` })
+                setS({ ...s, sheet: slot })
+              } else { setLibPick(null); setS({ ...s, sheet: v ? (Number(v) as SheetSlot) : undefined }) }
+            }}>
+            <option value="">{t('Nessuna scheda')}</option>
+            {SHEET_SLOTS.map((n) => {
+              const sh = sheets?.find((x) => x.slot === n)
+              return sh ? <option key={n} value={n}>{t('Scheda {n}', { n })} · {sh.name}</option> : null
+            })}
+            {library.length > 0 && (
+              <optgroup label={t('Dalla libreria (usa un posto libero)')}>
+                {library.map((x) => <option key={x.id} value={`tpl:${x.id}`} disabled={!freeSlot && libPick?.id !== `tpl:${x.id}`}>{x.name}</option>)}
+              </optgroup>
+            )}
+          </select>
+        </Field>
+      )}
+
+      {groupMembers && groupMembers.length > 0 && (
+        <AttendanceBox
+          members={groupMembers}
+          attendance={s.attendance ?? []}
+          onChange={(att) => setS({ ...s, attendance: att })}
+          canEdit={true}
+        />
+      )}
+
+      <BlocksEditor blocks={s.blocks} onChange={(blocks) => setS({ ...s, blocks })} />
 
       <Field label={t('Note tecniche del coach')}>
         <textarea
@@ -885,7 +968,8 @@ function EditorForm({
               ...s,
               title: s.title.trim(),
               blocks: cleanSupersets(s.blocks.filter((b) => b.title.trim() || b.notes || b.duration || b.load)),
-            })
+              sheet: s.discipline === 'strength' ? s.sheet : undefined,
+            }, s.discipline === 'strength' && libPick && s.sheet === libPick.slot ? { ...libPick, id: `sheet-${libPick.slot}` } : undefined)
             onClose()
           }}
         >
@@ -893,13 +977,6 @@ function EditorForm({
         </button>
       </div>
 
-      <ExercisePickerSheet
-        open={pickerPhase !== null}
-        onClose={() => setPickerPhase(null)}
-        onSelect={(item) => {
-          if (pickerPhase) addFromLibrary(pickerPhase, item)
-        }}
-      />
     </div>
   )
 }
@@ -907,18 +984,20 @@ function EditorForm({
 // ---------- feedback post-allenamento ----------
 export function FeedbackSheet({
   s,
+  sheets,
   onClose,
   onSave,
   defaultDurationMin,
 }: {
   s: WorkoutSession | null
+  sheets?: StrengthSheet[]
   onClose: () => void
   onSave: (status: SessionStatus, fb: WorkoutFeedback | null) => void
   defaultDurationMin?: number
 }) {
   return (
     <Sheet open={!!s} onClose={onClose} title={t('Com’è andata?')}>
-      {s && <FeedbackForm key={s.id} s={s} onSave={onSave} onClose={onClose} defaultDurationMin={defaultDurationMin} />}
+      {s && <FeedbackForm key={s.id} s={s} onSave={onSave} onClose={onClose} defaultDurationMin={defaultDurationMin} sheets={sheets} />}
     </Sheet>
   )
 }
@@ -928,13 +1007,17 @@ function FeedbackForm({
   onSave,
   onClose,
   defaultDurationMin,
+  sheets,
 }: {
   s: WorkoutSession
   onSave: (status: SessionStatus, fb: WorkoutFeedback | null) => void
   onClose: () => void
   defaultDurationMin?: number
+  sheets?: StrengthSheet[]
 }) {
   const fb = s.feedback
+  const [doneSheet, setDoneSheet] = useState<SheetSlot | undefined>(fb?.sheet ?? s.chosenSheet)
+  const askSheet = s.discipline === 'strength' && !s.sheet && (sheets?.length ?? 0) > 0
   const [status, setStatus] = useState<SessionStatus>(s.status === 'planned' ? 'done' : s.status)
   const [dur, setDur] = useState((fb?.durationMin ?? defaultDurationMin)?.toString() ?? '')
   const [rpe, setRpe] = useState<number | undefined>(fb?.rpe)
@@ -947,6 +1030,7 @@ function FeedbackForm({
       durationMin: skipped ? undefined : parseNum(dur),
       distanceKm: fb?.distanceKm,
       avgPace: fb?.avgPace,
+      ...(askSheet && !skipped && doneSheet ? { sheet: doneSheet } : {}),
       rpe: skipped ? undefined : rpe,
       feel,
       comment: comment.trim() || undefined,
@@ -969,6 +1053,14 @@ function FeedbackForm({
       />
       {!skipped && (
         <>
+          {askSheet && (
+            <Field label={t('Quale scheda hai fatto?')}>
+              <select className="input" value={doneSheet ?? ''} aria-label={t('Scheda eseguita')} onChange={(e) => setDoneSheet(e.target.value ? (Number(e.target.value) as SheetSlot) : undefined)}>
+                <option value="">{t('Nessuna scheda')}</option>
+                {sheets?.map((x) => <option key={x.slot} value={x.slot}>{t('Scheda {n}', { n: x.slot })} · {x.name}</option>)}
+              </select>
+            </Field>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <Field label={t('Durata (min)')}>
               <input className="input" inputMode="decimal" value={dur} onChange={(e) => setDur(e.target.value)} />
