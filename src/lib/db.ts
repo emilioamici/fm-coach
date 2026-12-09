@@ -1,6 +1,6 @@
 import type {
   AthleteProfile, CoachRegistry, DbMeta, RegistryEntry, ScheduleSlot, SessionStatus, SheetSlot, StrengthSheet, TargetKind, TrainingPlanDatabase,
-  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate, Measurement, Goal, GoalResult, Surface } from '../types'
+  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate, Measurement, Goal, GoalResult, Surface, Makeup } from '../types'
 import { CUSTOM_METRIC, isIsoDate, MAX_MEASUREMENTS, METRICS } from './measurements'
 import { parseMascot } from './mascots'
 import { T } from '../i18n'
@@ -164,6 +164,7 @@ export const parseSession = (raw: unknown): WorkoutSession | null => {
   const sheet = parseSlot(raw.sheet)
   const chosenSheet = parseSlot(raw.chosenSheet)
   const attendance = Array.isArray(raw.attendance) ? raw.attendance.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : undefined
+  const makeups = Array.isArray(raw.makeups) ? raw.makeups.flatMap((m): Makeup[] => (isObj(m) && opt(m.name) && opt(m.from) ? [{ name: str(m.name).trim(), from: str(m.from) }] : [])) : []
   return {
     id: str(raw.id) || uid('s-'),
     date: str(raw.date),
@@ -178,6 +179,7 @@ export const parseSession = (raw: unknown): WorkoutSession | null => {
     logUpdatedAt: str(raw.logUpdatedAt) || base,
     updatedAt: base,
     ...(attendance && attendance.length > 0 ? { attendance } : {}),
+    ...(makeups.length ? { makeups } : {}),
     ...(sheet ? { sheet } : {}),
     ...(chosenSheet ? { chosenSheet } : {}),
   }
@@ -380,6 +382,14 @@ export const setLog = (db: TrainingPlanDatabase, id: string, status: SessionStat
   }
 }
 
+/** Recuperi della sessione (parte «piano», come le presenze). */
+export const setMakeups = (db: TrainingPlanDatabase, id: string, makeups: Makeup[], by: string): TrainingPlanDatabase => {
+  const now = nowISO()
+  return {
+    ...db, meta: touch(db, by),
+    sessions: db.sessions.map((s) => (s.id === id ? { ...s, makeups: makeups.length ? makeups : undefined, planUpdatedAt: now, updatedAt: now } : s)),
+  }
+}
 export const setAttendance = (db: TrainingPlanDatabase, id: string, attendance: string[], by: string): TrainingPlanDatabase => {
   const now = nowISO()
   return {
@@ -438,7 +448,7 @@ export const duplicateSession = (s: WorkoutSession, date: string): WorkoutSessio
   const ss = new Map<string, string>()
   const remap = (id?: string) => (id ? (ss.get(id) ?? (ss.set(id, uid('ss-')), ss.get(id)!)) : undefined)
   return {
-    ...s, id: uid('s-'), date, status: 'planned', feedback: null,
+    ...s, id: uid('s-'), date, status: 'planned', feedback: null, chosenSheet: undefined, attendance: undefined, makeups: undefined,
     blocks: s.blocks.map((b) => ({ ...b, id: uid('b-'), ...(b.supersetId ? { supersetId: remap(b.supersetId) } : {}) })), planUpdatedAt: now, logUpdatedAt: now, updatedAt: now,
   }
 }

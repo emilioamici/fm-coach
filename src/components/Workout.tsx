@@ -8,8 +8,9 @@ import { uid } from '../lib/ids'
 import { applyTemplate, SHEET_SLOTS, sheetFromTemplate } from '../lib/db'
 import { groupBlocks } from '../lib/timer'
 import { EXERCISE_CATEGORIES, searchExercises, type ExerciseCategory, type ExerciseItem } from '../lib/exercises'
-import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession, WorkoutTemplate, SheetSlot, StrengthSheet } from '../types'
+import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession, WorkoutTemplate, SheetSlot, StrengthSheet, Makeup } from '../types'
 import { TemplatePickerSheet } from './TemplateSheets'
+import { MakeupBox } from './MakeupBox'
 import { Badge, Confirm, Field, Segmented, Sheet } from './ui'
 
 // ---------- visualizzazione ----------
@@ -285,6 +286,9 @@ interface DetailProps {
   onDelete: (s: WorkoutSession) => void
   groupMembers?: string[]
   onAttendanceChange?: (attendance: string[]) => void
+  onMakeupsChange?: (m: Makeup[]) => void
+  /** piano attivo: serve ai recuperi tra gruppi */
+  srcId?: string
   onStartTimer?: (s: WorkoutSession, blockIds?: string[]) => void
   /** schede di forza condivise nel piano e scelta dell'atleta */
   sheets?: StrengthSheet[]
@@ -328,6 +332,8 @@ export function WorkoutDetail({
   onDelete,
   groupMembers,
   onAttendanceChange,
+  onMakeupsChange,
+  srcId,
   onStartTimer,
   onSaveTemplate,
   share,
@@ -384,6 +390,7 @@ export function WorkoutDetail({
                 canEdit={canEdit}
               />
             )}
+            {srcId && onMakeupsChange && <MakeupBox srcId={srcId} s={s} canEdit={canEdit} onChange={onMakeupsChange} />}
 
             {s.coachNotes && (
               <p className="rounded-2xl bg-brand/10 p-3 text-sm">

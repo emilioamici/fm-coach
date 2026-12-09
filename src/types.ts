@@ -81,7 +81,11 @@ export interface WorkoutSession {
   updatedAt: string
   // Registro presenze per gruppi scuola tennis:
   attendance?: string[]
+  /** recuperi: allievi di altri gruppi che recuperano qui una lezione persa (from = id del piano del loro gruppo) */
+  makeups?: Makeup[]
 }
+
+export interface Makeup { name: string; from: string }
 
 export interface ScheduleSlot {
   id: string

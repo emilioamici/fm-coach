@@ -12,7 +12,9 @@ import {
 } from 'lucide-react'
 import { t } from '../i18n'
 import { focusText } from '../lib/labels'
-import { fmtDay } from '../lib/dates'
+import { fmtDay, todayISO } from '../lib/dates'
+import { makeupsDone, owedOf } from '../lib/makeups'
+import { useEngine } from '../state/store'
 import { DISCIPLINES, PHASES } from '../lib/disciplines'
 import type { TrainingPlanDatabase, WorkoutBlock, WorkoutSession } from '../types'
 import { Badge, Sheet } from './ui'
@@ -75,9 +77,15 @@ export function GroupDetailSheet({
   onOpenManage?: () => void
   onOpenPlan?: () => void
 }) {
+  const e = useEngine()
   if (!db) return null
 
   const members = db.athlete.members ?? []
+  // recuperi tra gruppi: lezioni perse (con appello) meno quelle recuperate in altri gruppi
+  const groups = e.groupPlans()
+  const home = groups.find((g) => g.db.meta.dbId === db.meta.dbId)
+  const owed = (name: string) => (home ? owedOf(groups, home, name, todayISO()) : 0)
+  const doneMk = (name: string) => (home ? makeupsDone(groups, name, home.id) : 0)
   const sessions = db.sessions ?? []
   const { memberStats, totalGroupSessions, avgRate } = computeGroupStats(members, sessions)
   const groupColor = getGroupColor(db.athlete.color, true)
@@ -166,12 +174,14 @@ export function GroupDetailSheet({
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-ink truncate group-hover:text-brand transition-colors">
                         {m.name}
+                        {owed(m.name) > 0 && <span data-testid="owed" className="ml-1.5 rounded-full bg-warn/20 px-1.5 py-0.5 text-[10px] font-bold text-warn">{t('da recuperare: {n}', { n: owed(m.name) })}</span>}
                       </p>
                       <p className="text-xs text-muted flex items-center gap-1.5 pt-0.5">
                         <span className="font-semibold text-ink">
                           {m.attendedCount}/{m.totalSessions} {t('presenze')}
                         </span>
                         <span>·</span>
+                        {doneMk(m.name) > 0 && <><span className="text-[11px]">{t('{n} recuperi', { n: doneMk(m.name) })}</span><span>·</span></>}
                         <span className="text-[11px]">
                           {m.lastDate
                             ? t('Ultima: {date}', { date: fmtDay(m.lastDate) })

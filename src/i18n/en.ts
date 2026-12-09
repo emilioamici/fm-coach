@@ -890,4 +890,12 @@ export const en: Record<string, string> = {
   "giorno {i} di {n}": "day {i} of {n}",
   "Settimana di scarico: {name} inizia {date}": "Taper week: {name} starts {date}",
   "Tornei giocati": "Tournaments played",
+  "+ Aggiungi un recupero da un altro gruppo": "+ Add a make-up from another group",
+  "Aggiungi un recupero": "Add a make-up",
+  "Presenze degli allievi": "Students’ attendance",
+  "Recuperi": "Make-ups",
+  "Togli": "Remove",
+  "da recuperare: {n}": "to make up: {n}",
+  "di cui {n} recuperi": "incl. {n} make-ups",
+  "{n} recuperi": "{n} make-ups",
 }

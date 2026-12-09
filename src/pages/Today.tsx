@@ -4,10 +4,11 @@ import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
 import { AttendanceBox, BlockList, FeedbackSummary, SheetChooser, SheetRef } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
+import { MakeupBox } from '../components/MakeupBox'
 import { Badge, EmptyState, PageHeader } from '../components/ui'
 import { DISCIPLINES, STATUS_BADGE, STATUS_LABEL, timerBlocksOf } from '../lib/disciplines'
 import { addDays, fmtDay, fmtLong, todayISO, weekDays, weekStart } from '../lib/dates'
-import { nextGoal, setAttendance, setChosenSheet, taperFor } from '../lib/db'
+import { nextGoal, setAttendance, setMakeups, setChosenSheet, taperFor } from '../lib/db'
 import { goalDayLabel, goalDetails, goalRange } from '../lib/goals'
 import type { WorkoutSession } from '../types'
 
@@ -62,6 +63,9 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
               e.mutate(src.id, (d) => setAttendance(d, s.id, attendance, e.by()))
             }}
           />
+        )}
+        {groupMembers.length > 0 && (
+          <MakeupBox srcId={src.id} s={s} canEdit={canEdit} onChange={(m) => e.mutate(src.id, (d) => setMakeups(d, s.id, m, e.by()))} />
         )}
         {s.coachNotes && <p className="rounded-xl bg-brand/10 px-3 py-2 text-sm"><span className="font-semibold text-brand">{t('Note del coach')}: </span>{s.coachNotes}</p>}
         <BlockList blocks={s.blocks} onTimer={canLog || canEdit ? (ids) => sheets.openTimer(s, ids) : undefined} />

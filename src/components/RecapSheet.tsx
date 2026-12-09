@@ -4,6 +4,7 @@ import { t } from '../i18n'
 import { addMonths, fmtMonth, todayISO, monthStart } from '../lib/dates'
 import { copyText } from '../lib/files'
 import { fmtMoney, monthRecap, recapText } from '../lib/recap'
+import { monthPresences } from '../lib/makeups'
 import { whatsappUrl } from '../lib/sessionText'
 import { useEngine } from '../state/store'
 import type { Source } from '../types'
@@ -21,6 +22,12 @@ export function RecapSheet({ open, sources, onClose }: { open: boolean; sources:
   const total = rows.reduce((a, x) => a + (x.r.total ?? 0), 0)
   const lessons = rows.reduce((a, x) => a + x.r.lessons, 0)
   const coachName = e.registry.coachName || e.profileName
+  const groups = e.groupPlans()
+  /** gruppi: presenze di ogni allievo nel mese (nel suo gruppo + recuperi altrove) */
+  const presencesOf = (id: string) => {
+    const home = groups.find((g) => g.id === id)
+    return home ? (home.db.athlete.members ?? []).map((name) => ({ name, ...monthPresences(groups, home, name, month) })) : []
+  }
 
   return (
     <Sheet open={open} onClose={onClose} title={t('Riepilogo mensile')}>
@@ -32,7 +39,9 @@ export function RecapSheet({ open, sources, onClose }: { open: boolean; sources:
         </div>
         {rows.length === 0 && <p className="text-sm text-muted">{t('Nessun atleta.')}</p>}
         {rows.map(({ s, db, r }) => {
-          const msg = recapText(db.athlete.name, r, coachName)
+          const pres = presencesOf(s.id)
+          const presLine = (p: (typeof pres)[number]) => `${p.name} ${p.total}${p.makeups ? ` (${t('di cui {n} recuperi', { n: p.makeups })})` : ''}`
+          const msg = recapText(db.athlete.name, r, coachName) + (pres.length ? `\n\n${t('Presenze')}:\n${pres.map(presLine).join('\n')}` : '')
           return (
             <article key={s.id} className="card space-y-2 p-3" data-testid="recap-row">
               <div className="flex items-center justify-between gap-2">
@@ -47,6 +56,14 @@ export function RecapSheet({ open, sources, onClose }: { open: boolean; sources:
                 </label>
                 <p className="shrink-0 text-lg font-extrabold" data-testid="recap-total">{r.total !== undefined ? fmtMoney(r.total) : '—'}</p>
               </div>
+              {pres.length > 0 && (
+                <details className="rounded-xl bg-bg/60 px-2.5 py-1.5 text-sm" data-testid="recap-presences">
+                  <summary className="cursor-pointer text-xs font-semibold text-muted">{t('Presenze degli allievi')}</summary>
+                  <ul className="mt-1 space-y-0.5">
+                    {pres.map((p) => <li key={p.name} className="flex justify-between gap-2"><span className="truncate">{p.name}</span><span className="shrink-0 font-semibold">{p.total}{p.makeups ? <span className="font-normal text-muted"> ({t('di cui {n} recuperi', { n: p.makeups })})</span> : null}</span></li>)}
+                  </ul>
+                </details>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <button className="btn btn-soft !py-2 !text-xs" onClick={() => window.open(whatsappUrl(msg), '_blank', 'noopener')}><MessageCircle size={14} />WhatsApp</button>
                 <button className="btn btn-soft !py-2 !text-xs" onClick={async () => e.notify((await copyText(msg)) ? t('Testo copiato') : t('Copia non riuscita'))}><Copy size={14} />{t('Copia testo')}</button>

@@ -11,12 +11,12 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.0.42',
     date: '2026-12-09',
-    title: { it: 'Tornei nel piano e Progressi più chiari', en: 'Tournaments in the plan and clearer Progress' },
+    title: { it: 'Tornei, recuperi e Progressi più chiari', en: 'Tournaments, make-ups and clearer Progress' },
     items: [
-      { it: 'Il «+» del Piano chiede se aggiungere un allenamento o un torneo. Il torneo va dal giorno al giorno e compare in ogni giornata che occupa.', en: 'The Plan’s “+” asks whether to add a workout or a tournament. A tournament runs from one day to another and shows on every day it covers.' },
-      { it: 'Per ogni torneo: categoria, superficie, luogo, note e il turno raggiunto. Il tasto con la coppa apre l’elenco dei tornei in programma e di quelli giocati.', en: 'For each tournament: category, surface, place, notes and the round reached. The trophy button opens the list of upcoming and played tournaments.' },
-      { it: 'Nella settimana prima il Piano ricorda lo scarico, e in «Oggi» vedi quanti giorni mancano al torneo. Lo possono aggiungere sia il coach sia l’atleta.', en: 'In the week before, the Plan reminds you to taper, and “Today” shows how many days are left. Both coach and athlete can add one.' },
-      { it: 'In Progressi: il grafico delle ore a settimana ha valori arrotondati e barre tutte uguali, e c’è l’elenco dei tornei giocati con il risultato.', en: 'In Progress: the hours-per-week chart has rounded values and even bars, plus the list of tournaments played with the result.' },
+      { it: 'Il «+» del Piano chiede se aggiungere un allenamento o un torneo. Il torneo va dal giorno al giorno, con categoria, superficie, luogo e turno raggiunto; la coppa in alto apre l’elenco dei tornei.', en: 'The Plan’s “+” asks whether to add a workout or a tournament. A tournament runs from one day to another, with category, surface, place and round reached; the trophy at the top opens the tournament list.' },
+      { it: 'Nella settimana prima il Piano ricorda lo scarico, e in «Oggi» vedi quanti giorni mancano. Il torneo lo possono aggiungere sia il coach sia l’atleta.', en: 'In the week before, the Plan reminds you to taper, and “Today” shows how many days are left. Both coach and athlete can add a tournament.' },
+      { it: 'Recuperi tra gruppi: chi ha perso una lezione la recupera in un altro gruppo. Nel gruppo vedi chi ha lezioni da recuperare, e il riepilogo mensile conta le presenze di ogni allievo.', en: 'Make-ups between groups: a student who missed a lesson makes it up in another group. In the group you see who has lessons to make up, and the monthly recap counts each student’s attendance.' },
+      { it: 'In Progressi il grafico delle ore a settimana ha valori arrotondati e barre uguali, con l’elenco dei tornei giocati. Copiando una settimana non si copiano più le presenze.', en: 'In Progress the hours-per-week chart has rounded values and even bars, plus the tournaments played. Copying a week no longer copies attendance.' },
     ],
   },
   {
