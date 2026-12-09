@@ -10,6 +10,7 @@ export interface Env {
   GEMINI_MODEL?: string // facoltativo, es. gemini-2.5-flash
   AI_MONTHLY_LIMIT?: string // importazioni AI al mese per account (default 10)
   AI_GLOBAL_LIMIT?: string // importazioni AI al mese in totale (default 60)
+  AI_RETRY_MS?: string // facoltativo: pausa base tra i tentativi se Gemini è sovraccarico (ms, default 1500)
   AI_ALLOWED_EMAILS?: string // facoltativo: solo questi account (separati da virgola)
   ALLOWED_ORIGINS: string // origini dell'app, separate da virgola (schema+dominio, senza percorso)
 }

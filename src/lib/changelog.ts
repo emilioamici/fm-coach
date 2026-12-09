@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.40',
+    date: '2026-12-08',
+    title: { it: 'Importa gli Excel con l’AI, molto meglio', en: 'Importing Excel with AI, much better' },
+    items: [
+      { it: 'Gli Excel con più fogli ti chiedono da quali fogli importare: gli appunti e gli altri fogli non finiscono più nel piano.', en: 'Excel files with several sheets ask which sheets to import from: notes and other sheets no longer end up in the plan.' },
+      { it: 'I file lunghi vengono letti a blocchi, con l’avanzamento «Parte 2 di 5», così non si perdono righe; se la risposta dell’AI si interrompe, te lo diciamo.', en: 'Long files are read in parts, with progress like “Part 2 of 5”, so no rows are lost; if the AI’s reply is cut off, we tell you.' },
+      { it: 'Le celle sono lette come le vedi in Excel: un «6-8» (ripetizioni) non diventa più una data. Se l’AI di Google è sovraccarica, l’app riprova da sola.', en: 'Cells are read as you see them in Excel: a “6-8” (reps) no longer turns into a date. If Google’s AI is overloaded, the app retries by itself.' },
+    ],
+  },
+  {
     version: '1.0.39',
     date: '2026-12-07',
     title: { it: 'Importa i file Excel con l’AI', en: 'Import Excel files with AI' },
