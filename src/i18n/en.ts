@@ -889,4 +889,5 @@ export const en: Record<string, string> = {
   "es. Under 14": "e.g. Under 14",
   "giorno {i} di {n}": "day {i} of {n}",
   "Settimana di scarico: {name} inizia {date}": "Taper week: {name} starts {date}",
+  "Tornei giocati": "Tournaments played",
 }
