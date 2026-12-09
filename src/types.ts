@@ -161,6 +161,8 @@ export interface RegistryEntry {
   icon?: string
   scheduleSlots?: ScheduleSlot[]
   mascot?: AthleteMascotId
+  /** tariffa per lezione in euro: resta nel registro privato del coach, non nel file dell'atleta */
+  rate?: number
 }
 
 /** Modello di allenamento riutilizzabile (sta nel registro del coach, quindi si ritrova su ogni suo dispositivo): una sessione senza data né registro. */

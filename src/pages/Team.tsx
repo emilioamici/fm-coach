@@ -6,6 +6,7 @@ import {
   ChevronRight,
   MessageSquare,
   Plus,
+  ReceiptText,
   Settings,
   Users,
 } from 'lucide-react'
@@ -13,6 +14,7 @@ import { t } from '../i18n'
 import { focusText } from '../lib/labels'
 import { ManageAthleteSheet, NewAthleteSheet } from '../components/AthleteSheets'
 import { GroupDetailSheet, MemberHistorySheet } from '../components/GroupHistorySheets'
+import { RecapSheet } from '../components/RecapSheet'
 import { ImportExportSheet } from '../components/ImportExport'
 import { MeasurementsPanel } from '../components/MeasurementsPanel'
 import { SourcePicker, SyncBadge, useActive } from '../components/common'
@@ -41,6 +43,7 @@ export default function Team({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'
 function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPlan: (date?: string) => void }) {
   const e = useEngine()
   const [newOpen, setNewOpen] = useState(false)
+  const [recapOpen, setRecapOpen] = useState(false)
   const [manage, setManage] = useState<string | null>(null)
   const [ieSourceId, setIeSourceId] = useState<string | null>(null)
   const [selectedGroupDb, setSelectedGroupDb] = useState<TrainingPlanDatabase | null>(null)
@@ -92,6 +95,9 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
         sub={kind === 'groups' ? (groups.length === 1 ? t('1 gruppo') : t('{n} gruppi', { n: groups.length })) : pros.length === 1 ? t('1 atleta individuale') : t('{n} atleti individuali', { n: pros.length })}
         action={
           <div className="flex items-center gap-2">
+            <button className="icon-btn" onClick={() => setRecapOpen(true)} aria-label={t('Riepilogo mensile')}>
+              <ReceiptText size={18} />
+            </button>
             <button
               data-tour="team-import"
               className="icon-btn"
@@ -305,6 +311,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
         onClose={() => setManage(null)}
         onOpenImportExport={(id) => setIeSourceId(id)}
       />
+      <RecapSheet open={recapOpen} sources={filteredList} onClose={() => setRecapOpen(false)} />
       <ImportExportSheet
         open={!!ieSourceId}
         initialAthleteSourceId={ieSourceId ?? undefined}

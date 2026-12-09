@@ -217,6 +217,8 @@ export const parseDb = (raw: unknown): TrainingPlanDatabase => {
   return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, ...(measurements.length ? { measurements: capMeasurements(measurements) } : {}), ...(strengthSheets.length ? { strengthSheets } : {}), deleted: parseDeleted(raw.deleted) }
 }
 
+const rateOf = (v: unknown): number | undefined => { const n = num(v); return n !== undefined && n >= 0 && n <= 100000 ? Math.round(n * 100) / 100 : undefined }
+
 export const parseRegistry = (raw: unknown): CoachRegistry => {
   const r = isObj(raw) ? raw : {}
   const athletes: RegistryEntry[] = (Array.isArray(r.athletes) ? r.athletes : []).flatMap((a): RegistryEntry[] => {
@@ -238,6 +240,7 @@ export const parseRegistry = (raw: unknown): CoachRegistry => {
       color: opt(a.color),
       icon: opt(a.icon),
       mascot: parseMascot(a.mascot),
+      ...(rateOf(a.rate) !== undefined ? { rate: rateOf(a.rate) } : {}),
       ...(rawSlots && rawSlots.length > 0 ? { scheduleSlots: rawSlots } : {}),
     }]
   })
