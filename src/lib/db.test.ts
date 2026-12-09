@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet } from './db'
+import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet, parseGoal, putGoal, dropGoal, blankGoal, goalsIn, taperFor, nextGoal } from './db'
 import { sampleDb } from './sample'
 import { athleteMascotOf, parseMascot } from './mascots'
 
@@ -255,5 +255,36 @@ describe('schede di forza', () => {
     const back = parseDb(JSON.parse(JSON.stringify(db)))!
     expect(back.strengthSheets![0]!.name).toBe('Gambe')
     expect(back.sessions[0]!.sheet).toBe(2)
+  })
+})
+
+describe('obiettivi / tornei', () => {
+  const base = () => newDb(newAthlete('Giulia'), 'c')
+  it('parse: date in ordine, durata massima, campi sconosciuti scartati', () => {
+    const g = parseGoal({ id: 'g1', title: ' Open ', startDate: '2027-03-15', endDate: '2027-03-12', surface: 'lava', result: 'qf', taper: true })!
+    expect([g.startDate, g.endDate]).toEqual(['2027-03-12', '2027-03-15']); expect(g.title).toBe('Open'); expect(g.surface).toBeUndefined(); expect(g.result).toBe('qf')
+    expect(parseGoal({ startDate: '2027-01-01', endDate: '2027-12-31' })!.endDate).toBe('2027-03-02')
+    expect(parseGoal({ startDate: 'ieri' })).toBeNull()
+  })
+  it('put, drop con lapide, merge e parseDb', () => {
+    let d = putGoal(base(), { ...blankGoal('2027-03-12', 'coach'), id: 'g1', title: 'Open', endDate: '2027-03-15' }, 'c')
+    expect(goalsIn(d, '2027-03-14').map((g) => g.id)).toEqual(['g1'])
+    expect(goalsIn(d, '2027-03-09', '2027-03-11')).toEqual([])
+    expect(parseDb(JSON.parse(JSON.stringify(d))).goals?.[0].endDate).toBe('2027-03-15')
+    const other = putGoal(base(), { ...blankGoal('2027-04-01', 'athlete'), id: 'g2', title: 'Under 14' }, 'a')
+    expect(mergeDb(d, other).goals?.map((g) => g.id)).toEqual(['g1', 'g2'])
+    const dropped = dropGoal(d, 'g1', 'c')
+    expect(mergeDb(dropped, d).goals).toBeUndefined()
+    d = dropped
+    expect(d.deleted.g1).toBeTruthy()
+  })
+  it('scarico e prossimo torneo', () => {
+    const d = putGoal(base(), { ...blankGoal('2027-03-12', 'coach'), id: 'g1', title: 'Open', endDate: '2027-03-14' }, 'c')
+    expect(taperFor(d, '2027-03-05')?.days).toBe(7); expect(taperFor(d, '2027-03-04')).toBeNull(); expect(taperFor(d, '2027-03-12')).toBeNull()
+    expect(nextGoal(d, '2027-03-13')?.days).toBe(0); expect(nextGoal(d, '2027-03-01')?.days).toBe(11); expect(nextGoal(d, '2027-01-01')).toBeNull()
+  })
+  it('i tornei non sono allenamenti: non entrano nelle sessioni', () => {
+    const d = putGoal(base(), { ...blankGoal('2027-03-12', 'coach'), title: 'Open' }, 'c')
+    expect(d.sessions).toEqual([])
   })
 })

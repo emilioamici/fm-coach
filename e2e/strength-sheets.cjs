@@ -29,7 +29,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
 
   // collega la scheda a un nuovo allenamento di forza dal Piano
   await p.getByRole('navigation').getByRole('button', { name: 'Piano', exact: true }).click(); await p.waitForTimeout(500)
-  await p.locator('[data-tour="plan-add"]').click(); await p.waitForTimeout(500)
+  await p.locator('[data-tour=\"plan-add\"]').click(); await p.getByRole('button', { name: /^Allenamento/ }).click(); await p.waitForTimeout(500)
   const w = p.getByRole('dialog', { name: 'Nuovo allenamento' })
   await w.getByPlaceholder('es. Forza funzionale & Core').fill('Forza con scheda')
   const sel = w.getByLabel('Scheda', { exact: true }); await sel.waitFor()

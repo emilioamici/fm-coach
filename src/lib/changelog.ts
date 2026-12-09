@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.42',
+    date: '2026-12-09',
+    title: { it: 'Tornei nel piano', en: 'Tournaments in the plan' },
+    items: [
+      { it: 'Il «+» del Piano chiede se aggiungere un allenamento o un torneo. Il torneo va dal giorno al giorno e compare in ogni giornata che occupa.', en: 'The Plan’s “+” asks whether to add a workout or a tournament. A tournament runs from one day to another and shows on every day it covers.' },
+      { it: 'Per ogni torneo: categoria, superficie, luogo, note e il turno raggiunto. Il tasto con la coppa apre l’elenco dei tornei in programma e di quelli giocati.', en: 'For each tournament: category, surface, place, notes and the round reached. The trophy button opens the list of upcoming and played tournaments.' },
+      { it: 'Nella settimana prima il Piano ricorda lo scarico, e in «Oggi» vedi quanti giorni mancano al torneo. Lo possono aggiungere sia il coach sia l’atleta.', en: 'In the week before, the Plan reminds you to taper, and “Today” shows how many days are left. Both coach and athlete can add one.' },
+    ],
+  },
+  {
     version: '1.0.41',
     date: '2026-12-09',
     title: { it: 'Schede di forza e riepilogo mensile', en: 'Strength sheets and monthly recap' },

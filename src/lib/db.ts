@@ -1,11 +1,11 @@
 import type {
   AthleteProfile, CoachRegistry, DbMeta, RegistryEntry, ScheduleSlot, SessionStatus, SheetSlot, StrengthSheet, TargetKind, TrainingPlanDatabase,
-  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate, Measurement } from '../types'
+  UserRole, WorkoutBlock, WorkoutFeedback, WorkoutSession, AthleteMascotId, WorkoutTemplate, Measurement, Goal, GoalResult, Surface } from '../types'
 import { CUSTOM_METRIC, isIsoDate, MAX_MEASUREMENTS, METRICS } from './measurements'
 import { parseMascot } from './mascots'
 import { T } from '../i18n'
 import { uid } from './ids'
-import { nowISO } from './dates'
+import { addDays, diffDays, nowISO } from './dates'
 
 export const SCHEMA_VERSION = 1
 export const REGISTRY_VERSION = 1
@@ -132,6 +132,31 @@ export const parseSheet = (raw: unknown): StrengthSheet | null => {
   return { id: `sheet-${slot}`, slot, name: str(raw.name).trim().slice(0, 80) || `Scheda ${slot}`, notes: str(raw.notes), blocks, updatedAt: str(raw.updatedAt) || nowISO() }
 }
 
+export const SURFACES: Surface[] = ['clay', 'hard', 'grass', 'carpet', 'indoor']
+export const GOAL_RESULTS: GoalResult[] = ['quali', 'r1', 'r2', 'r3', 'r16', 'qf', 'sf', 'f', 'w']
+/** Un torneo dura al massimo 60 giorni: oltre è quasi certamente un errore di data. */
+export const MAX_GOAL_DAYS = 60
+
+export const parseGoal = (raw: unknown): Goal | null => {
+  if (!isObj(raw) || !isIsoDate(raw.startDate)) return null
+  let start = raw.startDate as string
+  let end = isIsoDate(raw.endDate) ? (raw.endDate as string) : start
+  if (end < start) [start, end] = [end, start]
+  if (diffDays(end, start) > MAX_GOAL_DAYS) end = addDays(start, MAX_GOAL_DAYS)
+  const surface = SURFACES.includes(raw.surface as Surface) ? (raw.surface as Surface) : undefined
+  const result = GOAL_RESULTS.includes(raw.result as GoalResult) ? (raw.result as GoalResult) : undefined
+  return {
+    id: str(raw.id) || uid('g-'), kind: 'tournament', title: str(raw.title).trim().slice(0, 100) || 'Torneo',
+    startDate: start, endDate: end,
+    ...(opt(raw.category) ? { category: str(raw.category).slice(0, 60) } : {}),
+    ...(surface ? { surface } : {}),
+    ...(opt(raw.place) ? { place: str(raw.place).slice(0, 80) } : {}),
+    ...(result ? { result } : {}),
+    ...(raw.taper === true ? { taper: true } : {}),
+    notes: str(raw.notes), createdBy: raw.createdBy === 'athlete' ? 'athlete' : 'coach', updatedAt: str(raw.updatedAt) || nowISO(),
+  }
+}
+
 export const parseSession = (raw: unknown): WorkoutSession | null => {
   if (!isObj(raw) || !/^\d{4}-\d{2}-\d{2}$/.test(str(raw.date))) return null
   const base = str(raw.updatedAt) || nowISO()
@@ -214,7 +239,8 @@ export const parseDb = (raw: unknown): TrainingPlanDatabase => {
   const sessions = (Array.isArray(raw.sessions) ? raw.sessions : []).map(parseSession).filter((s): s is WorkoutSession => !!s)
   const measurements = (Array.isArray(raw.measurements) ? raw.measurements : []).map(parseMeasurement).filter((x): x is Measurement => !!x)
   const strengthSheets = (Array.isArray(raw.strengthSheets) ? raw.strengthSheets : []).map(parseSheet).filter((x): x is StrengthSheet => !!x)
-  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, ...(measurements.length ? { measurements: capMeasurements(measurements) } : {}), ...(strengthSheets.length ? { strengthSheets } : {}), deleted: parseDeleted(raw.deleted) }
+  const goals = sortGoals((Array.isArray(raw.goals) ? raw.goals : []).map(parseGoal).filter((x): x is Goal => !!x))
+  return { schemaVersion: SCHEMA_VERSION, meta, athlete: parseAthlete(raw.athlete), sessions, ...(measurements.length ? { measurements: capMeasurements(measurements) } : {}), ...(strengthSheets.length ? { strengthSheets } : {}), ...(goals.length ? { goals } : {}), deleted: parseDeleted(raw.deleted) }
 }
 
 const rateOf = (v: unknown): number | undefined => { const n = num(v); return n !== undefined && n >= 0 && n <= 100000 ? Math.round(n * 100) / 100 : undefined }
@@ -294,6 +320,10 @@ export const mergeDb = (local: TrainingPlanDatabase, remote: TrainingPlanDatabas
     .filter((x) => !deleted[x.id] || x.updatedAt > deleted[x.id])
     .sort((a, b) => a.slot - b.slot)
   for (const x of strengthSheets) if (deleted[x.id] && x.updatedAt > deleted[x.id]) delete deleted[x.id]
+  // obiettivi/tornei: come le schede
+  const goals = sortGoals(mergeById(local.goals ?? [], remote.goals ?? [], (x) => x.id, (x, y) => (x.updatedAt >= y.updatedAt ? x : y))
+    .filter((x) => !deleted[x.id] || x.updatedAt > deleted[x.id]))
+  for (const x of goals) if (deleted[x.id] && x.updatedAt > deleted[x.id]) delete deleted[x.id]
   const metaNew = local.meta.updatedAt >= remote.meta.updatedAt ? local.meta : remote.meta
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -302,6 +332,7 @@ export const mergeDb = (local: TrainingPlanDatabase, remote: TrainingPlanDatabas
     sessions: sessions.sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id)),
     ...(measurements.length ? { measurements } : {}),
     ...(strengthSheets.length ? { strengthSheets } : {}),
+    ...(goals.length ? { goals } : {}),
     deleted,
   }
 }
@@ -517,3 +548,38 @@ export const periodStats = (sessions: WorkoutSession[]): PeriodStats => {
 
 export const lastCompleted = (db: TrainingPlanDatabase): WorkoutSession | null =>
   db.sessions.filter((s) => s.status === 'done' || s.status === 'partial').sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
+
+// ---------- obiettivi / tornei ----------
+const sortGoals = (g: Goal[]) => g.sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id))
+export const blankGoal = (date: string, createdBy: UserRole): Goal => ({ id: uid('g-'), kind: 'tournament', title: '', startDate: date, endDate: date, taper: true, notes: '', createdBy, updatedAt: nowISO() })
+export const putGoal = (db: TrainingPlanDatabase, g: Goal, by: string): TrainingPlanDatabase => {
+  const entry = parseGoal({ ...g, updatedAt: nowISO() })
+  if (!entry) return db
+  const deleted = { ...db.deleted }
+  delete deleted[entry.id]
+  const rest = (db.goals ?? []).filter((x) => x.id !== entry.id)
+  return { ...db, goals: sortGoals([...rest, entry]), deleted, meta: touch(db, by) }
+}
+export const dropGoal = (db: TrainingPlanDatabase, id: string, by: string): TrainingPlanDatabase => {
+  const { goals: cur, ...others } = db
+  const rest = (cur ?? []).filter((x) => x.id !== id)
+  return { ...others, ...(rest.length ? { goals: rest } : {}), deleted: { ...db.deleted, [id]: nowISO() }, meta: touch(db, by) }
+}
+/** Obiettivi che toccano l'intervallo [from, to] (estremi compresi). */
+export const goalsIn = (db: TrainingPlanDatabase, from: string, to: string = from): Goal[] => (db.goals ?? []).filter((g) => g.startDate <= to && g.endDate >= from)
+/** Torneo che inizia nei prossimi 7 giorni (dopo `date`) e chiede lo scarico: la settimana prima si suggerisce di alleggerire. */
+export const taperFor = (db: TrainingPlanDatabase, date: string): { goal: Goal; days: number } | null => {
+  for (const g of db.goals ?? []) {
+    if (!g.taper) continue
+    const n = diffDays(g.startDate, date)
+    if (n >= 1 && n <= 7) return { goal: g, days: n }
+  }
+  return null
+}
+/** Obiettivo in corso oggi, oppure il prossimo entro `within` giorni. */
+export const nextGoal = (db: TrainingPlanDatabase, today: string, within = 30): { goal: Goal; days: number } | null => {
+  const now = goalsIn(db, today)[0]
+  if (now) return { goal: now, days: 0 }
+  const next = (db.goals ?? []).find((g) => g.startDate > today && diffDays(g.startDate, today) <= within)
+  return next ? { goal: next, days: diffDays(next.startDate, today) } : null
+}

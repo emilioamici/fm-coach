@@ -92,7 +92,7 @@ const today = new Date(); const iso = `${today.getFullYear()}-${String(today.get
   // il coach aggiunge un allenamento di oggi
   await cp.getByRole('button', { name: /Vedi piano/ }).first().click()
   await cp.waitForSelector('text=Piano')
-  await cp.getByRole('button', { name: 'Nuovo allenamento' }).click()
+  await cp.locator('[data-tour=\"plan-add\"]').click(); await cp.getByRole('button', { name: /^Allenamento/ }).click()
   await cp.getByLabel('Titolo').fill('Test 10 km')
   await cp.getByRole('button', { name: 'Salva', exact: true }).click()
   await cp.waitForFunction((id) => true, 0)
