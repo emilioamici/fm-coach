@@ -7,6 +7,7 @@ import { ImportExportSheet } from '../components/ImportExport'
 import { WorkoutRow } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
 import { PeriodSheet } from '../components/PeriodSheet'
+import { CopyWeekSheet, type CopyWeekAction } from '../components/CopyWeekSheet'
 import { AddChoiceSheet, GoalEditor, GoalsSheet } from '../components/GoalEditor'
 import { goalDayLabel } from '../lib/goals'
 import type { Goal } from '../types'
@@ -28,6 +29,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const [choiceFor, setChoiceFor] = useState<string | null>(null) // giorno del «+»: Allenamento o Torneo
   const [goalEdit, setGoalEdit] = useState<Goal | null>(null)
   const [goalsOpen, setGoalsOpen] = useState(false)
+  const [copyOpen, setCopyOpen] = useState(false)
   if (!src || !db) return <PageHeader title={t('Piano')} />
 
   const start = weekStart(cursor)
@@ -44,13 +46,20 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const saveGoal = (g: Goal) => { e.mutate(src.id, (x) => putGoal(x, g, e.by())); e.announce(src.id, { type: 'plan', title: g.title }); e.notify(t('Torneo salvato')) }
   const delGoal = (g: Goal) => { e.mutate(src.id, (x) => dropGoal(x, g.id, e.by())); e.announce(src.id, { type: 'plan' }) }
   const move = (dir: -1 | 1) => setCursor(view === 'week' ? addDays(cursor, 7 * dir) : addMonths(cursor, dir))
-  const copyPrev = () => {
-    const prev = db.sessions.filter((s) => s.date >= addDays(start, -7) && s.date <= addDays(start, -1))
-    if (!prev.length) { e.notify(t('La settimana precedente è vuota'), 'info'); return }
-    e.mutate(src.id, (d) => prev.reduce((acc, s) => upsertSession(acc, duplicateSession(s, addDays(s.date, 7)), e.by()), d))
-    e.announce(src.id, { type: 'plan' })
-    e.notify(t('Copiate {n} sessioni dalla settimana precedente', { n: prev.length }))
+  /** copia gli allenamenti di [from, from+6] spostandoli di `days` giorni, nel piano `to` */
+  const copyWeek = (from: string, days: number, toId: string) => {
+    const list = db.sessions.filter((s) => s.date >= from && s.date <= addDays(from, 6))
+    if (!list.length) { e.notify(t('La settimana è vuota'), 'info'); return }
+    e.mutate(toId, (d) => list.reduce((acc, s) => upsertSession(acc, duplicateSession(s, addDays(s.date, days)), e.by()), d))
+    e.announce(toId, { type: 'plan' })
+    e.notify(list.length === 1 ? t('Copiato 1 allenamento') : t('Copiati {n} allenamenti', { n: list.length }))
   }
+  const onCopy = (a: CopyWeekAction) => {
+    if (a.kind === 'prev') copyWeek(addDays(start, -7), 7, src.id)
+    else if (a.kind === 'next') { copyWeek(start, 7, src.id); setCursor(addDays(start, 7)) }
+    else copyWeek(start, a.offsetWeeks * 7, a.targetId)
+  }
+  const copyTargets = e.role === 'coach' ? e.sources().filter((x) => x.id !== src.id && (x.kind === 'coach-athlete' || x.kind === 'demo') && !!e.dbOf(x.id)) : []
 
   return (
     <div>
@@ -76,7 +85,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 px-1">
             <p className="text-sm font-bold">{doneCount}<span className="font-semibold text-muted"> / {weekSessions.length} {t('completati')}</span></p>
-            {canEdit && <button data-tour="plan-copy" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={copyPrev}><Copy size={14} />{t('Copia sett. precedente')}</button>}
+            {canEdit && <button data-tour="plan-copy" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={() => setCopyOpen(true)}><Copy size={14} />{t('Copia settimana')}</button>}
           </div>
           {weekTaper && (
             <p data-testid="plan-taper" className="flex items-center gap-2 rounded-2xl bg-warn/10 px-3 py-2 text-xs font-semibold">
@@ -158,6 +167,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       <PeriodSheet open={periodOpen} view={view} cursor={cursor} today={today} onPick={(v, d) => { setView(v); setCursor(d) }} onClose={() => setPeriodOpen(false)} />
       <ImportExportSheet open={ie} onClose={() => setIe(false)} src={src} db={db} week={start} canEdit={canEdit} />
       {sheets.node}
+      <CopyWeekSheet open={copyOpen} week={start} targets={copyTargets} onCopy={onCopy} onClose={() => setCopyOpen(false)} />
       <AddChoiceSheet open={!!choiceFor} onWorkout={() => choiceFor && sheets.openNew(choiceFor)} onGoal={() => choiceFor && newGoal(choiceFor)} onClose={() => setChoiceFor(null)} />
       <GoalsSheet open={goalsOpen} goals={db.goals ?? []} today={today} canAdd={canGoal} onAdd={() => newGoal(today)} onOpen={(g) => canGoal && setGoalEdit(g)} onClose={() => setGoalsOpen(false)} />
       <GoalEditor goal={goalEdit} by={by} onSave={saveGoal} onDelete={delGoal} onClose={() => setGoalEdit(null)} />

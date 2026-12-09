@@ -91,7 +91,7 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
       { id: 'source', target: 'source-picker', tab: 'plan', optional: true, title: t('Scegli di chi è il piano'), body: t('Con questi pulsanti passi da un gruppo o atleta all’altro, oppure al tuo piano personale.') },
       { id: 'plan-view', target: 'plan-view', tab: 'plan', title: t('Settimana e mese'), body: t('Qui vedi il periodo che stai guardando: toccalo per scegliere un’altra settimana o il mese, e usa le frecce per scorrere. Tocca un allenamento per vedere i dettagli, modificarlo, duplicarlo o eliminarlo.') },
       { id: 'plan-add', target: 'plan-add', tab: 'plan', title: t('Programma un allenamento'), body: t('Il pulsante + crea un allenamento (titolo, disciplina, orario e blocchi di riscaldamento, lavoro centrale e defaticamento) oppure un torneo, dal giorno al giorno.') },
-      { id: 'plan-copy', target: 'plan-copy', tab: 'plan', title: t('Copia la settimana precedente'), body: t('Duplica in un tocco la settimana scorsa: comodo per i cicli che si ripetono.') },
+      { id: 'plan-copy', target: 'plan-copy', tab: 'plan', title: t('Copia settimana'), body: t('Duplica la settimana scorsa in questa, questa nella prossima, o in un altro atleta o gruppo: comodo per i cicli che si ripetono.') },
       { id: 'today', target: 'today-card', tab: 'today', title: t('L’allenamento di oggi'), body: t('Vedi cosa è in programma oggi per l’atleta selezionato. Quando lo completa, trovi qui RPE, sensazioni e commento.') },
       common.sync, common.bell,
       ...install,
