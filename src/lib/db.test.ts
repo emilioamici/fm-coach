@@ -115,10 +115,12 @@ describe('segnaposto di un piano che esiste già su Drive', () => {
     }
   })
   it('una modifica locale successiva batte invece il segnaposto', async () => {
+    // il remoto nasce PRIMA della modifica: creato dopo, cadendo in un millisecondo successivo vinceva lui (test instabile)
+    const remote = mk()
     const placeholder = placeholderDb(newAthlete('Io'), 'x')
     await wait()
     const edited = updateAthlete(placeholder, { name: 'Luca' }, 'x')
-    expect(mergeDb(edited, mk()).athlete.name).toBe('Luca')
+    expect(mergeDb(edited, remote).athlete.name).toBe('Luca')
   })
 })
 
