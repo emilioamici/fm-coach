@@ -5,7 +5,7 @@ import { extractSheets } from '../lib/sheetsIO'
 import { buildImportPrompt } from '../lib/aiPrompt'
 import { copyText, downloadJSON, readFileText } from '../lib/files'
 import { buildAttendancePdf } from '../lib/attendancePdf'
-import { loadLogoDataUrl } from '../lib/logo'
+import { loadCoachMascotDataUrl, loadLogoDataUrl, loadPdfTheme } from '../lib/logo'
 import { buildPlanPdf, planPdfFileName, sessionsForPdf } from '../lib/planPdf'
 import { usePdfExport } from '../lib/usePdfExport'
 import { addDays, todayISO, weekStart } from '../lib/dates'
@@ -239,7 +239,8 @@ export function ImportExportSheet({
   const runPdf = (key: 'plan' | 'attendance') => {
     if (!currentDb) return
     void pdf.make(key, async () => {
-      const opts = { ...pdfRange, withFeedback: pdfFb, logoDataUrl: await loadLogoDataUrl() }
+      const [logoDataUrl, mascotDataUrl, theme] = await Promise.all([loadLogoDataUrl(), loadCoachMascotDataUrl(), loadPdfTheme()])
+      const opts = { ...pdfRange, withFeedback: pdfFb, logoDataUrl, mascotDataUrl, theme, coachName: e.role === 'coach' ? e.registry.coachName || e.profileName : undefined }
       const scope = pdfScope === 'week' ? `-${exportWeek}` : ''
       return key === 'attendance'
         ? { blob: await buildAttendancePdf(currentDb, opts), name: planPdfFileName(currentDb, `presenze${scope}`) }
