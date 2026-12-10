@@ -2,7 +2,12 @@ import { t, locale } from '../i18n'
 import type { TrainingPlanDatabase } from '../types'
 import { addMonths, fmtDay, monthStart } from './dates'
 
-/** Una lezione conta se è svolta (completata o parziale): le pianificate, le saltate e quelle future non si fatturano. */
+/** «N sessioni private» (atleti individuali) o «N sessioni» (gruppi). */
+export const countLabel = (n: number, group = false) => group
+  ? (n === 1 ? t('1 sessione') : t('{n} sessioni', { n }))
+  : (n === 1 ? t('1 sessione privata') : t('{n} sessioni private', { n }))
+
+/** Una sessione conta se è svolta (completata o parziale): le pianificate, le saltate e quelle future non si fatturano. */
 export interface MonthRecap { month: string; dates: string[]; lessons: number; rate?: number; total?: number }
 
 export const monthRecap = (db: TrainingPlanDatabase, month: string, rate?: number): MonthRecap => {
@@ -13,14 +18,14 @@ export const monthRecap = (db: TrainingPlanDatabase, month: string, rate?: numbe
 
 export const fmtMoney = (n: number) => new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR' }).format(n)
 
-/** Messaggio da mandare all'atleta (WhatsApp, SMS, email): lezioni del mese, totale e scadenza (entro il 10 del mese dopo). */
-export const recapText = (name: string, r: MonthRecap, coachName?: string): string => {
+/** Messaggio da mandare all'atleta (WhatsApp, SMS, email): sessioni del mese, totale e scadenza (entro il 10 del mese dopo). */
+export const recapText = (name: string, r: MonthRecap, coachName?: string, group = false): string => {
   const month = fmtDay(r.month, { month: 'long', year: 'numeric' })
   const due = fmtDay(addMonths(r.month, 1).slice(0, 8) + '10', { day: 'numeric', month: 'long' })
   const lines = [t('Riepilogo di {month} · {name}', { month, name })]
-  if (r.lessons === 0) lines.push(t('Nessuna lezione nel mese.'))
+  if (r.lessons === 0) lines.push(group ? t('Nessuna sessione nel mese.') : t('Nessuna sessione privata nel mese.'))
   else {
-    lines.push((r.lessons === 1 ? t('1 lezione') : t('{n} lezioni', { n: r.lessons })) + ':')
+    lines.push(countLabel(r.lessons, group) + ':')
     lines.push(r.dates.map((d) => fmtDay(d, { day: 'numeric', month: 'short' })).join(', '))
     if (r.total !== undefined && r.rate !== undefined) {
       lines.push('', `${r.lessons} × ${fmtMoney(r.rate)} = ${fmtMoney(r.total)}`)
