@@ -363,22 +363,36 @@ export async function buildPlanPdf(db: TrainingPlanDatabase, opts: PlanPdfOption
     }
     return out
   }
+  // legenda dei colori delle discipline della settimana: a destra dei totali (mai sopra il testo), va a capo se non sta in una riga
+  const legendRows = (list: WorkoutSession[]) => {
+    const textW = Math.max(width(t('Volume totale').toUpperCase(), 8, true), ...summaryLines(list).map((l, i) => width(l, 9, i === 0)))
+    const x0 = M + 3 + textW + 8, x1 = W - M - 3
+    const rows: { d: Discipline; lab: string; x: number }[][] = [[]]
+    let lx = x0
+    for (const d of [...new Set(list.map((s) => s.discipline))]) {
+      const lab = t(infoOf(d).label)
+      const w = width(lab, 7) + 3.4
+      if (lx + w > x1 && rows[rows.length - 1]!.length) { rows.push([]); lx = x0 }
+      rows[rows.length - 1]!.push({ d, lab, x: lx })
+      lx += w + 4.5
+    }
+    return rows.filter((r) => r.length)
+  }
+  const LEGEND_LH = 4
+  const summaryHeight = (list: WorkoutSession[]) => Math.max(6 + summaryLines(list).length * lineH(9), 2 + legendRows(list).length * LEGEND_LH) + 2
   const drawSummary = (yy: number, list: WorkoutSession[]) => {
     const lines = summaryLines(list)
-    const h = 6 + lines.length * lineH(9) + 2
+    const h = summaryHeight(list)
     stroke(LINE, 0.3); doc.rect(M, yy, CW, h, 'S')
     txt(t('Volume totale').toUpperCase(), M + 3, yy + 2, { fs: 8, bold: true, color: HEAD })
     lines.forEach((l, i) => txt(l, M + 3, yy + 6 + i * lineH(9), { fs: 9, bold: i === 0 }))
-    // legenda dei colori delle discipline della settimana
-    const used = [...new Set(list.map((s) => s.discipline))]
-    let lx = W - M - 3
-    for (const d of used.reverse()) {
-      const lab = t(infoOf(d).label)
-      const w = width(lab, 7) + 4.5
-      lx -= w
-      fill(hexRgb(hexOf(d))); doc.rect(lx, yy + 2.6, 2.4, 2.4, 'F')
-      txt(lab, lx + 3.4, yy + 2.1, { fs: 7, color: MUTED })
-      lx -= 2.5
+    let ly = yy + 2.1
+    for (const row of legendRows(list)) {
+      for (const it of row) {
+        fill(hexRgb(hexOf(it.d))); doc.rect(it.x, ly + 0.2, 2.4, 2.4, 'F')
+        txt(it.lab, it.x + 3.4, ly, { fs: 7, color: MUTED })
+      }
+      ly += LEGEND_LH
     }
     return h
   }
@@ -402,7 +416,7 @@ export async function buildPlanPdf(db: TrainingPlanDatabase, opts: PlanPdfOption
     let y = tableHead(TOP)
     const dates = single ? [w.sessions[0]!.date] : Array.from({ length: 7 }, (_, k) => addDays(w.start, k))
     // la settimana sta in una pagina: se serve il testo si rimpicciolisce (fino al 70%), poi si va a capo pagina
-    const room = LIMIT - y - (single ? 0 : 6 + summaryLines(w.sessions).length * lineH(9) + 2 + 4)
+    const room = LIMIT - y - (single ? 0 : summaryHeight(w.sessions) + 4)
     const weekH = () => dates.reduce((n, d) => n + (w.sessions.filter((s) => s.date === d).flatMap(rowsOf).reduce((m, r) => m + r.h, 0) || EMPTY_H()), 0)
     for (const k of [1, 0.93, 0.86, 0.8, 0.75, 0.7]) { setScale(k); if (weekH() <= room) break }
     dates.forEach((date, di) => {
@@ -424,7 +438,7 @@ export async function buildPlanPdf(db: TrainingPlanDatabase, opts: PlanPdfOption
       } while (rest.length)
     })
     if (!single) {
-      const need = 6 + summaryLines(w.sessions).length * lineH(9) + 2 + 4
+      const need = summaryHeight(w.sessions) + 4
       if (y + need > LIMIT) { doc.addPage(); pageHeader(label, value); y = TOP }
       drawSummary(y + 4, w.sessions)
     }
