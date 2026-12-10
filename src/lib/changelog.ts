@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.45',
+    date: '2026-12-10',
+    title: { it: 'Pubblicazione più affidabile', en: 'More reliable publishing' },
+    items: [
+      { it: 'Corretto un controllo automatico che a volte falliva per caso e bloccava la pubblicazione degli aggiornamenti.', en: 'Fixed an automatic check that sometimes failed at random and blocked updates from being published.' },
+    ],
+  },
+  {
     version: '1.0.43',
     date: '2026-12-10',
     title: { it: 'PDF: una settimana per pagina, anche con il tema Junior', en: 'PDF: one week per page, also with the Junior theme' },
