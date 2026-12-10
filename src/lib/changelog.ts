@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.43',
+    date: '2026-12-10',
+    title: { it: 'PDF: una settimana per pagina, anche con il tema Junior', en: 'PDF: one week per page, also with the Junior theme' },
+    items: [
+      { it: 'Il PDF del piano è una tabella settimanale, una settimana per foglio: giorno, focus, esercizi, serie × rip, target/carico, durata/recupero. Ogni esercizio ha i suoi valori sulla stessa riga.', en: 'The plan PDF is a weekly table, one week per page: day, focus, exercises, sets × reps, target/load, duration/rest. Each exercise has its values on the same row.' },
+      { it: 'Restano i colori delle discipline; in testa la mascotte del coach e il suo nome, in fondo il volume della settimana. Le schede di forza collegate si stampano con i loro esercizi.', en: 'Discipline colours stay; the coach mascot and name are at the top, the week’s volume at the bottom. Linked strength sheets are printed with their exercises.' },
+      { it: 'Con il tema Junior Tennis Perugia attivo nelle impostazioni, il PDF ha i colori del club e il logo Junior in alto a sinistra.', en: 'With the Junior Tennis Perugia theme on in settings, the PDF uses the club colours with the Junior logo at the top left.' },
+    ],
+  },
+  {
     version: '1.0.42',
     date: '2026-12-09',
     title: { it: 'Tornei, recuperi, ricerca e import delle schede', en: 'Tournaments, make-ups, search and sheet import' },
