@@ -13,15 +13,16 @@ const db = () => {
 
 describe('riepilogo mensile', () => {
   beforeAll(() => setLangPref('it'))
-  it('conta solo le lezioni svolte del mese', () => {
+  it('conta solo le sessioni svolte del mese', () => {
     const r = monthRecap(db(), '2027-01-15', 30)
     expect(r.dates).toEqual(['2027-01-05', '2027-01-12']); expect(r.lessons).toBe(2); expect(r.total).toBe(60)
   })
   it('senza tariffa non c’è il totale', () => { expect(monthRecap(db(), '2027-01-01').total).toBeUndefined() })
-  it('testo: lezioni, totale e scadenza il 10 del mese dopo', () => {
+  it('testo: sessioni private, totale e scadenza il 10 del mese dopo', () => {
     const txt = recapText('Giulia', monthRecap(db(), '2027-01-01', 30), 'Coach Fra')
-    expect(txt).toMatch(/Giulia/); expect(txt).toMatch(/2 lezioni/); expect(txt).toMatch(/2 × .*30.* = .*60/); expect(txt).toMatch(/10 febbraio/); expect(txt).toMatch(/— Coach Fra/)
-    expect(recapText('G', monthRecap(db(), '2027-03-01', 30))).toMatch(/Nessuna lezione/)
+    expect(txt).toMatch(/Giulia/); expect(txt).toMatch(/2 sessioni private/); expect(txt).toMatch(/2 × .*30.* = .*60/); expect(txt).toMatch(/10 febbraio/); expect(txt).toMatch(/— Coach Fra/)
+    expect(recapText('G', monthRecap(db(), '2027-03-01', 30))).toMatch(/Nessuna sessione privata/)
+    expect(recapText('Gruppo', monthRecap(db(), '2027-01-01'), '', true)).toMatch(/^2 sessioni:$/m)
   })
 })
 

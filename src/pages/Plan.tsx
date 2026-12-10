@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus } from 'lucide-react'
+import { ArrowUpDown, BatteryLow, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus, Search, Trophy } from 'lucide-react'
 import { m } from 'framer-motion'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
@@ -7,10 +7,15 @@ import { ImportExportSheet } from '../components/ImportExport'
 import { WorkoutRow } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
 import { PeriodSheet } from '../components/PeriodSheet'
+import { SearchSheet } from '../components/SearchSheet'
+import { CopyWeekSheet, type CopyWeekAction } from '../components/CopyWeekSheet'
+import { AddChoiceSheet, GoalEditor, GoalsSheet } from '../components/GoalEditor'
+import { goalDayLabel } from '../lib/goals'
+import type { Goal } from '../types'
 import { Badge, EmptyState, Fixed, PageHeader } from '../components/ui'
 import { DISCIPLINES } from '../lib/disciplines'
 import { addDays, addMonths, fmtDay, fmtMonth, fmtWeekRange, monthGrid, monthStart, todayISO, weekDays, weekStart } from '../lib/dates'
-import { duplicateSession, upsertSession } from '../lib/db'
+import { blankGoal, copySessions, dropGoal, goalsIn, putGoal, taperFor, upsertSession } from '../lib/db'
 
 export default function Plan({ initialDate }: { initialDate: string | null }) {
   const { e, src, db, canEdit, canLog, members } = useActive()
@@ -22,26 +27,50 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const [periodOpen, setPeriodOpen] = useState(false)
   // giorni aperti/chiusi a mano: di base quelli passati sono chiusi
   const [dayOpen, setDayOpen] = useState<Record<string, boolean>>({})
+  const [choiceFor, setChoiceFor] = useState<string | null>(null) // giorno del «+»: Allenamento o Torneo
+  const [goalEdit, setGoalEdit] = useState<Goal | null>(null)
+  const [goalsOpen, setGoalsOpen] = useState(false)
+  const [copyOpen, setCopyOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   if (!src || !db) return <PageHeader title={t('Piano')} />
 
   const start = weekStart(cursor)
   const days = weekDays(start)
   const weekSessions = db.sessions.filter((s) => s.date >= start && s.date <= addDays(start, 6))
+  const weekTaper = days.filter((d) => d >= today).map((d) => (goalsIn(db, d).length ? null : taperFor(db, d))).find(Boolean) ?? null
   const doneCount = weekSessions.filter((s) => s.status === 'done' || s.status === 'partial').length
 
+  // i tornei li aggiungono e modificano sia il coach sia l'atleta
+  const canGoal = canEdit || canLog
+  const by = src.kind === 'linked' ? 'athlete' : e.role
+  const newGoal = (d: string) => setGoalEdit(blankGoal(d, by))
+  const add = (d: string) => (canEdit ? setChoiceFor(d) : newGoal(d))
+  const saveGoal = (g: Goal) => { e.mutate(src.id, (x) => putGoal(x, g, e.by())); e.announce(src.id, { type: 'plan', title: g.title }); e.notify(t('Torneo salvato')) }
+  const delGoal = (g: Goal) => { e.mutate(src.id, (x) => dropGoal(x, g.id, e.by())); e.announce(src.id, { type: 'plan' }) }
   const move = (dir: -1 | 1) => setCursor(view === 'week' ? addDays(cursor, 7 * dir) : addMonths(cursor, dir))
-  const copyPrev = () => {
-    const prev = db.sessions.filter((s) => s.date >= addDays(start, -7) && s.date <= addDays(start, -1))
-    if (!prev.length) { e.notify(t('La settimana precedente è vuota'), 'info'); return }
-    e.mutate(src.id, (d) => prev.reduce((acc, s) => upsertSession(acc, duplicateSession(s, addDays(s.date, 7)), e.by()), d))
-    e.announce(src.id, { type: 'plan' })
-    e.notify(t('Copiate {n} sessioni dalla settimana precedente', { n: prev.length }))
+  /** copia gli allenamenti di [from, from+6] spostandoli di `days` giorni, nel piano `to` */
+  const copyWeek = (from: string, days: number, toId: string) => {
+    const list = db.sessions.filter((s) => s.date >= from && s.date <= addDays(from, 6))
+    if (!list.length) { e.notify(t('La settimana è vuota'), 'info'); return }
+    e.mutate(toId, (d) => copySessions(list, days, toId === src.id).reduce((acc, s) => upsertSession(acc, s, e.by()), d))
+    e.announce(toId, { type: 'plan' })
+    e.notify(list.length === 1 ? t('Copiato 1 allenamento') : t('Copiati {n} allenamenti', { n: list.length }))
   }
+  const onCopy = (a: CopyWeekAction) => {
+    if (a.kind === 'prev') copyWeek(addDays(start, -7), 7, src.id)
+    else if (a.kind === 'next') { copyWeek(start, 7, src.id); setCursor(addDays(start, 7)) }
+    else copyWeek(start, a.offsetWeeks * 7, a.targetId)
+  }
+  const copyTargets = e.role === 'coach' ? e.sources().filter((x) => x.id !== src.id && (x.kind === 'coach-athlete' || x.kind === 'demo') && !!e.dbOf(x.id)) : []
 
   return (
     <div>
       <PageHeader title={t('Piano')} sub={view === 'week' ? fmtWeekRange(start) : fmtMonth(cursor)}
-        action={<button className="icon-btn" onClick={() => setIe(true)} aria-label={t('Importa / Esporta')}><ArrowUpDown size={18} /></button>} />
+        action={<div className="flex items-center gap-2">
+          <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label={t('Cerca negli allenamenti')}><Search size={18} /></button>
+          <button className="icon-btn" onClick={() => setGoalsOpen(true)} aria-label={t('Tornei')}><Trophy size={18} /></button>
+          <button className="icon-btn" onClick={() => setIe(true)} aria-label={t('Importa / Esporta')}><ArrowUpDown size={18} /></button>
+        </div>} />
       <SourcePicker />
 
       <div className="mb-2">
@@ -59,11 +88,19 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 px-1">
             <p className="text-sm font-bold">{doneCount}<span className="font-semibold text-muted"> / {weekSessions.length} {t('completati')}</span></p>
-            {canEdit && <button data-tour="plan-copy" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={copyPrev}><Copy size={14} />{t('Copia sett. precedente')}</button>}
+            {canEdit && <button data-tour="plan-copy" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={() => setCopyOpen(true)}><Copy size={14} />{t('Copia settimana')}</button>}
           </div>
+          {weekTaper && (
+            <p data-testid="plan-taper" className="flex items-center gap-2 rounded-2xl bg-warn/10 px-3 py-2 text-xs font-semibold">
+              <BatteryLow size={16} className="shrink-0 text-warn" />
+              {t('Settimana di scarico: {name} inizia {date}', { name: weekTaper.goal.title, date: fmtDay(weekTaper.goal.startDate, { weekday: 'short', day: 'numeric', month: 'short' }) })}
+            </p>
+          )}
           <div className="card overflow-hidden">
             {days.map((d) => {
               const ss = db.sessions.filter((s) => s.date === d)
+              const gs = goalsIn(db, d)
+              const taper = gs.length || d < today ? null : taperFor(db, d)
               const past = d < today
               const open = dayOpen[d] ?? !past
               const doneN = ss.filter((s) => s.status === 'done' || s.status === 'partial').length
@@ -78,16 +115,23 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
                       <button type="button" className={`flex min-h-8 min-w-0 flex-1 items-center gap-1 text-left text-xs font-bold capitalize ${d === today ? 'text-brand' : ''}`} aria-expanded={open}
                         onClick={() => setDayOpen((o) => ({ ...o, [d]: !open }))} aria-label={`${open ? t('Comprimi') : t('Espandi')}: ${fmtDay(d)}`}>
                         <ChevronDown size={14} className={`shrink-0 text-muted transition-transform ${open ? '' : '-rotate-90'}`} />
-                        <span className="truncate">{label}</span>
+                        <span className="truncate">{label}</span>{taper && <BatteryLow size={14} className="shrink-0 text-warn" aria-label={t('Settimana di scarico')} />}
                       </button>
                     ) : (
                       <h3 className={`min-w-0 flex-1 truncate py-1 pl-[18px] text-xs font-bold capitalize ${d === today ? 'text-brand' : ''}`}>
-                        {label}<span className="ml-2 font-medium normal-case text-muted">{t('Riposo')}</span>
+                        {label}{taper && <BatteryLow size={14} className="ml-1 inline align-[-2px] text-warn" aria-label={t('Settimana di scarico')} />}{!gs.length && <span className="ml-2 font-medium normal-case text-muted">{t('Riposo')}</span>}
                       </h3>
                     )}
                     {ss.length > 0 && <Badge className={`shrink-0 !text-[11px] ${tone}`}>{badge}</Badge>}
                     {canEdit && <button className="icon-btn !min-h-7 !min-w-7 !p-1" onClick={() => sheets.openNew(d)} aria-label={t('Aggiungi allenamento')}><Plus size={15} /></button>}
                   </div>
+                  {gs.map((g) => (
+                    <button key={g.id} data-testid="plan-goal" className="flex w-full items-center gap-2 border-t border-line/40 bg-warn/10 px-3 py-2 text-left text-sm" onClick={() => setGoalEdit(g)} disabled={!canGoal}>
+                      <Trophy size={16} className="shrink-0 text-warn" />
+                      <span className="min-w-0 flex-1 truncate font-bold">{g.title}</span>
+                      <span className="shrink-0 text-xs text-muted">{goalDayLabel(g, d)}</span>
+                    </button>
+                  ))}
                   {open && ss.length > 0 && <div className="divide-y divide-line/60">{ss.map((s) => <WorkoutRow key={s.id} flat hideStatus={ss.length === 1} s={s} groupMembers={members} onClick={() => sheets.openDetail(s)} />)}</div>}
                 </section>
               )
@@ -103,11 +147,12 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
           <m.div key={monthStart(cursor)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-7 gap-1">
             {monthGrid(cursor).map((d) => {
               const ss = db.sessions.filter((s) => s.date === d)
+              const inGoal = goalsIn(db, d).length > 0
               const inMonth = d.slice(0, 7) === cursor.slice(0, 7)
               return (
                 <button key={d} onClick={() => { setCursor(d); setView('week') }} aria-label={fmtDay(d)}
-                  className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold transition-transform active:scale-90 ${d === today ? 'bg-brand/10 text-brand' : inMonth ? '' : 'text-muted/60'}`}>
-                  {Number(d.slice(8))}
+                  className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold transition-transform active:scale-90 ${d === today ? 'bg-brand/10 text-brand' : inGoal ? 'bg-warn/15' : ''} ${inMonth ? '' : 'text-muted/60'}`}>
+                  <span className="flex items-center gap-0.5">{inGoal && <Trophy size={10} className="text-warn" aria-label={t('Torneo')} />}{Number(d.slice(8))}</span>
                   <span className="flex h-2 gap-0.5">{ss.slice(0, 3).map((s) => <span key={s.id} className={`h-1.5 w-1.5 rounded-full ${DISCIPLINES[s.discipline].dot}`} />)}</span>
                 </button>
               )
@@ -116,15 +161,21 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
         </div>
       )}
 
-      {canEdit && (
-        <Fixed><m.button data-tour="plan-add" whileTap={{ scale: 0.9 }} onClick={() => sheets.openNew(cursor.slice(0, 7) === today.slice(0, 7) && view === 'month' ? today : view === 'week' ? (weekDays(start).includes(today) ? today : start) : cursor)}
-          className="fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-onbrand md:right-10" style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))', boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(var(--brand) / 0.7)' }} aria-label={t('Nuovo allenamento')}>
+      {canGoal && (
+        <Fixed><m.button data-tour="plan-add" whileTap={{ scale: 0.9 }} onClick={() => add(cursor.slice(0, 7) === today.slice(0, 7) && view === 'month' ? today : view === 'week' ? (weekDays(start).includes(today) ? today : start) : cursor)}
+          className="fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-onbrand md:right-10" style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))', boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(var(--brand) / 0.7)' }} aria-label={canEdit ? t('Aggiungi') : t('Nuovo torneo')}>
           <Plus size={26} />
         </m.button></Fixed>
       )}
       <PeriodSheet open={periodOpen} view={view} cursor={cursor} today={today} onPick={(v, d) => { setView(v); setCursor(d) }} onClose={() => setPeriodOpen(false)} />
       <ImportExportSheet open={ie} onClose={() => setIe(false)} src={src} db={db} week={start} canEdit={canEdit} />
       {sheets.node}
+      <SearchSheet open={searchOpen} current={src} onClose={() => setSearchOpen(false)}
+        onPick={(h) => { setSearchOpen(false); if (h.sourceId !== src.id) e.setActive(h.sourceId); setView('week'); setCursor(h.s.date); setDayOpen((o) => ({ ...o, [h.s.date]: true })); sheets.openDetail(h.s) }} />
+      <CopyWeekSheet open={copyOpen} week={start} targets={copyTargets} onCopy={onCopy} onClose={() => setCopyOpen(false)} />
+      <AddChoiceSheet open={!!choiceFor} onWorkout={() => choiceFor && sheets.openNew(choiceFor)} onGoal={() => choiceFor && newGoal(choiceFor)} onClose={() => setChoiceFor(null)} />
+      <GoalsSheet open={goalsOpen} goals={db.goals ?? []} today={today} canAdd={canGoal} onAdd={() => newGoal(today)} onOpen={(g) => canGoal && setGoalEdit(g)} onClose={() => setGoalsOpen(false)} />
+      <GoalEditor goal={goalEdit} by={by} onSave={saveGoal} onDelete={delGoal} onClose={() => setGoalEdit(null)} />
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { slug, uid } from '../lib/ids'
 import { nowISO } from '../lib/dates'
 import { addNotification } from '../lib/notifications'
 import { diffNotifications } from '../lib/notifyDiff'
+import type { GroupPlan } from '../lib/makeups'
 import { sampleDb } from '../lib/sample'
 import { moveInOrder, orderSources, withMainFirst } from '../lib/planOrder'
 import * as drive from '../services/googleDriveService'
@@ -160,6 +161,11 @@ export class Engine {
   /** Imposta l'ordine dei piani (primo = principale); mantiene la posizione degli altri ruoli. */
   setPlanOrder(ids: string[]) { this.planOrder = [...ids, ...this.planOrder.filter((x) => !ids.includes(x))]; this.persistOrder(); this.emit() }
   movePlan(id: string, dir: -1 | 1) { this.setPlanOrder(moveInOrder(this.sources().map((s) => s.id), id, dir)) }
+  /** Gruppi del coach (con allievi) e i loro piani: servono per i recuperi tra gruppi. */
+  groupPlans = (): GroupPlan[] => this.role !== 'coach' ? [] : this.sources().filter((x) => x.kind === 'coach-athlete' || x.kind === 'demo').flatMap((x) => {
+    const db = this.dbOf(x.id)
+    return db && db.athlete.targetKind === 'group' && (db.athlete.members?.length ?? 0) > 0 ? [{ id: x.id, name: db.athlete.name, db }] : []
+  })
   activeDb = () => { const a = this.active(); return a ? this.dbOf(a.id) : null }
   dbOf = (id: string) => this.rt.get(id)?.db ?? null
   statusOf = (id: string) => {

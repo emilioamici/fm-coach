@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { CalendarOff, Check, ChevronDown, Plus, Timer } from 'lucide-react'
+import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Timer, Trophy } from 'lucide-react'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
 import { AttendanceBox, BlockList, FeedbackSummary, SheetChooser, SheetRef } from '../components/Workout'
 import { useWorkoutSheets } from '../components/WorkoutSheets'
+import { MakeupBox } from '../components/MakeupBox'
 import { Badge, EmptyState, PageHeader } from '../components/ui'
 import { DISCIPLINES, STATUS_BADGE, STATUS_LABEL, timerBlocksOf } from '../lib/disciplines'
 import { addDays, fmtDay, fmtLong, todayISO, weekDays, weekStart } from '../lib/dates'
-import { setAttendance, setChosenSheet } from '../lib/db'
+import { nextGoal, setAttendance, setMakeups, setChosenSheet, taperFor } from '../lib/db'
+import { goalDayLabel, goalDetails, goalRange } from '../lib/goals'
 import type { WorkoutSession } from '../types'
 
 const CLOSED_KEY = 'trainer:today_closed'
@@ -29,6 +31,8 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
   const upcoming = db.sessions.filter((s) => s.date > today && s.status === 'planned').sort((a, b) => a.date.localeCompare(b.date))[0]
   const week = weekDays(weekStart(today))
   const isCoachView = role === 'coach' && src.kind !== 'personal'
+  const goal = nextGoal(db, today)
+  const taper = taperFor(db, today)
 
   const Card = ({ s }: { s: WorkoutSession }) => {
     const d = DISCIPLINES[s.discipline]
@@ -60,6 +64,9 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
             }}
           />
         )}
+        {groupMembers.length > 0 && (
+          <MakeupBox srcId={src.id} s={s} canEdit={canEdit} onChange={(m) => e.mutate(src.id, (d) => setMakeups(d, s.id, m, e.by()))} />
+        )}
         {s.coachNotes && <p className="rounded-xl bg-brand/10 px-3 py-2 text-sm"><span className="font-semibold text-brand">{t('Note del coach')}: </span>{s.coachNotes}</p>}
         <BlockList blocks={s.blocks} onTimer={canLog || canEdit ? (ids) => sheets.openTimer(s, ids) : undefined} />
         {s.discipline === 'strength' && !s.sheet && canLog && (db.strengthSheets?.length ?? 0) > 0 && <SheetChooser s={s} sheets={db.strengthSheets!} onChoose={(x, slot) => e.mutate(src.id, (d) => setChosenSheet(d, x.id, slot, e.by()))} />}
@@ -81,6 +88,20 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
       <PageHeader title={t('Oggi')} sub={isCoachView ? `${db.athlete.name} · ${fmtLong(today)}` : fmtLong(today)}
         action={<button className="btn btn-soft !py-2 !text-xs" onClick={() => sheets.openQuickTimer()}><Timer size={15} />{t('Timer rapido')}</button>} />
       <SourcePicker />
+
+      {goal && (
+        <button data-testid="today-goal" className="card mb-2 flex w-full items-center gap-3 p-3 text-left" onClick={() => onGoPlan(goal.days ? goal.goal.startDate : today)}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warn/20 text-warn"><Trophy size={20} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold text-muted">
+              {goal.days === 0 ? [t('Torneo in corso'), goalDayLabel(goal.goal, today)].filter(Boolean).join(' · ') : goal.days === 1 ? t('Torneo domani') : t('Torneo tra {n} giorni', { n: goal.days })}
+            </span>
+            <span className="block truncate font-bold">{goal.goal.title}</span>
+            <span className="block truncate text-xs text-muted">{[goalRange(goal.goal), goalDetails(goal.goal)].filter(Boolean).join(' · ')}</span>
+          </span>
+          {taper && <BatteryLow size={18} className="shrink-0 text-warn" aria-label={t('Settimana di scarico')} />}
+        </button>
+      )}
 
       <div className="space-y-2">
         {list.length ? list.map((s) => <Card key={s.id} s={s} />) : (

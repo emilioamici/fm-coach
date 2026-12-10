@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
-import { blankSession, duplicateSession, putSheet, removeSession, setAttendance, setChosenSheet, setLog, upsertSession } from '../lib/db'
+import { blankSession, duplicateSession, putSheet, removeSession, setAttendance, setChosenSheet, setMakeups, setLog, upsertSession } from '../lib/db'
 import { timerBlocksOf } from '../lib/disciplines'
 import { addDays } from '../lib/dates'
 import type { Source, TrainingPlanDatabase, UserRole, WorkoutSession } from '../types'
@@ -72,6 +72,8 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
               e.mutate(src.id, (d) => setAttendance(d, detail.id, attendance, e.by()))
             }
           }}
+          srcId={src?.id}
+          onMakeupsChange={(m) => { if (src && detail) e.mutate(src.id, (d) => setMakeups(d, detail.id, m, e.by())) }}
           onEdit={(s) => { setDetailId(null); setEditing(s) }}
           onFeedback={(s) => { setDetailId(null); setFbMin(undefined); setFbId(s.id) }}
           share={share}

@@ -81,7 +81,11 @@ export interface WorkoutSession {
   updatedAt: string
   // Registro presenze per gruppi scuola tennis:
   attendance?: string[]
+  /** recuperi: allievi di altri gruppi che recuperano qui una lezione persa (from = id del piano del loro gruppo) */
+  makeups?: Makeup[]
 }
+
+export interface Makeup { name: string; from: string }
 
 export interface ScheduleSlot {
   id: string
@@ -131,6 +135,29 @@ export interface Measurement {
   updatedAt: string
 }
 
+/** Superficie del campo di un torneo. */
+export type Surface = 'clay' | 'hard' | 'grass' | 'carpet' | 'indoor'
+/** Turno raggiunto in un torneo. */
+export type GoalResult = 'quali' | 'r1' | 'r2' | 'r3' | 'r16' | 'qf' | 'sf' | 'f' | 'w'
+
+/** Obiettivo dell'atleta (per ora solo il torneo): un intervallo di date da–a, fuori dagli allenamenti (non si conta né si fattura). */
+export interface Goal {
+  id: string
+  kind: 'tournament'
+  title: string
+  startDate: string // AAAA-MM-GG
+  endDate: string // AAAA-MM-GG, uguale o dopo startDate
+  category?: string // es. «Under 14», «3ª categoria»
+  surface?: Surface
+  place?: string
+  result?: GoalResult
+  /** mostra il suggerimento di scarico nei 7 giorni prima */
+  taper?: boolean
+  notes: string
+  createdBy: UserRole
+  updatedAt: string
+}
+
 export interface TrainingPlanDatabase {
   schemaVersion: number
   meta: DbMeta
@@ -140,6 +167,8 @@ export interface TrainingPlanDatabase {
   measurements?: Measurement[]
   /** schede di forza condivise dal coach (facoltativo: i client più vecchi lo ignorano) */
   strengthSheets?: StrengthSheet[]
+  /** obiettivi/tornei (facoltativo: i client più vecchi lo ignorano) */
+  goals?: Goal[]
   deleted: Record<string, string> // lapidi: id → data di eliminazione
 }
 

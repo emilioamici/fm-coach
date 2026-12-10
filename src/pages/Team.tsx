@@ -8,6 +8,7 @@ import {
   Plus,
   ReceiptText,
   Settings,
+  Trophy,
   Users,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -15,6 +16,7 @@ import { focusText } from '../lib/labels'
 import { ManageAthleteSheet, NewAthleteSheet } from '../components/AthleteSheets'
 import { GroupDetailSheet, MemberHistorySheet } from '../components/GroupHistorySheets'
 import { RecapSheet } from '../components/RecapSheet'
+import { goalDetails, goalRange, RESULT_LABEL } from '../lib/goals'
 import { ImportExportSheet } from '../components/ImportExport'
 import { MeasurementsPanel } from '../components/MeasurementsPanel'
 import { SourcePicker, SyncBadge, useActive } from '../components/common'
@@ -359,6 +361,8 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
 }
 
 // ================= Athlete (Progressi) =================
+/** Valore del grafico: al massimo un decimale (niente 1.4833333…). */
+const fmtVal = (v: number) => String(Math.round(v * 10) / 10)
 const BarChart = ({
   data,
   label,
@@ -377,15 +381,15 @@ const BarChart = ({
         {data.map((d, i) => {
           const h = Math.round((d.v / max) * 100)
           return (
-            <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <span className="text-[10px] text-muted">
-                {d.v ? `${d.v}${unit}` : ''}
+            <div key={i} className="flex min-w-0 flex-1 basis-0 flex-col items-center gap-1">
+              <span className="max-w-full truncate whitespace-nowrap text-[10px] text-muted">
+                {d.v ? `${fmtVal(d.v)}${unit}` : ''}
               </span>
               <div className="flex h-20 w-full items-end justify-center rounded-lg bg-line/40">
                 <div
                   className="w-full rounded-lg bg-gradient-to-t from-brand to-sky-400 transition-all shadow-sm"
                   style={{ height: `${Math.max(h, 4)}%` }}
-                  title={`${d.label}: ${d.v}${unit}`}
+                  title={`${d.label}: ${fmtVal(d.v)}${unit}`}
                 />
               </div>
               <span className="truncate text-[10px] text-muted">{d.label}</span>
@@ -417,12 +421,11 @@ function Progress() {
     .map((s) => ({ v: s.feedback!.rpe!, label: String(Number(s.date.slice(8))) }))
   const mon = weekStart(today)
   const weeks = Array.from({ length: 6 }, (_, i) => addDays(mon, (i - 5) * 7)).map((w) => ({
-    v:
-      periodStats(db.sessions.filter((s) => s.date >= w && s.date <= addDays(w, 6))).minutes /
-      60,
+    v: Math.round((periodStats(db.sessions.filter((s) => s.date >= w && s.date <= addDays(w, 6))).minutes / 60) * 10) / 10,
     label: fmtDay(w, { day: 'numeric', month: 'numeric' }),
   }))
   const history = [...logged].reverse().slice(0, 15)
+  const played = (db.goals ?? []).filter((g) => g.startDate <= today).reverse().slice(0, 6)
   const Stat = ({ v, l }: { v: string; l: string }) => (
     <div className="rounded-2xl bg-bg p-3">
       <p className="text-2xl font-extrabold">{v}</p>
@@ -462,6 +465,19 @@ function Progress() {
           <h3 className="mb-2 font-bold">{t('Ore a settimana (ultime 6)')}</h3>
           <BarChart data={weeks} label={t('Ore a settimana')} unit=" h" />
         </section>
+        {played.length > 0 && (
+          <section className="card p-4" data-testid="progress-goals">
+            <h3 className="mb-2 flex items-center gap-2 font-bold"><Trophy size={16} className="text-warn" />{t('Tornei giocati')}</h3>
+            <ul className="divide-y divide-line/60">
+              {played.map((g) => (
+                <li key={g.id} className="flex items-center gap-2 py-2 text-sm">
+                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{g.title}</span><span className="block truncate text-xs text-muted">{[goalRange(g), goalDetails(g)].filter(Boolean).join(' · ')}</span></span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${g.result ? 'bg-inc/15 text-inc' : 'bg-line/60 text-muted'}`}>{g.result ? t(RESULT_LABEL[g.result]) : '–'}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className="card p-4">
           <h3 className="mb-2 font-bold">{t('Trend RPE')}</h3>
           {rpe.length ? (

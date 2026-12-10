@@ -1,0 +1,27 @@
+// E2E (demo): ricerca negli allenamenti dal Piano, anche in tutti i piani; un tocco apre l'allenamento.
+// Uso: npm run build && npx vite preview --port 4173 & poi node e2e/search.cjs
+const { chromium } = require('playwright')
+const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.exitCode = 1 }
+;(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
+  await ctx.addInitScript(() => { if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'coach'); localStorage.setItem('trainer:seenVersion', '99.0.0') })
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
+  await p.goto('http://localhost:4173/'); await p.waitForSelector('text=Oggi')
+  await p.getByRole('navigation').getByRole('button', { name: 'Piano', exact: true }).click(); await p.waitForTimeout(500)
+  await p.getByRole('button', { name: 'Cerca negli allenamenti' }).click()
+  const d = p.getByRole('dialog', { name: 'Cerca negli allenamenti' }); await d.waitFor()
+  await d.getByLabel('Cerca').fill('agilita')
+  await p.waitForTimeout(300)
+  const n = await d.getByTestId('search-hit').count()
+  ok(n >= 1, `«agilita» (senza accento) trova ${n} allenamenti`)
+  await d.getByRole('button', { name: 'Tutti i piani' }).click(); await p.waitForTimeout(300)
+  ok(await d.getByTestId('search-hit').count() >= n, 'in tutti i piani i risultati non diminuiscono')
+  await d.getByLabel('Cerca').fill('zzzqqq'); await p.waitForTimeout(200)
+  ok(await d.getByText('Nessun allenamento trovato.').count() === 1, 'nessun risultato: messaggio')
+  await d.getByLabel('Cerca').fill('agilita'); await p.waitForTimeout(300)
+  const title = (await d.getByTestId('search-hit').first().locator('span.font-bold').innerText()).trim()
+  await d.getByTestId('search-hit').first().click(); await p.waitForTimeout(700)
+  ok(await p.getByRole('dialog').filter({ hasText: title }).count() >= 1, 'il tocco apre l’allenamento: ' + title)
+  ok(errs.length === 0, 'nessun errore di pagina ' + errs.join('|'))
+  await b.close()
+})()
