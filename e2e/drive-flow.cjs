@@ -111,7 +111,7 @@ const today = new Date(); const iso = `${today.getFullYear()}-${String(today.get
   await new Promise((r) => setTimeout(r, 2000))
   ok([...files.values()].some((f) => f.owner === 'atleta@x.it' && f.name === 'training-plan-personal.json'), 'atleta: il file personale su Drive viene creato subito dopo l’accesso')
   await ap.getByRole('button', { name: /Collegati a un Coach/ }).click()
-  await ap.getByLabel('Link d’invito o codice').fill(`https://x.github.io/marziali-trainer/#join=${athleteFile.id}`)
+  await ap.getByLabel('Link d’invito o codice').fill(`https://x.github.io/fm-coach/#join=${athleteFile.id}`)
   await ap.getByRole('button', { name: 'Collega', exact: true }).click()
   await ap.waitForSelector('text=Collegato!')
   ok(athleteFile.granted.has('atleta@x.it'), 'l’atleta ha aperto il file tramite Picker')

@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.44',
+    date: '2026-12-10',
+    title: { it: 'Nuovo nome del progetto su GitHub', en: 'New project name on GitHub' },
+    items: [
+      { it: 'Il progetto su GitHub ora si chiama «fm-coach»: il link per le segnalazioni nell’informativa privacy punta al nuovo indirizzo.', en: 'The project on GitHub is now called “fm-coach”: the link for reports in the privacy notice points to the new address.' },
+    ],
+  },
+  {
     version: '1.0.42',
     date: '2026-12-09',
     title: { it: 'Tornei, recuperi, ricerca e import delle schede', en: 'Tournaments, make-ups, search and sheet import' },
