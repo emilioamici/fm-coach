@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { setLangPref } from '../i18n'
 import { blankSession, newAthlete, newDb, upsertSession } from './db'
-import { blockLine, buildPlanPdf, feedbackSummary, groupByWeek, planPdfFileName, sanitizePdfText, sessionsForPdf } from './planPdf'
+import { blockCells, blockLine, buildPlanPdf, feedbackSummary, groupByWeek, planPdfFileName, sanitizePdfText, sessionsForPdf } from './planPdf'
 import { attendanceTotals, buildAttendancePdf, isRecorded, registerMembers } from './attendancePdf'
 import { sampleDb } from './sample'
 import type { WorkoutBlock } from '../types'
@@ -47,6 +47,22 @@ describe('contenuto del PDF', () => {
 })
 
 describe('creazione del PDF', () => {
+  it('una settimana per pagina (il testo si rimpicciolisce per starci)', async () => {
+    const db = sampleDb(1)
+    const blob = await buildPlanPdf(db, { now: new Date('2026-12-02T10:00:00'), coachName: 'Mario Rossi' })
+    expect(await pageCount(blob)).toBe(groupByWeek(db.sessions).length)
+  })
+  it('colonne della tabella: serie × rip, target/carico, durata/recupero', () => {
+    expect(blockCells(blk({ sets: '4', reps: '8', load: '12 kg', rest: "90''", equipment: 'Manubri' }))).toEqual({ sets: '4 × 8', target: '12 kg\nManubri', dur: "Rec 90''" })
+    expect(blockCells(blk({ distance: '400 m', pace: '4:05 /km', duration: "20'" }))).toEqual({ sets: '', target: '400 m\n4:05 /km', dur: "20'" })
+  })
+  it('tema del club (Junior Tennis Perugia): stesse pagine, nome del club nel PDF', async () => {
+    const db = sampleDb(1)
+    const theme = { name: 'Junior Tennis Perugia', head: '#383586', accent: '#F7E940' }
+    const blob = await buildPlanPdf(db, { now: new Date('2026-12-02T10:00:00'), coachName: 'Mario Rossi', theme })
+    expect(await pageCount(blob)).toBe(groupByWeek(db.sessions).length)
+    expect(Buffer.from(await blob.arrayBuffer()).length).toBeGreaterThan(1000)
+  })
   it('un piano vero (demo) diventa un PDF di più pagine', async () => {
     const blob = await buildPlanPdf(sampleDb(1), { now: new Date('2026-12-02T10:00:00') })
     expect(blob.type).toBe('application/pdf')
