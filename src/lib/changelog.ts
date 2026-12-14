@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.51',
+    date: '2026-12-15',
+    title: { it: 'Informativa privacy completa', en: 'Complete privacy policy' },
+    items: [
+      { it: 'L’informativa privacy ora spiega anche basi giuridiche, dati sulla salute, minori, cookie (l’app non ne usa), tempi di conservazione, trasferimenti fuori dall’UE e i tuoi diritti, compreso il reclamo al Garante.', en: 'The privacy policy now also covers legal bases, health data, children, cookies (the app uses none), retention periods, transfers outside the EU and your rights, including complaints to the data protection authority.' },
+      { it: 'Spiegato meglio cosa passa dal server nel collegamento coach–atleta e nell’importazione con AI.', en: 'Clearer explanation of what goes through the server for the coach–athlete link and AI import.' },
+    ],
+  },
+  {
     version: '1.0.46',
     date: '2026-12-10',
     title: { it: 'Nuovo nome del progetto su GitHub', en: 'New project name on GitHub' },
