@@ -16,11 +16,12 @@
 
 <main id="it">
 <h1>Informativa sulla privacy · FM Coach</h1>
-<p><em>Ultimo aggiornamento: 2 dicembre 2026</em></p>
-<p>FM Coach è un'app web per pianificare e registrare allenamenti, usata da atleti e coach. Questa pagina spiega quali dati usa, dove restano e come puoi cancellarli.</p>
+<p><em>Ultimo aggiornamento: 15 dicembre 2026</em></p>
+<p>FM Coach è un'app web gratuita per pianificare e registrare allenamenti, usata da atleti e coach. Questa pagina spiega, come chiede il Regolamento europeo sulla protezione dei dati (GDPR, artt. 13 e 14), quali dati usa, perché, dove restano, per quanto tempo e come puoi esercitare i tuoi diritti.</p>
 
-<h2>Chi la gestisce</h2>
-<p>L'app, pubblicata su fm-coach.it, è un progetto personale open source creato da Emilio Amici. Per domande o richieste sui tuoi dati puoi scrivermi su <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> o su <a href="https://www.instagram.com/emilioamici">Instagram</a>, oppure aprire una segnalazione su <a href="https://github.com/emilioamici/fm-coach/issues">GitHub</a>.</p>
+<h2>Chi è il titolare</h2>
+<p>L'app, pubblicata su fm-coach.it, è un progetto personale open source, senza scopo di lucro, creato da <strong>Emilio Amici</strong>, che è titolare del trattamento per i dati gestiti dall'app e dal suo server (accesso, notifiche, inviti, importazione con AI). Per domande o richieste sui tuoi dati puoi scrivermi su <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> o su <a href="https://www.instagram.com/emilioamici">Instagram</a>, oppure aprire una segnalazione su <a href="https://github.com/emilioamici/fm-coach/issues">GitHub</a> (pubblica: non scriverci dati personali).</p>
+<p><strong>I dati che il coach inserisce sui propri atleti</strong> (piani, feedback, test e misurazioni) stanno nel Drive del coach: per questi dati il coach, o la società sportiva per cui allena, decide cosa registrare ed è il titolare verso i propri atleti. FM Coach è lo strumento che usa.</p>
 
 <h2>Quali dati usa l'app</h2>
 <ul>
@@ -28,7 +29,18 @@
   <li><strong>Indirizzo email e nome del tuo account Google</strong>: per riconoscerti e, se sei coach, per condividere il file con l'atleta che indichi.</li>
   <li><strong>Impostazioni</strong> (tema, lingua, ruolo) e, se attivi le notifiche, l'<strong>iscrizione push</strong> del tuo dispositivo.</li>
 </ul>
-<p>Non raccogliamo posizione, contatti, dati di pagamento né dati sanitari diversi da quelli che scrivi tu nei feedback. Non usiamo analytics, pubblicità o cookie di profilazione.</p>
+<p>Non raccogliamo posizione, contatti o dati di pagamento. Non usiamo analytics, pubblicità, profilazione né cookie di terze parti.</p>
+<p><strong>Dati sulla salute.</strong> Peso, misure, sensazioni o commenti su dolori e infortuni possono essere dati relativi alla salute (art. 9 GDPR). Scrivi solo ciò che serve all'allenamento. Il coach li registra con il consenso esplicito dell'atleta (o di chi ne ha la responsabilità genitoriale).</p>
+
+<h2>Perché li usiamo e su quale base</h2>
+<ul>
+  <li><strong>Far funzionare l'app</strong> (accesso, sincronizzazione, condivisione col coach, notifiche che attivi tu): esecuzione del servizio che chiedi usando l'app (art. 6.1.b GDPR).</li>
+  <li><strong>Sicurezza e limiti d'uso</strong> (verifica dell'accesso al file, tetto mensile dell'importazione con AI): legittimo interesse a proteggere il servizio (art. 6.1.f).</li>
+  <li><strong>Dati sulla salute inseriti nei piani</strong>: consenso esplicito dell'interessato (art. 9.2.a), raccolto dal coach.</li>
+</ul>
+
+<h2>Minori</h2>
+<p>In Italia si può dare da soli il consenso ai servizi online dai <strong>14 anni</strong>. Sotto quell'età un atleta non deve creare un proprio account: può allenarsi con un piano gestito dal coach, che deve avere il consenso di un genitore (o di chi ne fa le veci) per registrare i suoi dati, e il genitore può chiederne in ogni momento la modifica o la cancellazione al coach.</p>
 
 <h2>Dove sono salvati</h2>
 <ul>
@@ -36,51 +48,64 @@
   <li><strong>Il tuo dispositivo</strong> (IndexedDB e localStorage del browser): copia locale per lavorare offline e preferenze.</li>
 </ul>
 
+<h2>Cookie e memoria del browser</h2>
+<p>FM Coach <strong>non usa cookie</strong>. Salva nel browser (localStorage, IndexedDB e cache dell'app installabile) solo ciò che serve a farla funzionare: copia dei piani per l'uso offline, preferenze, identificativo della sessione e avanzamento del tour. Sono strumenti tecnici che non richiedono consenso (art. 122 del Codice privacy e Linee guida del Garante del 10 giugno 2021), per questo non vedi un banner. Gli script di Google per l'accesso si caricano solo quando tocchi «Collega Google»; da lì valgono le regole di Google.</p>
+
 <h2>Dati degli utenti Google e permessi</h2>
 <p>L'app chiede un solo permesso a Google: <code>https://www.googleapis.com/auth/drive.file</code>. Con questo permesso l'app può vedere <strong>soltanto</strong> i file che crea o che apri tu stesso con il selettore di Google (Picker). Non può leggere, elencare o modificare gli altri file del tuo Drive. Usa il permesso solo per creare, leggere, aggiornare e condividere i file dei piani di allenamento.</p>
 <p><strong>Limited Use.</strong> L'uso e il trasferimento a qualsiasi altra app delle informazioni ricevute dalle API di Google rispetta la <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, inclusi i requisiti di Limited Use. I dati ricevuti da Google sono usati solo per offrire le funzioni dell'app visibili all'utente; non sono venduti, non sono usati per pubblicità né per addestrare modelli di intelligenza artificiale, e nessun essere umano li legge, salvo tuo consenso, per motivi di sicurezza o se richiesto dalla legge.</p>
 
-<h2>Server facoltativo (accesso persistente e notifiche)</h2>
-<p>Se l'app è configurata con un Worker Cloudflare, questo fa da tramite per due funzioni.</p>
+<h2>Server facoltativo (accesso persistente, notifiche, inviti)</h2>
+<p>L'app usa un Worker Cloudflare che fa da tramite per queste funzioni.</p>
 <ul>
   <li><strong>Accesso persistente</strong>: il Worker conserva il token di rinnovo di Google <em>cifrato</em> (fino a 180 giorni, cancellato al logout); all'app arriva solo un identificativo di sessione casuale.</li>
+  <li><strong>Collegamento coach–atleta</strong>: quando il coach registra il file di un atleta, il Worker conserva, cifrato, l'accesso del coach a quel file, per leggerlo e scriverlo per conto degli account che il coach ha condiviso su Drive; conserva anche gli inviti in attesa (email dell'atleta e codice del file, fino a 180 giorni). Il contenuto del piano <strong>passa</strong> dal Worker ma non viene salvato. Togliere l'atleta dalla condivisione su Drive chiude subito l'accesso; il collegamento si cancella quando il coach scollega l'account o revoca il permesso.</li>
   <li><strong>Notifiche</strong>: il Worker conserva l'iscrizione push del dispositivo e, per ogni file condiviso, l'elenco delle email iscritte. Il testo delle notifiche (es. "Completato: Test 10 km") lo attraversa cifrato e non viene salvato.</li>
-</ul>
-<p>Il Worker non legge né conserva i piani di allenamento, con una sola eccezione facoltativa:</p>
-<ul>
-  <li><strong>Importazione con AI</strong> (solo coach, solo se attivata): quando scegli «Converti un file con l'AI», il file che selezioni viene inviato tramite il Worker al servizio Gemini di Google per essere trasformato in un piano. Il Worker non salva il file né il risultato; conserva solo un contatore mensile di utilizzo per account (tetto mensile). Evita di caricare file con dati sensibili di terzi senza il loro consenso.</li>
+  <li><strong>Importazione con AI</strong> (solo coach, solo se la usi): quando scegli «Converti un file con l'AI», il file che selezioni viene inviato tramite il Worker al servizio <strong>Gemini di Google</strong> per essere trasformato in un piano. Il Worker non salva il file né il risultato; conserva solo un contatore mensile di utilizzo per account (circa 45 giorni). Google tratta il file secondo i <a href="https://ai.google.dev/gemini-api/terms">termini dell'API Gemini</a>. <strong>Non caricare file con nomi, dati sanitari o altri dati personali di terzi</strong>: usa file con solo gli esercizi.</li>
 </ul>
 
-<h2>Condivisione</h2>
-<p>I dati di un atleta sono visibili solo a chi ha accesso al suo file su Drive: l'atleta e il coach che lo ha invitato. Il coach può togliere l'accesso in qualsiasi momento dalle impostazioni di condivisione di Drive. Non vendiamo né cediamo dati a terzi. I servizi tecnici coinvolti sono Google (Drive, accesso), Cloudflare (Worker, se attivo), i servizi push dei browser (Google, Apple, Mozilla, Microsoft, per consegnare le notifiche) e GitHub (hosting dell'app).</p>
+<h2>Con chi sono condivisi</h2>
+<p>I dati di un atleta sono visibili solo a chi ha accesso al suo file su Drive: l'atleta e il coach che lo ha invitato. Il coach può togliere l'accesso in qualsiasi momento dalle impostazioni di condivisione di Drive. Non vendiamo né cediamo dati a terzi. I fornitori tecnici coinvolti, che trattano i dati per nostro conto o come titolari autonomi secondo le proprie informative, sono: Google (Drive, accesso, Gemini), Cloudflare (Worker), i servizi push dei browser (Google, Apple, Mozilla, Microsoft, per consegnare le notifiche) e GitHub (hosting del sito, che registra gli indirizzi IP delle visite per sicurezza).</p>
+<p><strong>Trasferimenti fuori dall'UE.</strong> Questi fornitori possono trattare dati negli Stati Uniti. Sono aderenti all'<em>EU-U.S. Data Privacy Framework</em> o usano le clausole contrattuali standard della Commissione europea (art. 45–46 GDPR).</p>
 
 <h2>PDF, esportazioni e condivisione dal dispositivo</h2>
 <p>I PDF (piano, settimana, registro presenze, singolo allenamento) e i file JSON si creano <strong>sul tuo dispositivo</strong>: non passano dai nostri server né da Google. Quando condividi un allenamento (WhatsApp, copia del testo, PDF) i dati escono dall'app solo verso l'app o il servizio che scegli tu, con le regole di quel servizio.</p>
 
-<h2>Conservazione e cancellazione</h2>
+<h2>Per quanto tempo</h2>
+<ul>
+  <li>File su Drive e copia sul dispositivo: finché non li cancelli tu (o il coach, per i file dei suoi atleti).</li>
+  <li>Sessione, iscrizioni push, inviti: al massimo 180 giorni senza uso, oppure fino al logout o alla disattivazione delle notifiche.</li>
+  <li>Contatore dell'importazione con AI: circa 45 giorni.</li>
+</ul>
+
+<h2>Come cancellare i dati</h2>
 <ul>
   <li>Puoi eliminare i file dal tuo Drive e svuotare i dati del sito dal browser.</li>
-  <li>"Scollega account" nell'app chiude la sessione sul Worker e cancella il token di rinnovo.</li>
+  <li>"Scollega account" nell'app chiude la sessione sul Worker e revoca il token di rinnovo.</li>
   <li>Per revocare il permesso all'app: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
-  <li>Le iscrizioni push scadono dopo 180 giorni senza uso o quando disattivi le notifiche.</li>
+  <li>Se sei un atleta collegato a un coach, chiedi a lui di cancellare il tuo file o di toglierti la condivisione.</li>
 </ul>
+
+<h2>I tuoi diritti</h2>
+<p>Puoi chiedere l'accesso ai tuoi dati, la rettifica, la cancellazione, la limitazione, la portabilità (l'app esporta i piani in JSON) e opporti al trattamento basato sul legittimo interesse; puoi ritirare il consenso in ogni momento (artt. 15–22 GDPR). Scrivi ai contatti indicati sopra: rispondo entro un mese. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a>.</p>
 
 <h2>Sicurezza</h2>
 <p>La comunicazione usa HTTPS. Il Worker verifica a ogni richiesta l'identità dell'utente e il suo accesso al file, e cifra a riposo i token di rinnovo. Nessun segreto è nel codice dell'app.</p>
 
-<h2>Minori e modifiche</h2>
-<p>L'app non è pensata per minori di 14 anni. Se questa informativa cambia, aggiorneremo la data qui sopra.</p>
+<h2>Modifiche</h2>
+<p>Se questa informativa cambia, aggiorneremo la data qui sopra e lo segnaleremo tra le «Novità» dell'app.</p>
 </main>
 
 <hr />
 
 <main id="en" lang="en">
 <h1>Privacy Policy · FM Coach</h1>
-<p><em>Last updated: 2 December 2026</em></p>
-<p>FM Coach is a web app for planning and logging workouts, used by athletes and coaches. This page explains what data it uses, where it is stored and how you can delete it.</p>
+<p><em>Last updated: 15 December 2026</em></p>
+<p>FM Coach is a free web app for planning and logging workouts, used by athletes and coaches. As required by the EU General Data Protection Regulation (GDPR, Articles 13 and 14), this page explains what data it uses, why, where it is stored, for how long and how you can exercise your rights.</p>
 
-<h2>Who runs it</h2>
-<p>The app, published at fm-coach.it, is an open-source personal project created by Emilio Amici. For questions or requests about your data you can message me on <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> or <a href="https://www.instagram.com/emilioamici">Instagram</a>, or open an issue on <a href="https://github.com/emilioamici/fm-coach/issues">GitHub</a>.</p>
+<h2>Who is the controller</h2>
+<p>The app, published at fm-coach.it, is a non-profit, open-source personal project created by <strong>Emilio Amici</strong>, who is the controller for the data handled by the app and its server (sign-in, notifications, invitations, AI import). For questions or requests about your data you can message me on <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> or <a href="https://www.instagram.com/emilioamici">Instagram</a>, or open an issue on <a href="https://github.com/emilioamici/fm-coach/issues">GitHub</a> (public: do not write personal data there).</p>
+<p><strong>Data a coach enters about their athletes</strong> (plans, feedback, tests and measurements) lives in the coach's Drive: for that data the coach, or the sports club they coach for, decides what to record and is the controller towards their athletes. FM Coach is the tool they use.</p>
 
 <h2>What data the app uses</h2>
 <ul>
@@ -88,7 +113,18 @@
   <li><strong>Email address and name of your Google account</strong>: to recognise you and, for coaches, to share the file with the athlete you specify.</li>
   <li><strong>Settings</strong> (theme, language, role) and, if you turn on notifications, your device's <strong>push subscription</strong>.</li>
 </ul>
-<p>We do not collect location, contacts, payment data, or health data other than what you write in feedback. We use no analytics, advertising or profiling cookies.</p>
+<p>We do not collect location, contacts or payment data. We use no analytics, advertising, profiling or third-party cookies.</p>
+<p><strong>Health data.</strong> Body weight, measurements, feelings or comments about pain and injuries may be health data (Art. 9 GDPR). Only write what training needs. The coach records it with the explicit consent of the athlete (or of whoever holds parental responsibility).</p>
+
+<h2>Why we use it and on what basis</h2>
+<ul>
+  <li><strong>Running the app</strong> (sign-in, sync, sharing with the coach, notifications you turn on): performance of the service you request by using the app (Art. 6(1)(b) GDPR).</li>
+  <li><strong>Security and usage limits</strong> (checking access to the file, monthly cap on AI import): legitimate interest in protecting the service (Art. 6(1)(f)).</li>
+  <li><strong>Health data in plans</strong>: explicit consent of the data subject (Art. 9(2)(a)), collected by the coach.</li>
+</ul>
+
+<h2>Children</h2>
+<p>In Italy you can consent to online services on your own from <strong>age 14</strong>. Below that age an athlete must not create their own account: they can train with a plan managed by the coach, who must have a parent's (or guardian's) consent to record their data, and the parent can ask the coach at any time to correct or delete it.</p>
 
 <h2>Where it is stored</h2>
 <ul>
@@ -96,40 +132,52 @@
   <li><strong>Your device</strong> (browser IndexedDB and localStorage): a local copy for offline use, and preferences.</li>
 </ul>
 
+<h2>Cookies and browser storage</h2>
+<p>FM Coach <strong>does not use cookies</strong>. It stores in your browser (localStorage, IndexedDB and the installable app's cache) only what it needs to work: a copy of plans for offline use, preferences, the session identifier and tour progress. These are technical tools that need no consent (Art. 122 of the Italian Privacy Code and the Italian DPA's Guidelines of 10 June 2021), which is why you see no banner. Google's sign-in scripts load only when you tap "Connect Google"; from there Google's rules apply.</p>
+
 <h2>Google user data and permissions</h2>
 <p>The app requests a single Google permission: <code>https://www.googleapis.com/auth/drive.file</code>. With it, the app can see <strong>only</strong> files it creates or that you open yourself with Google's file picker. It cannot read, list or modify any other file in your Drive. The permission is used only to create, read, update and share the training-plan files.</p>
 <p><strong>Limited Use.</strong> The use and transfer to any other app of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Data received from Google is used only to provide the user-facing features of the app; it is not sold, not used for advertising or to train AI models, and no humans read it unless you consent, for security purposes, or where required by law.</p>
 
-<h2>Optional server (persistent sign-in and notifications)</h2>
-<p>If the app is configured with a Cloudflare Worker, it acts as an intermediary for two features.</p>
+<h2>Server (persistent sign-in, notifications, invitations)</h2>
+<p>The app uses a Cloudflare Worker as an intermediary for these features.</p>
 <ul>
   <li><strong>Persistent sign-in</strong>: the Worker stores Google's refresh token <em>encrypted</em> (up to 180 days, deleted on logout); the app only receives a random session identifier.</li>
+  <li><strong>Coach–athlete link</strong>: when the coach registers an athlete's file, the Worker keeps the coach's access to that file, encrypted, to read and write it on behalf of the accounts the coach has shared it with on Drive; it also keeps pending invitations (athlete email and file code, up to 180 days). Plan content <strong>passes through</strong> the Worker but is not stored. Removing the athlete from the Drive sharing closes access immediately; the link is deleted when the coach disconnects the account or revokes the permission.</li>
   <li><strong>Notifications</strong>: the Worker stores the device's push subscription and, for each shared file, the list of subscribed emails. Notification text (e.g. "Completed: Test 10 km") passes through it encrypted and is not stored.</li>
-</ul>
-<p>The Worker does not read or store training plans, with one optional exception:</p>
-<ul>
-  <li><strong>AI import</strong> (coaches only, only if enabled): when you choose "Convert a file with AI", the file you select is sent through the Worker to Google's Gemini service to be turned into a plan. The Worker does not store the file or the result; it only keeps a monthly usage counter per account (monthly cap). Avoid uploading files with third parties' sensitive data without their consent.</li>
+  <li><strong>AI import</strong> (coaches only, only if you use it): when you choose "Convert a file with AI", the file you select is sent through the Worker to Google's <strong>Gemini</strong> service to be turned into a plan. The Worker does not store the file or the result; it only keeps a monthly usage counter per account (about 45 days). Google processes the file under the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>. <strong>Do not upload files containing names, health data or other personal data of third parties</strong>: use files with exercises only.</li>
 </ul>
 
-<h2>Sharing</h2>
-<p>An athlete's data is visible only to people with access to their Drive file: the athlete and the coach who invited them. The coach can remove access at any time from Drive's sharing settings. We do not sell or give data to third parties. The technical services involved are Google (Drive, sign-in), Cloudflare (Worker, if enabled), browser push services (Google, Apple, Mozilla, Microsoft, to deliver notifications) and GitHub (app hosting).</p>
+<h2>Who it is shared with</h2>
+<p>An athlete's data is visible only to people with access to their Drive file: the athlete and the coach who invited them. The coach can remove access at any time from Drive's sharing settings. We do not sell or give data to third parties. The technical providers involved, which process data on our behalf or as independent controllers under their own policies, are: Google (Drive, sign-in, Gemini), Cloudflare (Worker), browser push services (Google, Apple, Mozilla, Microsoft, to deliver notifications) and GitHub (site hosting, which logs visitors' IP addresses for security).</p>
+<p><strong>Transfers outside the EU.</strong> These providers may process data in the United States. They participate in the <em>EU-U.S. Data Privacy Framework</em> or use the European Commission's standard contractual clauses (Articles 45–46 GDPR).</p>
 
 <h2>PDFs, exports and sharing from your device</h2>
 <p>PDFs (plan, week, attendance register, single workout) and JSON files are created <strong>on your device</strong>: they do not go through our servers or Google. When you share a workout (WhatsApp, copied text, PDF) the data leaves the app only towards the app or service you choose, under that service's rules.</p>
 
-<h2>Retention and deletion</h2>
+<h2>How long</h2>
+<ul>
+  <li>Drive files and the copy on your device: until you (or the coach, for their athletes' files) delete them.</li>
+  <li>Session, push subscriptions, invitations: at most 180 days without use, or until logout or until you turn notifications off.</li>
+  <li>AI import counter: about 45 days.</li>
+</ul>
+
+<h2>How to delete data</h2>
 <ul>
   <li>You can delete the files from your Drive and clear the site's data in your browser.</li>
-  <li>"Disconnect account" in the app ends the session on the Worker and deletes the refresh token.</li>
+  <li>"Disconnect account" in the app ends the session on the Worker and revokes the refresh token.</li>
   <li>To revoke the app's permission: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
-  <li>Push subscriptions expire after 180 days without use or when you turn notifications off.</li>
+  <li>If you are an athlete linked to a coach, ask them to delete your file or remove your access.</li>
 </ul>
+
+<h2>Your rights</h2>
+<p>You can request access to your data, rectification, erasure, restriction, portability (the app exports plans as JSON) and object to processing based on legitimate interest; you can withdraw consent at any time (Articles 15–22 GDPR). Write to the contacts above: I reply within one month. You can also lodge a complaint with the Italian <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a> or the authority of your country.</p>
 
 <h2>Security</h2>
 <p>Communication uses HTTPS. The Worker verifies the user's identity and their access to the file on every request, and encrypts refresh tokens at rest. No secrets are in the app's code.</p>
 
-<h2>Children and changes</h2>
-<p>The app is not intended for children under 14. If this policy changes, we will update the date above.</p>
+<h2>Changes</h2>
+<p>If this policy changes, we will update the date above and mention it in the app's "What's new".</p>
 </main>
 </body>
 </html>
