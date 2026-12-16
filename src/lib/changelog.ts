@@ -9,6 +9,17 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.52',
+    date: '2026-12-16',
+    title: { it: 'Codici d’invito più sicuri', en: 'Safer invite codes' },
+    items: [
+      { it: 'Il codice d’invito ora è un codice casuale e non più l’identificativo del file: chi è stato tolto dal piano non può rientrare da solo.', en: 'The invite code is now a random code instead of the file ID: people removed from a plan can no longer let themselves back in.' },
+      { it: 'Nuovo pulsante «Rinnova il codice»: il codice e il link vecchi smettono subito di funzionare.', en: 'New “Renew code” button: the old code and link stop working straight away.' },
+      { it: 'Anche per i gruppi puoi annullare la condivisione e riattivare il codice.', en: 'You can now stop sharing and reactivate the code for groups too.' },
+      { it: 'Se annulli la condivisione, l’app chiude prima il codice e ti avvisa se il server non lo conferma. I link d’invito vecchi funzionano ancora solo per chi ha già accesso.', en: 'When you stop sharing, the app closes the code first and warns you if the server doesn’t confirm it. Old invite links still work only for people who already have access.' },
+    ],
+  },
+  {
     version: '1.0.51',
     date: '2026-12-15',
     title: { it: 'Informativa privacy completa', en: 'Complete privacy policy' },

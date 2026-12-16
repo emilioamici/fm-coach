@@ -709,10 +709,10 @@ export function ManageAthleteSheet({
     db?.athlete.targetKind === 'group' || (db?.athlete.members && db.athlete.members.length > 0)
   const members = db?.athlete.members ?? []
 
-  // Atleta singolo: se il piano è già condiviso si nasconde il codice e si offre «Annulla condivisione» (i gruppi restano come prima)
+  // Piano già condiviso: si offre «Annulla condivisione» (atleta singolo: il codice si nasconde; gruppo: resta, per i nuovi componenti)
   const [shares, setShares] = useState<{ id: string; email: string; role: string }[] | null>(null)
   const [askUnshare, setAskUnshare] = useState(false)
-  const checkShares = !!real && !isGroup && !!entry?.fileId && e.isAuthed()
+  const checkShares = !!real && !!entry?.fileId && e.isAuthed()
   const loadShares = () => { if (!checkShares) { setShares(null); return } e.sharedWith(athleteId).then(setShares).catch(() => setShares([])) }
   useEffect(() => { setShares(null); loadShares() }, [sourceId, entry?.fileId, checkShares]) // eslint-disable-line react-hooks/exhaustive-deps
   const sharedNow = checkShares && (shares?.length ?? 0) > 0
@@ -767,9 +767,11 @@ export function ManageAthleteSheet({
     })
   }
 
+  // il codice lo crea il server (casuale, non è l'ID del file): finché il piano non è collegato al ponte non c'è
   const inviteCode =
-    info?.code || (real ? athleteId : `DEMO-${slug(db?.athlete.name ?? 'atleta')}`)
-  const inviteUrl = info?.link || `${location.origin}${location.pathname}#join=${inviteCode}`
+    info?.code || (real ? '' : `DEMO-${slug(db?.athlete.name ?? 'atleta')}`)
+  const inviteUrl = info?.link || (real ? '' : `${location.origin}${location.pathname}#join=${inviteCode}`)
+  const [askRotate, setAskRotate] = useState(false)
 
   const inviteByEmail = async () => {
     const targetEmail = emailInput.trim() || db?.athlete.email || ''
@@ -902,12 +904,14 @@ export function ManageAthleteSheet({
                   <Badge className="bg-inc/15 text-[10px] font-bold text-inc"><Check size={10} />{t('Condiviso')}</Badge>
                 </div>
                 <p className="break-all text-xs text-muted">{t('Condiviso con {list}', { list: (shares ?? []).map((x) => x.email).join(', ') })}</p>
-                <p className="text-xs text-muted">{t('Il codice non serve più. Se annulli la condivisione l’atleta perde subito l’accesso al piano; potrai invitarlo di nuovo.')}</p>
+                <p className="text-xs text-muted">{isGroup
+                  ? t('Se annulli la condivisione tutti i componenti perdono subito l’accesso e il codice smette di funzionare. Per togliere una sola persona, toglila da Google Drive e rinnova il codice.')
+                  : t('Il codice non serve più. Se annulli la condivisione l’atleta perde subito l’accesso al piano; potrai invitarlo di nuovo.')}</p>
                 <button type="button" className="btn btn-danger w-full" disabled={busy} onClick={() => setAskUnshare(true)}>{t('Annulla condivisione')}</button>
               </section>
             )}
             {/* Condivisione codice invito (come in clean-duo, meal-duo e money-duo) */}
-            {!sharedNow && !checking && (
+            {(!sharedNow || isGroup) && !checking && (
             <Fold id="ath-invite" defaultOpen icon={<Share2 size={18} />} title={isGroup ? t('Codice invito gruppo') : t('Codice invito per l’atleta')}
               summary={entry?.invitedAt ? <span className="inline-flex items-center gap-1 font-semibold text-inc"><Check size={12} />{t('Invitato')}</span> : t('Codice, link ed email')}>
               {entry?.invitedAt && (
@@ -923,12 +927,14 @@ export function ManageAthleteSheet({
                     readOnly
                     className="input flex-1 select-all font-mono !py-1.5 !text-xs"
                     value={inviteCode}
+                    placeholder={t('Il codice appare quando il piano è collegato al server')}
                     onFocus={(e) => e.currentTarget.select()}
                   />
                   <button
                     type="button"
                     className="btn btn-soft !px-3 !py-1.5"
                     aria-label={t('Copia codice')}
+                    disabled={!inviteCode}
                     onClick={async () => {
                       const ok = await copyText(inviteCode)
                       if (ok) {
@@ -946,14 +952,17 @@ export function ManageAthleteSheet({
                     'Il codice da dare all’atleta: dopo l’accesso lo incolla in «Collegati a un Coach».'
                   )}
                 </p>
-                {real && entry?.shareClosed && !isGroup && (
+                {real && entry?.shareClosed && (
                   <div className="mt-1 space-y-2">
                     <Notice kind="warn">{t('La condivisione è stata annullata: il codice non è attivo. Invita di nuovo l’atleta con l’email qui sotto, oppure riattiva il codice.')}</Notice>
                     <button type="button" className="btn btn-soft w-full" disabled={busy} onClick={async () => { await e.reopenShare(athleteId); e.notify(t('Codice riattivato')) }}>{t('Riattiva il codice')}</button>
                   </div>
                 )}
                 {real && !entry?.shareClosed && (e.bridgeReady()
-                  ? <p className="mt-1 px-1 text-xs text-inc">{t('Il codice basta: il file viene condiviso in automatico con l’account Google di chi lo inserisce. Chi ha il codice può entrare: non pubblicarlo.')}</p>
+                  ? <div className="mt-1 space-y-2">
+                      <p className="px-1 text-xs text-inc">{t('Il codice basta: il file viene condiviso in automatico con l’account Google di chi lo inserisce. Chi ha il codice può entrare: non pubblicarlo.')}</p>
+                      {inviteCode && <button type="button" className="btn btn-soft w-full !py-1.5 !text-xs" disabled={busy} onClick={() => setAskRotate(true)}>{t('Rinnova il codice')}</button>}
+                    </div>
                   : <Notice kind="warn">{t('Il solo codice non basta: serve il server (Worker) con il ponte e il tuo accesso persistente. Altrimenti inserisci l’email Google dell’atleta qui sotto e tocca «Invia».')}</Notice>)}
               </div>
 
@@ -961,6 +970,7 @@ export function ManageAthleteSheet({
                 <button
                   type="button"
                   className="btn btn-soft flex-1 !py-2 !text-xs"
+                  disabled={!inviteUrl}
                   onClick={async () => {
                     const ok = await copyText(inviteUrl)
                     if (ok) {
@@ -976,6 +986,7 @@ export function ManageAthleteSheet({
                 <button
                   type="button"
                   className="btn btn-primary flex-1 !py-2 !text-xs"
+                  disabled={!inviteUrl}
                   onClick={() => share(inviteUrl)}
                 >
                   <Share2 size={14} />
@@ -1068,7 +1079,9 @@ export function ManageAthleteSheet({
       <Confirm
         open={askUnshare}
         title={t('Annullare la condivisione?')}
-        text={t('L’atleta perde subito l’accesso al piano e il codice smette di funzionare. Il piano resta tuo e puoi invitarlo di nuovo quando vuoi.')}
+        text={isGroup
+          ? t('Tutti i componenti del gruppo perdono subito l’accesso al piano e il codice smette di funzionare. Il piano resta tuo e puoi invitarli di nuovo quando vuoi.')
+          : t('L’atleta perde subito l’accesso al piano e il codice smette di funzionare. Il piano resta tuo e puoi invitarlo di nuovo quando vuoi.')}
         confirmLabel={t('Annulla condivisione')}
         onConfirm={async () => {
           setBusy(true)
@@ -1076,6 +1089,18 @@ export function ManageAthleteSheet({
           setBusy(false)
         }}
         onClose={() => setAskUnshare(false)}
+      />
+      <Confirm
+        open={askRotate}
+        title={t('Rinnovare il codice?')}
+        text={t('Il codice e il link attuali smettono subito di funzionare. Chi ha già accesso al piano lo mantiene: per togliere qualcuno, toglilo da Google Drive.')}
+        confirmLabel={t('Rinnova il codice')}
+        onConfirm={async () => {
+          setBusy(true)
+          try { await e.rotateInvite(athleteId); e.notify(t('Nuovo codice pronto')) } catch (x) { setErr(x instanceof Error ? x.message : String(x)) }
+          setBusy(false)
+        }}
+        onClose={() => setAskRotate(false)}
       />
       <Confirm
         open={ask}
