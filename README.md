@@ -36,7 +36,7 @@ L'app chiede **solo** lo scope `https://www.googleapis.com/auth/drive.file`: ved
 
 1. Il coach passa a **Ruolo: Coach** e collega Google.
 2. **Atleti → + Nuovo atleta**: l'app crea un file JSON **dedicato a quell'atleta sul Drive del coach** (dati e privacy di ogni atleta restano isolati) e aggiorna il *registro* `training-plan-registry.json` (l'elenco dei suoi atleti, ritrovato da qualsiasi dispositivo).
-3. Dal foglio **Gestisci atleta** il coach genera l'**invito**: l'app condivide il file con l'email dell'atleta (ruolo *writer*, con email di Drive) e mostra **link** `…/#join=<fileId>` e **codice** (= ID del file) da copiare o inviare.
+3. Dal foglio **Gestisci atleta** il coach genera l'**invito**: l'app condivide il file con l'email dell'atleta (ruolo *writer*, con email di Drive) e mostra **link** `…/#join=<codice>` e **codice** da copiare o inviare. Il codice è un segreto casuale creato dal Worker (non è l'ID del file): il coach può rinnovarlo o chiuderlo con «Annulla condivisione».
 4. L'**atleta** accede con Google e si collega in uno di questi modi (l'app prova nell'ordine: accesso diretto → **ponte del Worker** → Picker):
    - **Invito con email**: il coach inserisce l'email Google dell'atleta e tocca *Invia*. Dopo l'accesso l'atleta trova l'invito **da solo** in *Impostazioni → Collegati a un Coach* (se è l'unico e non ha altri piani collegati, si collega automaticamente).
    - **Solo codice o link**: l'atleta incolla il codice (o apre il link `…#join=`) in *Collegati a un Coach*. Il Worker condivide il file con il suo account Google; **chi ha il codice può entrare, quindi non va pubblicato**.

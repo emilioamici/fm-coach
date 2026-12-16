@@ -56,7 +56,7 @@ Dopo ogni modifica al Worker: `npx wrangler deploy` (a mano). Senza Git: scarica
 | `POST /notify` | avviso agli altri iscritti allo stesso file (chi invia deve avere accesso al file) |
 | `POST /test` | notifica di prova ai propri dispositivi |
 | `POST /house/register` | il **proprietario** del file lo collega al ponte (con la sua sessione persistente) |
-| `POST /house/join` | chi presenta il codice (ID del file) viene aggiunto tra gli scrittori del file |
+| `POST /house/join` | chi presenta il codice d'invito viene aggiunto tra gli scrittori del file; con il solo ID del file entra solo chi è già tra le condivisioni |
 | `POST /house/mine` | i piani condivisi con l'account e collegati al ponte (inviti) |
 | `POST /ai/import`, `POST /ai/status` | importazione con AI: il file va a Gemini con la chiave del Worker; tetto mensile per account e totale (vedi sotto) |
 | `POST /db/meta`, `/db/read`, `/db/write` | lettura e scrittura del piano dal ponte (`/db/write` con `expectedVersion`: 409 se il file è cambiato) |
@@ -73,7 +73,7 @@ Con il permesso ristretto `drive.file` un file creato dal coach non è accessibi
 - Il **coach**, aprendo l'app con l'accesso persistente, *registra* sul Worker il file di ogni suo atleta (`/house/register`: solo il proprietario del file; il Worker tiene una copia **cifrata** del suo token di rinnovo). Si ripete ogni 3 giorni e subito dopo ogni invito.
 - L'**atleta** legge e scrive il piano da `/db/*`: il Worker usa l'accesso del coach, ma **ricontrolla a ogni chiamata** che l'account compaia tra le condivisioni del file su Drive (togliere l'atleta da Drive chiude subito l'accesso) e che il token Google sia stato emesso per questa app. Il contenuto del piano passa dal Worker ma non viene salvato.
 - **Invito con email**: il coach condivide il file (Drive manda l'email); l'atleta trova l'invito in `/house/mine`.
-- **Codice**: il codice è l'ID del file. `/house/join` aggiunge chi lo presenta tra gli scrittori del file (massimo 20 account). **Chi ha il codice può entrare**: va dato solo all'atleta; per revocare basta togliere l'account dalla condivisione su Drive.
+- **Codice**: il codice è un segreto casuale (24 caratteri) che `/house/register` crea e restituisce al coach; resta lo stesso tra una registrazione e l'altra, `rotate: true` ne crea uno nuovo e `/house/unregister` lo cancella. `/house/join` aggiunge chi lo presenta tra gli scrittori del file (massimo 20 account). **Chi ha il codice può entrare**: va dato solo all'atleta. Per togliere qualcuno: toglierlo dalla condivisione su Drive **e** rinnovare il codice (altrimenti potrebbe rientrare con quello vecchio). L'ID del file da solo non concede nuovi accessi.
 - Si attiva da solo se l'accesso persistente è configurato: `/health` mostra `"bridge": true`. Non servono chiavi API del Picker.
 
 ## Sicurezza (in breve)
