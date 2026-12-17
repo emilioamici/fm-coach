@@ -12,8 +12,10 @@ export default {
         brand: token('brand'), onbrand: token('onbrand'), inc: token('inc'), exp: token('exp'), trf: token('trf'), warn: token('warn'),
       },
       fontFamily: {
-        sans: ['ui-rounded', 'SF Pro Rounded', 'Nunito', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'system-ui', '"Segoe UI"', 'Roboto', 'sans-serif'],
       },
+      transitionTimingFunction: { glass: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      borderRadius: { panel: '28px', card: '22px', inset: '16px', field: '14px' },
       keyframes: {
         sheet: { from: { transform: 'translateY(48px)', opacity: '0' }, to: { transform: 'translateY(0)', opacity: '1' } },
         fade: { from: { opacity: '0' }, to: { opacity: '1' } },
@@ -22,8 +24,9 @@ export default {
         float3: { '0%,100%': { transform: 'translate3d(0,0,0)' }, '50%': { transform: 'translate3d(30px,-40px,0)' } },
       },
       animation: {
-        sheet: 'sheet .3s ease-out', fade: 'fade .2s ease-out',
-        float1: 'float1 18s ease-in-out infinite', float2: 'float2 22s ease-in-out infinite', float3: 'float3 26s ease-in-out infinite',
+        sheet: 'sheet .32s cubic-bezier(0.22, 1, 0.36, 1)', fade: 'fade .2s cubic-bezier(0.22, 1, 0.36, 1)',
+        // deriva lentissima delle macchie di colore sotto il vetro
+        float1: 'float1 48s ease-in-out infinite', float2: 'float2 60s ease-in-out infinite', float3: 'float3 72s ease-in-out infinite',
       },
     },
   },

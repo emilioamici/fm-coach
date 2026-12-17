@@ -34,7 +34,7 @@ function BlockItem({ b, tag, onTimer }: { b: WorkoutBlock; tag?: string; onTimer
           {b.title || t('Senza titolo')}
         </p>
         {b.equipment && (
-          <span className="shrink-0 rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted">
+          <span className="shrink-0 rounded-full glass-inset px-2 py-0.5 text-[11px] font-medium text-muted">
             {b.equipment}
           </span>
         )}
@@ -47,7 +47,7 @@ function BlockItem({ b, tag, onTimer }: { b: WorkoutBlock; tag?: string; onTimer
       {detailPills(b).length > 0 && (
         <div className="mt-1 flex flex-wrap gap-1">
           {detailPills(b).map((p, i) => (
-            <span key={i} className="rounded-full border border-line bg-surface px-2 py-px text-xs font-semibold">
+            <span key={i} className="rounded-full glass-inset px-2 py-px text-xs font-semibold">
               {p}
             </span>
           ))}
@@ -113,7 +113,7 @@ export function SheetRef({ s, sheets, onTimer }: { s: WorkoutSession; sheets: St
   if (!slot) return null
   const sh = sheetOf(s, sheets)
   return (
-    <div className="rounded-2xl border border-line bg-surface p-3" data-testid="sheet-ref">
+    <div className="rounded-2xl glass-inset p-3" data-testid="sheet-ref">
       <p className="flex items-center gap-1.5 text-sm font-semibold"><Dumbbell size={14} className="text-warn" />{t('Scheda {n}', { n: slot })}{sh ? ` · ${sh.name}` : ''}</p>
       {sh && <div className="mt-2"><BlockList blocks={sh.blocks} onTimer={onTimer} /></div>}
     </div>
@@ -182,7 +182,7 @@ export function AttendanceBox({
   }
 
   return (
-    <div className="space-y-1.5 rounded-xl border border-line bg-surface px-2.5 py-2">
+    <div className="space-y-1.5 rounded-xl glass-inset px-2.5 py-2">
       <div className="flex flex-wrap items-center justify-between gap-1">
         <div className="flex items-center gap-1.5 text-sm font-bold">
           <Users size={15} className="text-brand" />
@@ -528,7 +528,7 @@ export function ExercisePickerSheet({
             >
               <div className="flex w-full items-start justify-between gap-2">
                 <span className="text-sm font-semibold">{item.name}</span>
-                <Badge className="shrink-0 border border-line bg-surface text-[11px] font-medium">
+                <Badge className="shrink-0 glass-inset text-[11px] font-medium">
                   {item.equipment}
                 </Badge>
               </div>
@@ -675,7 +675,7 @@ export function BlocksEditor({ blocks, onChange }: { blocks: WorkoutBlock[]; onC
               <div
                 key={b.id}
                 id={`block-${b.id}`}
-                className={`space-y-2.5 rounded-2xl border bg-surface p-3 transition-colors focus-within:border-brand/60 ${b.supersetId ? 'border-brand/40 border-l-4' : 'border-line'}`}
+                className={`space-y-2.5 rounded-2xl border bg-ink/[0.035] p-3 transition-colors focus-within:border-brand/60 ${b.supersetId ? 'border-brand/40 border-l-4' : 'border-line'}`}
               >
                 {bi > 0 && (
                   <button

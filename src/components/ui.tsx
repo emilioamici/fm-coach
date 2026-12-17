@@ -17,6 +17,15 @@ export function Background() {
     {/* sfumatura morbida sotto la striscia: niente stacco netto tra barra di stato e sfondo */}
     <div aria-hidden className="pointer-events-none fixed inset-x-0 z-[45] h-6 bg-gradient-to-b from-bg to-transparent" style={{ top: 'env(safe-area-inset-top)' }} />
     <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 top-0 -z-10 overflow-hidden">
+      {/* mesh statico: gradienti radiali morbidi che danno profondità sotto i pannelli di vetro */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(60% 45% at 12% 8%, rgb(var(--blob-a)) 0%, transparent 70%), radial-gradient(55% 40% at 92% 30%, rgb(var(--blob-b)) 0%, transparent 72%), radial-gradient(70% 50% at 40% 100%, rgb(var(--blob-c)) 0%, transparent 70%)',
+        }}
+      />
+      {/* macchie in deriva lentissima (ferme con «Riduci movimento») */}
       <div className="absolute -left-24 top-8 h-96 w-96 animate-float1 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-a))' }} />
       <div className="absolute -right-32 top-1/4 h-[28rem] w-[28rem] animate-float2 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-b))' }} />
       <div className="absolute -bottom-32 left-1/4 h-[30rem] w-[30rem] animate-float3 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-c))' }} />
@@ -167,26 +176,27 @@ export function Sheet({
           aria-modal="true"
           aria-label={title}
         >
-          <m.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          <m.div className="relative w-full max-w-lg overflow-x-hidden" initial={{ y: 48, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '100%', opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 38 }}>
+          <m.div className="scrim-glass absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }} onClick={onClose} />
+          {/* entrata elastica (molla poco smorzata), uscita rapida */}
+          <m.div className="relative w-full max-w-lg overflow-x-hidden md:px-0" initial={{ y: 72, scale: 0.98, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: '100%', opacity: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } }} transition={{ type: 'spring', stiffness: 300, damping: 26, mass: 0.9 }}>
             <m.div
               style={{
                 y: dragY,
                 maxHeight: vpHeight ? `${Math.min(vpHeight * 0.94, window.innerHeight * 0.92)}px` : undefined,
               }}
-              className="glass-strong flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[2rem] md:rounded-[2rem]"
+              className="glass-strong flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-panel md:rounded-panel"
             >
               <div className="flex touch-none justify-center pb-1 pt-2.5" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-                <div className="h-1.5 w-10 rounded-full bg-muted/50" />
+                <div className="h-1.5 w-10 rounded-full bg-muted/40" />
               </div>
               <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-1">
-                <h2 className="text-xl font-bold">{title}</h2>
+                <h2 className="text-xl font-bold tracking-tight">{title}</h2>
                 <div className="flex shrink-0 items-center gap-2">
                   {headerAction}
                   <button className="icon-btn" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
                 </div>
               </div>
-              {headerExtra && <div className="border-b border-line/50 px-5 pb-3">{headerExtra}</div>}
+              {headerExtra && <div className="border-b border-line/40 px-5 pb-3">{headerExtra}</div>}
               <div
                 className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pb-4"
                 onFocusCapture={(e) => {
@@ -200,7 +210,7 @@ export function Sheet({
               >
                 {children}
               </div>
-              {footer && <div className="pb-safe border-t border-line/60 px-5 pb-4 pt-3">{footer}</div>}
+              {footer && <div className="pb-safe border-t border-line/40 px-5 pb-4 pt-3">{footer}</div>}
             </m.div>
           </m.div>
         </div>
@@ -227,15 +237,15 @@ export function Accordion({ id, icon, title, summary, children, defaultOpen = fa
   const cid = useId()
   return (
     <section className="card overflow-hidden">
-      <button className="flex w-full items-center gap-3 p-4 text-left active:bg-line/30" onClick={toggle} aria-expanded={open} aria-controls={cid}>
+      <button className="flex w-full items-center gap-3 p-4 text-left transition-colors duration-150 ease-glass active:bg-ink/5" onClick={toggle} aria-expanded={open} aria-controls={cid}>
         <span className="text-brand">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{title}</span>
           {!open && summary && <span className="block truncate text-xs text-muted">{summary}</span>}
         </span>
-        <ChevronDown size={20} className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={20} className={`text-muted transition-transform duration-200 ease-glass ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div id={cid} className="space-y-3 border-t border-line/60 p-4">{children}</div>}
+      {open && <div id={cid} className="space-y-3 border-t border-line/40 p-4">{children}</div>}
     </section>
   )
 }
@@ -246,16 +256,16 @@ export function Fold({ id, icon, title, summary, children, defaultOpen = false }
   const toggle = () => { setOpen(!open); try { localStorage.setItem(accKey(id), open ? '0' : '1') } catch { /* ignora */ } }
   const cid = useId()
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <button type="button" className="flex min-h-12 w-full items-center gap-2.5 px-3.5 py-3 text-left active:bg-line/30" onClick={toggle} aria-expanded={open} aria-controls={cid}>
+    <section className="glass-inset overflow-hidden">
+      <button type="button" className="flex min-h-12 w-full items-center gap-2.5 px-3.5 py-3 text-left transition-colors duration-150 ease-glass active:bg-ink/5" onClick={toggle} aria-expanded={open} aria-controls={cid}>
         <span className="shrink-0 text-brand">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold">{title}</span>
           {!open && summary && <span className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-xs text-muted">{summary}</span>}
         </span>
-        <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={18} className={`shrink-0 text-muted transition-transform duration-200 ease-glass ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div id={cid} className="space-y-3 border-t border-line/60 p-3.5">{children}</div>}
+      {open && <div id={cid} className="space-y-3 border-t border-line/40 p-3.5">{children}</div>}
     </section>
   )
 }
@@ -264,8 +274,9 @@ export function Fold({ id, icon, title, summary, children, defaultOpen = false }
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-brand' : 'bg-line'}`}>
-      <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
+      className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors duration-200 ease-glass ${checked ? 'bg-brand' : 'bg-ink/15'}`}
+      style={{ boxShadow: 'inset 0 1px 2px rgb(0 0 0 / 0.12)' }}>
+      <span className={`seg-thumb absolute left-[3px] top-[3px] h-5 w-5 rounded-full !bg-white ${checked ? 'translate-x-5' : ''}`} />
     </button>
   )
 }
@@ -274,11 +285,11 @@ export function Segmented<V extends string>({ value, options, onChange }: { id?:
   const idx = Math.max(0, options.findIndex((o) => o.value === value))
   // indicatore con sola transizione CSS: un layoutId dentro una pagina che esce (AnimatePresence) ne bloccava l'uscita
   return (
-    <div className="rounded-full border border-line bg-line/40 p-1" role="tablist">
+    <div className="seg-track rounded-full p-1" role="tablist">
       <div className="relative flex">
-        <span aria-hidden className="absolute inset-y-0 left-0 rounded-full bg-surface shadow-sm transition-transform duration-300 ease-[cubic-bezier(.3,1.3,.5,1)]" style={{ width: `${100 / options.length}%`, transform: `translateX(${idx * 100}%)` }} />
+        <span aria-hidden className="seg-thumb absolute inset-y-0 left-0 rounded-full" style={{ width: `${100 / options.length}%`, transform: `translateX(${idx * 100}%)` }} />
         {options.map((o) => (
-          <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)} className={`relative z-10 flex-1 rounded-full px-3 py-1.5 text-sm font-semibold ${value === o.value ? 'text-ink' : 'text-muted'}`}>{o.label}</button>
+          <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)} className={`relative z-10 flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200 ease-glass ${value === o.value ? 'text-ink' : 'text-muted'}`}>{o.label}</button>
         ))}
       </div>
     </div>
@@ -290,16 +301,16 @@ export const Field = ({ label, children }: { label: string; children: ReactNode 
 )
 
 export const Badge = ({ className, children }: { className: string; children: ReactNode }) => (
-  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${className}`}>{children}</span>
+  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums ${className}`}>{children}</span>
 )
 
 export const Notice = ({ kind, children }: { kind: 'exp' | 'inc' | 'warn' | 'trf'; children: ReactNode }) => {
   const c = { exp: 'bg-exp/15 text-exp', inc: 'bg-inc/15 text-inc', warn: 'bg-warn/15 text-warn', trf: 'bg-trf/15 text-trf' }[kind]
-  return <p className={`rounded-xl p-3 text-sm ${c}`}>{children}</p>
+  return <p className={`rounded-inset p-3 text-sm ${c}`}>{children}</p>
 }
 
 export const OptionRow = ({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) => (
-  <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-transform active:scale-[0.98] ${selected ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
+  <button onClick={onClick} className={`glass-inset flex w-full items-center gap-3 p-3 text-left transition-[transform,background-color,border-color] duration-150 ease-glass active:scale-[0.98] ${selected ? '!border-brand/70 !bg-brand/10' : ''}`}>
     <div className="min-w-0 flex-1">{children}</div>
     {selected && <Check size={18} className="text-brand" />}
   </button>
@@ -321,7 +332,7 @@ export function ToastHost() {
       <AnimatePresence>
         {shown && (
           <m.div key={shown.id} role="status" initial={{ opacity: 0, y: -20, scale: 0.95 }} animate={{ opacity: 1, y: 12, scale: 1 }} exit={{ opacity: 0, y: -20 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className={`glass pointer-events-auto max-w-md rounded-2xl px-4 py-3 text-sm font-semibold ${color}`}>{shown.msg}</m.div>
+            className={`glass pointer-events-auto max-w-md rounded-card px-4 py-3 text-sm font-semibold ${color}`}>{shown.msg}</m.div>
         )}
       </AnimatePresence>
     </div>
@@ -349,7 +360,7 @@ export const PageHeader = ({
       </div>
     )}
     <div className="flex items-center justify-between gap-3">
-      <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight">{title}</h1>
+      <h1 className="title-xl min-w-0 flex-1">{title}</h1>
       {action && <div className="shrink-0">{action}</div>}
     </div>
     {sub && <p className="mt-0.5 truncate text-sm text-muted">{sub}</p>}

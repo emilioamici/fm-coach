@@ -11,7 +11,7 @@ export type CopyWeekAction = { kind: 'prev' } | { kind: 'next' } | { kind: 'othe
 export function CopyWeekSheet({ open, week, targets, onCopy, onClose }: { open: boolean; week: string; targets: Source[]; onCopy: (a: CopyWeekAction) => void; onClose: () => void }) {
   const [target, setTarget] = useState('')
   const [offset, setOffset] = useState<0 | 1>(0)
-  const item = 'flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left active:bg-line/30'
+  const item = 'flex w-full items-center gap-3 rounded-2xl glass-inset p-3 text-left active:bg-line/30'
   const go = (a: CopyWeekAction) => { onCopy(a); onClose() }
   return (
     <Sheet open={open} onClose={onClose} title={t('Copia settimana')}>
@@ -25,7 +25,7 @@ export function CopyWeekSheet({ open, week, targets, onCopy, onClose }: { open: 
           <span><span className="block font-bold">{t('Copia questa settimana nella prossima')}</span><span className="text-xs text-muted">{fmtWeekRange(week)} → {fmtWeekRange(addDays(week, 7))}</span></span>
         </button>
         {targets.length > 0 && (
-          <div className="space-y-2 rounded-2xl border border-line bg-surface p-3">
+          <div className="space-y-2 rounded-2xl glass-inset p-3">
             <p className="font-bold">{t('Copia questa settimana in un altro piano')}</p>
             <Field label={t('Atleta o gruppo')}>
               <select className="input" value={target} aria-label={t('Atleta o gruppo')} onChange={(e) => setTarget(e.target.value)}>
