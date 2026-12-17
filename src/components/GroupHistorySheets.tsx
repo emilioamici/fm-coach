@@ -95,7 +95,7 @@ export function GroupDetailSheet({
     <Sheet open={open} onClose={onClose} title={db.athlete.name}>
       <div className="space-y-4 pb-4">
         {/* Intestazione gruppo */}
-        <div className="rounded-2xl border border-line bg-surface p-3.5 space-y-2">
+        <div className="rounded-2xl glass-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Badge className={`font-bold ${groupColor.bg} ${groupColor.text}`}>
               <GroupIconComp size={12} />
@@ -165,7 +165,7 @@ export function GroupDetailSheet({
                   key={m.name}
                   type="button"
                   onClick={() => onSelectMember(m.name)}
-                  className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 text-left transition hover:border-brand/50 hover:bg-surface/90 active:scale-[0.99] shadow-sm"
+                  className="group flex w-full items-center justify-between gap-3 rounded-2xl glass-inset p-3 text-left transition hover:border-brand/50 hover:bg-surface/90 active:scale-[0.99] shadow-sm"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand/15 to-warn/20 text-sm font-bold text-brand ring-1 ring-brand/20">
@@ -288,7 +288,7 @@ export function MemberHistorySheet({
     >
       <div className="space-y-4 pb-4">
         {/* Statistiche dell'allievo */}
-        <div className="rounded-2xl border border-line bg-surface p-3.5 space-y-3">
+        <div className="rounded-2xl glass-inset p-3.5 space-y-3">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand via-blue-600 to-indigo-600 text-base font-extrabold text-white shadow-md shadow-brand/20">
               {memberName.charAt(0).toUpperCase()}
@@ -329,7 +329,7 @@ export function MemberHistorySheet({
           <span className="text-xs font-bold uppercase tracking-wider text-muted">
             {t('Allenamenti')}
           </span>
-          <div className="flex rounded-full border border-line bg-surface p-0.5 text-xs font-semibold">
+          <div className="flex rounded-full glass-inset p-0.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setFilter('attended')}

@@ -16,7 +16,7 @@ export function GiftScreen({ onDone }: { onDone: () => void }) {
           <Mascot who="coach" kind="bust" fade className="-mx-3 h-40 drop-shadow-lg" />
           <Mascot who="atleta-f" kind="bust" fade className="h-32 drop-shadow-lg" />
         </div>
-        <div className="glass-strong space-y-4 rounded-[2rem] p-6 text-center">
+        <div className="glass-strong space-y-4 rounded-panel p-6 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand"><Gift size={26} /></span>
           <h1 className="text-3xl font-black leading-tight tracking-tight">{GIFT.title[l]}</h1>
           <p className="text-[15px] leading-relaxed text-muted">{GIFT.message[l]}</p>

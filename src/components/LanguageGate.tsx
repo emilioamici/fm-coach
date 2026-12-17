@@ -25,7 +25,7 @@ export function LanguageGate({ onDone }: { onDone: () => void }) {
             <span className="text-2xl font-black tracking-tight text-ink">Coach</span>
           </span>
         </div>
-        <div className="glass-strong space-y-4 rounded-[2rem] p-5">
+        <div className="glass-strong space-y-4 rounded-panel p-5">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight">Scegli la lingua</h1>
             <p className="text-lg font-semibold text-muted">Choose your language</p>

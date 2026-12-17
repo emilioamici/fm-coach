@@ -16,7 +16,7 @@ export function MakeupBox({ srcId, s, canEdit, onChange }: { srcId: string; s: W
   const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? ''
   if (!list.length && !canEdit) return null
   return (
-    <div className="space-y-1.5 rounded-xl border border-line bg-surface px-2.5 py-2" data-testid="makeups">
+    <div className="space-y-1.5 rounded-xl glass-inset px-2.5 py-2" data-testid="makeups">
       <div className="flex items-center gap-1.5 text-sm font-bold">
         <RotateCcw size={15} className="text-brand" />
         <span>{t('Recuperi')}</span>

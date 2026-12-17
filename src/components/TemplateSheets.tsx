@@ -38,7 +38,7 @@ export function TemplatePickerSheet({ open, templates, onPick, onDelete, onClose
               const Icon = d.icon
               return (
                 <li key={tpl.id} className="flex items-center gap-2">
-                  <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left active:bg-line/30" onClick={() => { onPick(tpl); onClose() }}>
+                  <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl glass-inset p-3 text-left active:bg-line/30" onClick={() => { onPick(tpl); onClose() }}>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{tpl.name}</span>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5">

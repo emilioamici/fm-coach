@@ -103,7 +103,7 @@ export function ColorIconPicker({
   const CurrentIcon = getGroupIcon(icon, isGroup)
 
   return (
-    <div className={bare ? 'space-y-2.5' : 'space-y-2.5 rounded-2xl border border-line bg-surface p-3'}>
+    <div className={bare ? 'space-y-2.5' : 'space-y-2.5 rounded-2xl glass-inset p-3'}>
       <div className={`items-center justify-between ${bare ? 'hidden' : 'flex'}`}>
         <span className="text-xs font-bold uppercase tracking-wide text-muted">
           {isGroup ? t('Icona e Colore del gruppo') : t('Icona e Colore dell’atleta')}
@@ -228,7 +228,7 @@ export function ScheduleSlotEditor({
   const timeCls = '!w-[6.5rem] !min-h-0 !rounded-full !px-2 !py-1.5 text-center !text-[15px] font-semibold tabular-nums [&::-webkit-calendar-picker-indicator]:hidden'
 
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-surface p-3">
+    <div className="space-y-3 rounded-2xl glass-inset p-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase tracking-wide text-muted">
           {t('Giorni e orari in palestra')}
@@ -375,7 +375,7 @@ export function GroupMembersSelector({
   }
 
   return (
-    <div className={bare ? 'space-y-2.5' : 'space-y-2.5 rounded-2xl border border-line bg-surface p-3'}>
+    <div className={bare ? 'space-y-2.5' : 'space-y-2.5 rounded-2xl glass-inset p-3'}>
       <div className={`items-center justify-between ${bare ? 'hidden' : 'flex'}`}>
         <span className="text-sm font-semibold">
           {t('Componenti del gruppo ({n} selezionati)', { n: selectedMembers.length })}
@@ -897,7 +897,7 @@ export function ManageAthleteSheet({
             {/* Atleta singolo già condiviso: niente codice, solo «Annulla condivisione» */}
             {checking && <p className="px-1 text-xs text-muted">{t('Controllo della condivisione…')}</p>}
             {sharedNow && (
-              <section className="space-y-3 rounded-2xl border border-line bg-surface p-3.5">
+              <section className="space-y-3 rounded-2xl glass-inset p-3.5">
                 <div className="flex items-center gap-2">
                   <Share2 size={18} className="text-brand" />
                   <span className="text-sm font-bold">{t('Piano condiviso')}</span>

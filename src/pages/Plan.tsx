@@ -110,7 +110,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
               const label = <>{fmtDay(d)}{d === today && ` · ${t('oggi')}`}</>
               return (
                 <section key={d} className="border-t border-line/70 first:border-t-0">
-                  <div className={`flex items-center justify-between gap-2 px-3 py-1 ${d === today ? 'bg-brand/10' : 'bg-bg/70'}`}>
+                  <div className={`flex items-center justify-between gap-2 px-3 py-1 ${d === today ? 'bg-brand/10' : 'bg-ink/[0.035]'}`}>
                     {ss.length ? (
                       <button type="button" className={`flex min-h-8 min-w-0 flex-1 items-center gap-1 text-left text-xs font-bold capitalize ${d === today ? 'text-brand' : ''}`} aria-expanded={open}
                         onClick={() => setDayOpen((o) => ({ ...o, [d]: !open }))} aria-label={`${open ? t('Comprimi') : t('Espandi')}: ${fmtDay(d)}`}>

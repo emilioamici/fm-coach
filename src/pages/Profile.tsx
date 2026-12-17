@@ -95,7 +95,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
 
   return (
     <div className="space-y-3 pb-4">
-      <div className="rounded-2xl border border-line bg-surface/80 p-3 text-sm">
+      <div className="rounded-2xl glass-inset p-3 text-sm">
         <p className="font-bold text-ink">{(e.inviteOnly() && e.role === 'athlete' ? e.athleteProfile().name : e.profileName) || (e.role === 'coach' ? t('Coach') : t('Atleta'))}</p>
         <p className="text-xs text-muted">{e.account?.email ?? t('Non collegato a Google')}</p>
         {e.isAuthed() && <button className="btn btn-soft mt-2.5 w-full" onClick={() => setLogoutAsk(true)}><LogOut size={16} />{t('Esci')}</button>}
@@ -103,7 +103,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
       <Confirm open={logoutAsk} zIndex={70} title={t('Uscire dall’account?')} text={t('Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.')} confirmLabel={t('Esci')} onConfirm={() => void e.disconnect()} onClose={() => setLogoutAsk(false)} />
 
       {onOpenTour && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-2xl glass-inset p-3 shadow-sm">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand">
               <Compass size={17} />
@@ -120,7 +120,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
       )}
 
       {onOpenInstall && inst.offer && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-2xl glass-inset p-3 shadow-sm">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Smartphone size={17} /></span>
             <div>

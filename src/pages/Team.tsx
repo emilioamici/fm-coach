@@ -209,7 +209,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
                             setSelectedGroupDb(db)
                             setSelectedMemberName(m)
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink transition hover:border-brand/50 hover:bg-surface/90 hover:text-brand active:scale-95 shadow-sm"
+                          className="inline-flex items-center gap-1.5 rounded-full glass-inset px-2.5 py-1 text-xs font-medium text-ink transition hover:border-brand/50 hover:bg-surface/90 hover:text-brand active:scale-95 shadow-sm"
                           title={t('Tocca per vedere lo storico di {name}', { name: m })}
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-brand" />
