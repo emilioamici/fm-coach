@@ -50,7 +50,7 @@ export function Logo({ className = '' }: { className?: string }) {
 export function EmptyState({ title, text, action }: { icon?: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center px-5 py-8 text-center">
-      <Mascot kind="bust" fade className="mb-2 h-28" />
+      <Mascot pose="vuoto" kind="bust" fade className="mb-2 h-28" />
       <p className="font-bold">{title}</p>
       {text && <p className="mt-1 text-sm text-muted">{text}</p>}
       {action && <div className="mt-4">{action}</div>}

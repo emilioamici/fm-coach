@@ -19,8 +19,8 @@ export function WhatsNew({ open, entries, onClose }: { open: boolean; entries: C
     >
       <div className="space-y-5 px-5 pb-3">
         <div className="flex items-end justify-center">
-          <Mascot who="atleta" kind="bust" fade className="h-24" />
-          <Mascot who="coach" kind="bust" fade className="-ml-3 h-24" />
+          <Mascot who="atleta" pose="novita" kind="bust" fade className="h-24" />
+          <Mascot who="coach" pose="novita" kind="bust" fade className="-ml-3 h-24" />
         </div>
         {entries.map((en) => (
           <section key={en.version} className="space-y-2.5">

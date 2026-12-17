@@ -26,7 +26,7 @@ export function InviteWall() {
 
   return (
     <div className="mt-6 space-y-4 text-center" data-testid="invite-wall">
-      <Mascot who="atleta" kind="bust" fade className="mx-auto h-36 drop-shadow-lg" />
+      <Mascot who="atleta" pose="saluto" kind="bust" fade className="mx-auto h-36 drop-shadow-lg" />
       <div className="space-y-1">
         <h1 className="text-2xl font-extrabold tracking-tight">{t('Aspetta l’invito del tuo coach')}</h1>
         <p className="text-sm text-muted">{t('L’app si apre solo su invito: è il coach a decidere il tuo piano, il tuo nome e la tua disciplina.')}</p>
