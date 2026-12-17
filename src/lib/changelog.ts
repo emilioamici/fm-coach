@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.55',
+    date: '2026-12-17',
+    title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },
+    items: [
+      { it: 'Piccole correzioni ad alcuni testi dell’app.', en: 'Small fixes to some of the app’s texts.' },
+    ],
+  },
+  {
     version: '1.0.54',
     date: '2026-12-17',
     title: { it: 'Mascotte più vivaci', en: 'Livelier mascots' },

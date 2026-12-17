@@ -4,7 +4,7 @@
  */
 export const GIFT = {
   to: 'Francesco',
-  from: 'Emilio',
+  from: { it: 'Il tuo Secret Santa', en: 'Your Secret Santa' },
   title: { it: 'Buon Natale, Francesco!', en: 'Merry Christmas, Francesco!' },
   message: {
     it: 'Questa app l’ho costruita pensando a te e a tutto il lavoro che fai ogni giorno con i tuoi atleti. Spero ti accompagni in campo e in palestra, a ogni allenamento.',
