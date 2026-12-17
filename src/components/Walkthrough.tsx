@@ -114,8 +114,8 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
         </div>
         {step.mascot && (
           <div className="flex items-end justify-center">
-            <Mascot who="atleta" kind="bust" fade className="h-20" />
-            <Mascot who="coach" kind="bust" fade className="-ml-3 h-20" />
+            <Mascot who="atleta" pose="indica" kind="bust" fade className="h-20" />
+            <Mascot who="coach" pose="indica" kind="bust" fade className="-ml-3 h-20" />
           </div>
         )}
         <p className="text-sm text-muted">{step.body}</p>

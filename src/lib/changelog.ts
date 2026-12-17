@@ -17,6 +17,15 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    version: '1.0.54',
+    date: '2026-12-17',
+    title: { it: 'Mascotte più vivaci', en: 'Livelier mascots' },
+    items: [
+      { it: 'Le mascotte ora hanno pose diverse a seconda della schermata: salutano all’accesso, indicano nel tour guidato, sono pronte prima del timer, esultano a fine allenamento.', en: 'The mascots now strike different poses on each screen: waving at sign-in, pointing in the guided tour, ready before the timer, cheering when the workout ends.' },
+      { it: 'Nuove pose anche per il recupero del timer, le liste vuote, le «Novità» e la schermata d’errore.', en: 'New poses too for the timer’s rest phase, empty lists, “What’s new” and the error screen.' },
+    ],
+  },
+  {
     version: '1.0.53',
     date: '2026-12-17',
     title: { it: 'Nuovo aspetto «Liquid Glass»', en: 'New “Liquid Glass” look' },
