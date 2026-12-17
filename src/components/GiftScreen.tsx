@@ -20,7 +20,7 @@ export function GiftScreen({ onDone }: { onDone: () => void }) {
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand"><Gift size={26} /></span>
           <h1 className="text-3xl font-black leading-tight tracking-tight">{GIFT.title[l]}</h1>
           <p className="text-[15px] leading-relaxed text-muted">{GIFT.message[l]}</p>
-          <p className="text-sm font-bold text-ink">{GIFT.from}</p>
+          <p className="text-sm font-bold text-ink">{GIFT.from[l]}</p>
           <button type="button" className="btn btn-primary w-full !py-3" onClick={onDone}>{GIFT.button[l]}</button>
         </div>
       </div>
