@@ -134,7 +134,7 @@ export function TopHeader({
   onOpenSettings: () => void
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-line/60 bg-surface/90 p-1 shadow-sm backdrop-blur-md">
+    <div className="glass flex shrink-0 items-center gap-1.5 rounded-full p-1">
       <SyncPill />
       <NotificationBell onClick={onOpenNotifications} />
       <SettingsButton onClick={onOpenSettings} />

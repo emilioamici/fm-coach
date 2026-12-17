@@ -40,7 +40,7 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
           </span>
         </div>
 
-        <div className="glass-strong space-y-4 rounded-[2rem] p-5">
+        <div className="glass-strong space-y-4 rounded-panel p-5">
           {mode === 'relogin' ? (
             <>
               <h1 className="text-2xl font-extrabold tracking-tight">{t('Sessione scaduta')}</h1>
