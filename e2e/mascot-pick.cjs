@@ -36,13 +36,13 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   // la mascotte scelta resta nelle Impostazioni
   const mascotInSettings = async () => { await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click(); await p.waitForTimeout(600); const v = await p.locator('img[src*="mascot-atleta"]').first().getAttribute('src'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); return v }
   const src = await mascotInSettings()
-  ok(/mascot-atleta-f-bust/.test(src), `atleta: nelle Impostazioni la mascotte è la ragazza, ${src}`)
+  ok(/mascot-atleta-f(-[a-z]+)?-bust/.test(src), `atleta: nelle Impostazioni la mascotte è la ragazza, ${src}`)
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/mascot-athlete-view.png` })
   const loaded = await p.evaluate(async (u) => { const r = await fetch(u); return r.ok }, src)
   ok(loaded, 'il file della mascotte si carica')
   // la scelta resta dopo il ricaricamento (cache locale)
   await p.reload(); await p.waitForSelector('text=Oggi'); await p.waitForTimeout(800)
-  ok(/mascot-atleta-f-bust/.test(await mascotInSettings()), 'dopo il ricaricamento la scelta resta')
+  ok(/mascot-atleta-f(-[a-z]+)?-bust/.test(await mascotInSettings()), 'dopo il ricaricamento la scelta resta')
   ok(errs.length === 0, 'nessun errore in console ' + errs.join(' | '))
   await b.close()
 })().catch((e) => { console.error('ERRORE', e); process.exit(1) })

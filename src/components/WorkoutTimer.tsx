@@ -143,7 +143,7 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
 
         {!started ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <Mascot kind="bust" fade className="h-36" />
+            <Mascot pose="pronto" kind="bust" fade className="h-36" />
             <h2 className="text-2xl font-extrabold">{title}</h2>
             <p className="text-sm text-muted">
               {t('{n} passaggi', { n: steps.length })}{total ? ` · ~${Math.ceil(total / 60)} min ${t('di tempo programmato')}` : ''}
@@ -155,7 +155,7 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
           </div>
         ) : done ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <Mascot className="h-52 drop-shadow-lg" />
+            <Mascot pose="esulta" className="h-52 drop-shadow-lg" />
             <h2 className="text-2xl font-extrabold">{t('Allenamento finito!')}</h2>
             <p className="text-sm text-muted">{t('Tempo totale: {time}', { time: fmtClock(elapsed / 1000) })}</p>
             {onFinish && (
@@ -171,6 +171,7 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
               <div className="h-full bg-brand transition-all" style={{ width: `${(idx / steps.length) * 100}%` }} />
             </div>
             <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+              {s.kind === 'rest' && <Mascot pose="recupero" kind="bust" fade className="h-24" />}
               <p className={`text-sm font-bold uppercase tracking-widest ${accent}`}>
                 {s.superset && s.kind !== 'rest' ? `${t('Superset')} · ` : ''}{kindLabel}
               </p>
