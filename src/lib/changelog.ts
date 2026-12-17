@@ -9,6 +9,17 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.53',
+    date: '2026-12-17',
+    title: { it: 'Nuovo aspetto «Liquid Glass»', en: 'New “Liquid Glass” look' },
+    items: [
+      { it: 'Interfaccia ridisegnata con tre livelli di vetro: card, barre e fogli, controlli. Sfondo con sfumature morbide che danno profondità.', en: 'Redesigned interface with three glass levels: cards, bars and sheets, controls. Soft gradient background for a sense of depth.' },
+      { it: 'Tasti, campi, interruttori e selettori più puliti, con un anello di focus morbido e una risposta al tocco più naturale.', en: 'Cleaner buttons, fields, switches and selectors, with a soft focus ring and more natural touch feedback.' },
+      { it: 'I fogli si aprono con un’animazione elastica sopra uno sfondo sfocato. Il carattere ora è quello di sistema.', en: 'Sheets open with a springy animation over a blurred backdrop. The app now uses the system font.' },
+      { it: 'Con «Riduci trasparenza» o «Riduci movimento» attivi l’app usa superfici piene e niente animazioni dello sfondo.', en: 'With “Reduce transparency” or “Reduce motion” turned on, the app uses solid surfaces and no background animation.' },
+    ],
+  },
+  {
     version: '1.0.52',
     date: '2026-12-16',
     title: { it: 'Codici d’invito più sicuri', en: 'Safer invite codes' },

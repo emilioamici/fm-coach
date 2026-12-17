@@ -37,7 +37,7 @@ export function SearchSheet({ open, current, onPick, onClose }: { open: boolean;
             const Icon = d.icon
             return (
               <li key={h.sourceId + h.s.id}>
-                <button data-testid="search-hit" className="flex w-full items-start gap-3 rounded-2xl border border-line bg-surface p-3 text-left active:bg-line/30" onClick={() => onPick(h)}>
+                <button data-testid="search-hit" className="flex w-full items-start gap-3 rounded-2xl glass-inset p-3 text-left active:bg-line/30" onClick={() => onPick(h)}>
                   <Icon size={18} className={`mt-0.5 shrink-0 ${d.text}`} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">{h.s.title || t('Senza titolo')}</span>

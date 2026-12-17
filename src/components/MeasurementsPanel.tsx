@@ -38,7 +38,7 @@ function SeriesCard({ s, open, onToggle, editable, onAskRemove }: { s: Series; o
   const Arrow = s.delta !== null && s.delta < 0 ? ArrowDown : ArrowUp
   const tone = s.improved === null ? 'text-muted' : s.improved ? 'text-inc' : 'text-warn'
   return (
-    <section className="rounded-2xl border border-line bg-surface p-3" aria-label={s.label}>
+    <section className="rounded-2xl glass-inset p-3" aria-label={s.label}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">{s.label}</p>
