@@ -244,13 +244,16 @@ describe('elenco dei coach', () => {
     ;(env as unknown as { ADMIN_EMAILS: string }).ADMIN_EMAILS = 'Admin@x.it'
     // prima: nessun coach in elenco
     expect(await (await call(env, '/coaches/me', { token: 'tok-francesco' })).json()).toEqual({ admin: false, coach: false })
+    // chi chiede di entrare come coach lascia una richiesta, che solo l'admin vede
+    await call(env, '/coaches/me', { token: 'tok-francesco', body: { request: true } })
+    expect(await (await call(env, '/coaches/me', { token: 'tok-admin' })).json()).toEqual({ admin: true, coach: true, emails: [], requests: ['francesco@x.it'] })
     // un non amministratore non può scrivere
     expect((await call(env, '/coaches/set', { token: 'tok-francesco', body: { emails: ['francesco@x.it'] } })).status).toBe(403)
     // l'amministratore sì (email normalizzate, doppioni tolti)
     const r = await call(env, '/coaches/set', { token: 'tok-admin', body: { emails: ['Francesco@x.it', ' francesco@x.it '] } })
     expect(await r.json()).toEqual({ ok: true, emails: ['francesco@x.it'] })
     expect(await (await call(env, '/coaches/me', { token: 'tok-francesco' })).json()).toEqual({ admin: false, coach: true })
-    expect(await (await call(env, '/coaches/me', { token: 'tok-admin' })).json()).toEqual({ admin: true, coach: true, emails: ['francesco@x.it'] })
+    expect(await (await call(env, '/coaches/me', { token: 'tok-admin' })).json()).toEqual({ admin: true, coach: true, emails: ['francesco@x.it'], requests: [] })
     expect(await (await call(env, '/coaches/me', { token: 'tok-altro' })).json()).toEqual({ admin: false, coach: false })
   })
   it('rifiuta indirizzi non validi e, senza ADMIN_EMAILS, nessuno è amministratore', async () => {

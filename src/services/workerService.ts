@@ -68,6 +68,7 @@ export const logoutSession = async () => {
 export const workerPost = post
 
 // ---------- elenco dei coach (gestito dall'amministratore) ----------
-export interface CoachStatus { admin: boolean; coach: boolean; emails?: string[] }
-export const coachStatus = (token: string) => post<CoachStatus>('/coaches/me', token)
+export interface CoachStatus { admin: boolean; coach: boolean; emails?: string[]; requests?: string[] }
+/** `request`: l'account ha chiesto di entrare come coach (lo vedrà l'amministratore). */
+export const coachStatus = (token: string, request = false) => post<CoachStatus>('/coaches/me', token, { request })
 export const saveCoaches = (token: string, emails: string[]) => post<{ ok: boolean; emails: string[] }>('/coaches/set', token, { emails })

@@ -13,7 +13,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-19',
     title: { it: 'Elenco dei coach gestito dall’app', en: 'Coach list managed in the app' },
     items: [
-      { it: 'L’amministratore può abilitare altri account come coach da Impostazioni › Amministrazione, senza toccare le variabili del sito: chi è in elenco entra come coach già al primo accesso.', en: 'The administrator can enable other accounts as coaches from Settings › Administration, without touching the site variables: anyone on the list signs in as a coach from the very first access.' },
+      { it: 'L’amministratore può abilitare altri account come coach da Impostazioni › Amministrazione, senza toccare le variabili del sito: chi è in elenco entra come coach già al primo accesso. Se qualcuno sceglie «Sono il Coach» senza essere in elenco, la sua email compare lì come richiesta da approvare con un tocco.', en: 'The administrator can enable other accounts as coaches from Settings › Administration, without touching the site variables: anyone on the list signs in as a coach from the very first access. If someone picks “I’m the Coach” without being on the list, their email shows up there as a request you can approve with one tap.' },
     ],
   },
   {

@@ -666,6 +666,8 @@ export const en: Record<string, string> = {
   "Email dei coach abilitati (una per riga)": "Enabled coaches’ emails (one per line)",
   "Indirizzo non valido: {list}": "Invalid address: {list}",
   "Questi account possono usare il ruolo Coach (al prossimo accesso). Le email nella variabile del sito restano sempre abilitate.": "These accounts can use the Coach role (at their next sign-in). The emails in the site variable are always enabled.",
+  "Richieste di accesso come coach": "Requests to sign in as a coach",
+  "Aggiungi {email}": "Add {email}",
   "Salva elenco": "Save list",
   "Solo l’account del coach può usare il ruolo Coach.": "Only the coach’s account can use the Coach role.",
   "Solo l’account del coach può usare il ruolo Coach: entri come atleta.": "Only the coach’s account can use the Coach role: you’re signed in as an athlete.",

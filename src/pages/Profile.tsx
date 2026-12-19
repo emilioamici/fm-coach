@@ -402,8 +402,17 @@ function AdminCoaches() {
   const emails = text.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean)
   const bad = emails.filter((x) => !/^\S+@\S+\.\S+$/.test(x))
   const same = emails.join() === e.coachEmails.join()
+  const pending = e.coachRequests.filter((r) => !emails.includes(r))
   return (
     <div className="space-y-3">
+      {pending.length > 0 && (
+        <Notice kind="trf">
+          <span className="block font-semibold">{t('Richieste di accesso come coach')}</span>
+          {pending.map((r) => (
+            <button key={r} type="button" className="mt-1 block break-all text-left font-semibold text-brand underline" onClick={() => setText((x) => (x.trim() ? x.trim() + '\n' : '') + r)}>{t('Aggiungi {email}', { email: r })}</button>
+          ))}
+        </Notice>
+      )}
       <Field label={t('Email dei coach abilitati (una per riga)')}>
         <textarea className="input min-h-28" value={text} onChange={(ev) => setText(ev.target.value)} placeholder="nome@gmail.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       </Field>
