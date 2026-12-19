@@ -18,12 +18,6 @@ const coachHashes = (mode: string) =>
     .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
     .map((e) => createHash('sha256').update(e).digest('hex'))
 
-// Codice coach (VITE_COACH_CODE, più codici separati da virgola): come per le email, nell'app finisce solo l'hash SHA-256 (senza maiuscole, spazi e trattini).
-const coachCodeHashes = (mode: string) =>
-  (process.env.VITE_COACH_CODE || loadEnv(mode, process.cwd(), 'VITE_').VITE_COACH_CODE || '')
-    .split(',').map((c) => c.toLowerCase().replace(/[\s-]+/g, '')).filter(Boolean)
-    .map((c) => createHash('sha256').update(c).digest('hex'))
-
 // jsPDF importa a richiesta html2canvas, dompurify e canvg (conversione di HTML/SVG): non li usiamo e peserebbero centinaia di KB
 // in più nella build (e nella cache offline), quindi li sostituiamo con un modulo vuoto.
 const emptyModule = fileURLToPath(new URL('./src/lib/emptyModule.ts', import.meta.url))
@@ -31,7 +25,7 @@ const emptyModule = fileURLToPath(new URL('./src/lib/emptyModule.ts', import.met
 export default defineConfig(({ mode }) => ({
   base,
   resolve: { alias: { html2canvas: emptyModule, dompurify: emptyModule, canvg: emptyModule } },
-  define: { __COACH_HASHES__: JSON.stringify(coachHashes(mode)), __COACH_CODE_HASHES__: JSON.stringify(coachCodeHashes(mode)), __APP_VERSION__: JSON.stringify(appVersion) },
+  define: { __COACH_HASHES__: JSON.stringify(coachHashes(mode)), __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     react(),
     VitePWA({

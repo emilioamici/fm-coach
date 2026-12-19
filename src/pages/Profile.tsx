@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, LogOut, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, LogOut, Megaphone, Palette, RefreshCw, ShieldCheck, Smartphone, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
 import { LinkedinFilled } from '../components/BrandIcons'
-import { hasCoachCode } from '../lib/coachAccess'
 import { promptInstall, useInstallState } from '../lib/install'
 import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
@@ -135,9 +134,8 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         </div>
       )}
 
-      {(e.role === 'coach' || e.canBeCoach() || !e.inviteOnly() || hasCoachCode()) && <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
+      {(e.role === 'coach' || e.canBeCoach() || !e.inviteOnly()) && <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
         <Segmented id="role" value={e.role} onChange={(r: UserRole) => e.setRole(r)} options={[{ value: 'athlete', label: t('Atleta') }, ...(e.canBeCoach() ? [{ value: 'coach' as UserRole, label: t('Coach') }] : [])]} />
-        {!e.canBeCoach() && hasCoachCode() && <CoachCodeField />}
         <div className="flex items-center gap-3">
         <Mascot kind="bust" fade className="h-24 shrink-0" />
         <p className="text-xs text-muted">
@@ -146,6 +144,10 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
             : t('Come atleta vedi il tuo piano, completi gli allenamenti e lasci feedback. Puoi avere un piano personale e uno o più piani collegati a un coach.')}
         </p>
         </div>
+      </Accordion>}
+
+      {e.isAdmin() && <Accordion id="admin" icon={<ShieldCheck size={22} />} title={t('Amministrazione')} summary={t('{n} coach abilitati', { n: e.coachEmails.length })}>
+        <AdminCoaches />
       </Accordion>}
 
       <Accordion id="look" icon={<Palette size={22} />} title={t('Aspetto')} summary={`${paletteOpt.find((o) => o.id === palette)?.label} · ${themeOpt.find((o) => o.id === theme)?.label} · ${{ auto: t('Lingua automatica'), it: 'Italiano', en: 'English' }[getLangPref()]}`}>
@@ -392,16 +394,22 @@ export default function Profile() {
   )
 }
 
-/** Campo per sbloccare il ruolo Coach con il codice (chi non è ancora riconosciuto dall'email dell'account). */
-function CoachCodeField() {
+/** Solo per l'amministratore: elenco degli account Google che possono entrare come Coach (oltre a quelli nella variabile di build). */
+function AdminCoaches() {
   const { e } = useActive()
-  const [code, setCode] = useState('')
+  const [text, setText] = useState(() => e.coachEmails.join('\n'))
+  const [busy, setBusy] = useState(false)
+  const emails = text.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean)
+  const bad = emails.filter((x) => !/^\S+@\S+\.\S+$/.test(x))
+  const same = emails.join() === e.coachEmails.join()
   return (
-    <Field label={t('Codice coach')}>
-      <div className="flex gap-2">
-        <input className="input" type="password" value={code} onChange={(ev) => setCode(ev.target.value)} placeholder={t('Codice coach')} autoCapitalize="none" autoCorrect="off" autoComplete="off" />
-        <button className="btn btn-soft" disabled={!code.trim()} onClick={async () => { if (await e.unlockCoach(code)) { setCode(''); e.setRole('coach') } }}>{t('Sblocca')}</button>
-      </div>
-    </Field>
+    <div className="space-y-3">
+      <Field label={t('Email dei coach abilitati (una per riga)')}>
+        <textarea className="input min-h-28" value={text} onChange={(ev) => setText(ev.target.value)} placeholder="nome@gmail.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      </Field>
+      {bad.length > 0 && <Notice kind="warn">{t('Indirizzo non valido: {list}', { list: bad.join(', ') })}</Notice>}
+      <p className="text-xs text-muted">{t('Questi account possono usare il ruolo Coach (al prossimo accesso). Le email nella variabile del sito restano sempre abilitate.')}</p>
+      <button className="btn btn-primary w-full" disabled={busy || bad.length > 0 || same} onClick={async () => { setBusy(true); await e.setCoachEmails(emails); setBusy(false) }}>{t('Salva elenco')}</button>
+    </div>
   )
 }

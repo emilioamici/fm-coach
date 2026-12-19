@@ -16,6 +16,7 @@ VAPID_SUBJECT = "mailto:tua-email@esempio.it"               # contatto per i ser
 # Importazione con AI (facoltativa): tetti mensili
 AI_MONTHLY_LIMIT = "10"        # importazioni per account al mese
 AI_GLOBAL_LIMIT = "60"         # importazioni totali al mese
+# ADMIN_EMAILS = "tua-email@gmail.com"        # facoltativo: chi gestisce l'elenco dei coach dall'app (Impostazioni › Amministrazione)
 # AI_ALLOWED_EMAILS = "tua-email@gmail.com"   # facoltativo: solo questi account
 
 # SEGRETI: NON metterli qui. Si impostano con:

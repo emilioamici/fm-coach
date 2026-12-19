@@ -1,5 +1,6 @@
 import { aiImport, aiReady, aiStatus } from './ai'
 import { bridgeReady, canAccessFile, dbMeta, dbRead, dbWrite, houseJoin, houseMine, houseRegister, houseUnregister } from './bridge'
+import { coachesMe, coachesSet } from './coaches'
 import { emailOf, exchangeCode, refreshAccess, revoke, SCOPE, verifyBearer } from './google'
 import { HttpError, allowedOrigins, json, randomId, seal, unseal, type Env } from './util'
 import { isPushHost, sendPush, type PushPayload, type PushSub } from './webpush'
@@ -213,6 +214,8 @@ export default {
           case '/db/meta': return await dbMeta(env, req, cors)
           case '/db/read': return await dbRead(env, req, cors)
           case '/db/write': return await dbWrite(env, req, cors)
+          case '/coaches/me': return await coachesMe(env, req, cors)
+          case '/coaches/set': return await coachesSet(env, req, cors)
           case '/ai/status': return await aiStatus(env, req, cors)
           case '/ai/import': return await aiImport(env, req, cors)
         }

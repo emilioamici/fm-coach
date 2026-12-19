@@ -66,3 +66,8 @@ export const logoutSession = async () => {
 
 // ---------- push (token Google dell'utente) ----------
 export const workerPost = post
+
+// ---------- elenco dei coach (gestito dall'amministratore) ----------
+export interface CoachStatus { admin: boolean; coach: boolean; emails?: string[] }
+export const coachStatus = (token: string) => post<CoachStatus>('/coaches/me', token)
+export const saveCoaches = (token: string, emails: string[]) => post<{ ok: boolean; emails: string[] }>('/coaches/set', token, { emails })

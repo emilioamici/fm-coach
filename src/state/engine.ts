@@ -13,8 +13,8 @@ import { moveInOrder, orderSources, withMainFirst } from '../lib/planOrder'
 import * as drive from '../services/googleDriveService'
 import * as push from '../services/pushService'
 import * as bridge from '../services/bridgeService'
-import { coachRestricted, isCoachEmail, isCoachCode } from '../lib/coachAccess'
-import { captureSession, getSession, health, logoutSession, workerUrl, WorkerError, type Health } from '../services/workerService'
+import { coachRestricted, isCoachEmail } from '../lib/coachAccess'
+import { captureSession, coachStatus, getSession, health, saveCoaches, logoutSession, workerUrl, WorkerError, type Health } from '../services/workerService'
 import type { CoachRegistry, RegistryEntry, ScheduleSlot, SessionStatus, Source, SyncStatus, TargetKind, TrainingPlanDatabase, UserRole, WorkoutSession, WorkoutTemplate } from '../types'
 
 export const SYNC_EVERY_MS = 120_000
@@ -190,17 +190,33 @@ export class Engine {
   /** Account abilitato al ruolo Coach? Con la restrizione attiva serve un account Google verificato: chi non ha fatto l'accesso (o è un atleta)
    *  non può passare a Coach. L'esito si ricorda sul dispositivo, così il coach lo ritrova anche offline. */
   private coachOk: boolean | null = LS.get('coach_ok') === '1' ? true : null
-  canBeCoach = () => !coachRestricted() || this.coachOk === true
-  /** Sblocca il ruolo Coach con il codice coach (per chi non conosce l'email dell'account). Si ricorda sul dispositivo fino all'uscita. */
-  async unlockCoach(code: string): Promise<boolean> {
-    if (!(await isCoachCode(code))) { this.notify(t('Codice coach non valido.'), 'err'); return false }
-    LS.set('coach_code', '1'); this.coachOk = true; LS.set('coach_ok', '1')
-    this.notify(t('Ruolo Coach sbloccato.')); this.emit()
-    return true
+  /** L'account è l'amministratore (lo dice il Worker)? Può gestire l'elenco dei coach in Impostazioni › Amministrazione. */
+  private coachAdmin = LS.get('coach_admin') === '1'
+  coachEmails: string[] = []
+  isAdmin = () => this.coachAdmin && coachRestricted()
+  async setCoachEmails(emails: string[]): Promise<boolean> {
+    const tok = drive.getToken()
+    if (!tok) { this.notify(t('Accedi con Google per salvare l’elenco.'), 'err'); return false }
+    try { this.coachEmails = (await saveCoaches(tok, emails)).emails; this.notify(t('Elenco dei coach salvato.')); this.emit(); return true }
+    catch (err) { this.notify(err instanceof WorkerError ? err.message : t('Non sono riuscito a salvare l’elenco.'), 'err'); return false }
   }
+  canBeCoach = () => !coachRestricted() || this.coachOk === true
   /** Dopo aver saputo l'account: chi non è il coach torna atleta. */
   private async checkCoach() {
-    this.coachOk = !coachRestricted() || LS.get('coach_code') === '1' || (!!this.account && (await isCoachEmail(this.account.email)))
+    let ok = !coachRestricted() || (!!this.account && (await isCoachEmail(this.account.email)))
+    // elenco dei coach tenuto dall'amministratore sul Worker (per chi non è nella variabile di build, es. un regalo senza email nota)
+    if (coachRestricted() && this.account && workerUrl()) {
+      const tok = drive.getToken()
+      if (tok) {
+        try {
+          const s = await coachStatus(tok)
+          ok = ok || s.coach
+          this.coachAdmin = s.admin; LS.set('coach_admin', s.admin ? '1' : '0')
+          this.coachEmails = s.emails ?? []
+        } catch { /* Worker non raggiungibile o senza elenco: vale solo la variabile di build */ }
+      }
+    }
+    this.coachOk = ok
     LS.set('coach_ok', this.coachOk ? '1' : '0')
     if (!this.coachOk && this.role === 'coach') {
       this.role = 'athlete'; LS.set('role', 'athlete')
@@ -421,7 +437,7 @@ export class Engine {
     if (push.pushWanted()) await push.disablePush(tok).catch(() => undefined)
     await logoutSession()
     drive.signOut()
-    this.account = null; this.coachOk = null; LS.set('coach_ok', '0'); LS.set('coach_code', null); this.authState = 'out'
+    this.account = null; this.coachOk = null; LS.set('coach_ok', '0'); this.coachAdmin = false; LS.set('coach_admin', '0'); this.coachEmails = []; this.authState = 'out'
     this.rt.forEach((r) => { if (r.status !== 'local') r.status = r.dirty ? 'pending' : 'local' })
     this.emit()
   }

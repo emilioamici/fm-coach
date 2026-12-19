@@ -11,9 +11,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.0.56',
     date: '2026-12-19',
-    title: { it: 'Accesso coach con codice', en: 'Coach sign-in with a code' },
+    title: { it: 'Elenco dei coach gestito dall’app', en: 'Coach list managed in the app' },
     items: [
-      { it: 'Se non conosci l’email dell’account coach, puoi sbloccare il ruolo Coach con un codice: lo inserisci nella schermata di accesso (o in Impostazioni › Ruolo) e poi accedi con Google.', en: 'If you don’t know the coach account’s email, you can unlock the Coach role with a code: enter it on the sign-in screen (or in Settings › Role), then sign in with Google.' },
+      { it: 'L’amministratore può abilitare altri account come coach da Impostazioni › Amministrazione, senza toccare le variabili del sito: chi è in elenco entra come coach già al primo accesso.', en: 'The administrator can enable other accounts as coaches from Settings › Administration, without touching the site variables: anyone on the list signs in as a coach from the very first access.' },
     ],
   },
   {

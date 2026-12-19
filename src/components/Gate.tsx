@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { LogIn, Users, Dumbbell, FlaskConical } from 'lucide-react'
 import { t } from '../i18n'
-import { hasCoachCode } from '../lib/coachAccess'
 import { config } from '../services/googleDriveService'
 import { useEngine } from '../state/store'
 import type { UserRole } from '../types'
@@ -15,7 +14,6 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
   const e = useEngine()
   const [role, setRole] = useState<UserRole>(e.role)
   const [code, setCode] = useState('')
-  const [coachCode, setCoachCode] = useState('')
   const [withCode, setWithCode] = useState(() => e.inviteOnly())
   const [busy, setBusy] = useState(false)
   const [cid, setCid] = useState('')
@@ -24,7 +22,6 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
 
   const go = async () => {
     setBusy(true)
-    if (mode === 'login' && role === 'coach' && coachCode.trim() && !(await e.unlockCoach(coachCode))) { setBusy(false); return }
     if (mode === 'relogin') await e.connect()
     else await e.beginLogin(role, withCode ? code : undefined)
     setBusy(false)
@@ -61,12 +58,6 @@ export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLogged
                   <span className="flex items-center gap-3"><Users size={20} className="text-brand" /><span><span className="block font-semibold">{t('Sono il Coach')}</span><span className="block text-xs text-muted">{t('Gestisci gli atleti e programma i loro allenamenti')}</span></span></span>
                 </OptionRow>
               </div>
-              {role === 'coach' && hasCoachCode() && (
-                <Field label={t('Codice coach')}>
-                  <input className="input" type="password" value={coachCode} onChange={(ev) => setCoachCode(ev.target.value)} placeholder={t('Codice coach')} autoCapitalize="none" autoCorrect="off" autoComplete="off" />
-                  <span className="mt-1 block text-xs text-muted">{t('Se non sei ancora riconosciuto come coach, inserisci il codice che ti è stato dato: poi accedi con Google.')}</span>
-                </Field>
-              )}
               {inviteOnly && role === 'athlete' && <Notice kind="trf">{t('Gli atleti entrano solo su invito del coach: accedi con l’account Google che il coach ha invitato (o incolla il suo link).')}</Notice>}
               {role === 'athlete' && (
                 <div>

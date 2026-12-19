@@ -12,6 +12,7 @@ export interface Env {
   AI_GLOBAL_LIMIT?: string // importazioni AI al mese in totale (default 60)
   AI_RETRY_MS?: string // facoltativo: pausa base tra i tentativi se Gemini è sovraccarico (ms, default 1500)
   AI_ALLOWED_EMAILS?: string // facoltativo: solo questi account (separati da virgola)
+  ADMIN_EMAILS?: string // facoltativo: amministratori (separati da virgola) che gestiscono l'elenco dei coach dall'app
   ALLOWED_ORIGINS: string // origini dell'app, separate da virgola (schema+dominio, senza percorso)
 }
 

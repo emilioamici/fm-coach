@@ -237,3 +237,27 @@ describe('notifiche', () => {
     expect(await res.json()).toMatchObject({ sent: 0 })
   })
 })
+
+describe('elenco dei coach', () => {
+  it('l’amministratore salva l’elenco, gli altri lo ricevono solo come sì/no', async () => {
+    const env = await makeEnv()
+    ;(env as unknown as { ADMIN_EMAILS: string }).ADMIN_EMAILS = 'Admin@x.it'
+    // prima: nessun coach in elenco
+    expect(await (await call(env, '/coaches/me', { token: 'tok-francesco' })).json()).toEqual({ admin: false, coach: false })
+    // un non amministratore non può scrivere
+    expect((await call(env, '/coaches/set', { token: 'tok-francesco', body: { emails: ['francesco@x.it'] } })).status).toBe(403)
+    // l'amministratore sì (email normalizzate, doppioni tolti)
+    const r = await call(env, '/coaches/set', { token: 'tok-admin', body: { emails: ['Francesco@x.it', ' francesco@x.it '] } })
+    expect(await r.json()).toEqual({ ok: true, emails: ['francesco@x.it'] })
+    expect(await (await call(env, '/coaches/me', { token: 'tok-francesco' })).json()).toEqual({ admin: false, coach: true })
+    expect(await (await call(env, '/coaches/me', { token: 'tok-admin' })).json()).toEqual({ admin: true, coach: true, emails: ['francesco@x.it'] })
+    expect(await (await call(env, '/coaches/me', { token: 'tok-altro' })).json()).toEqual({ admin: false, coach: false })
+  })
+  it('rifiuta indirizzi non validi e, senza ADMIN_EMAILS, nessuno è amministratore', async () => {
+    const env = await makeEnv()
+    expect((await call(env, '/coaches/set', { token: 'tok-admin', body: { emails: ['a@b.it'] } })).status).toBe(403)
+    ;(env as unknown as { ADMIN_EMAILS: string }).ADMIN_EMAILS = 'admin@x.it'
+    expect((await call(env, '/coaches/set', { token: 'tok-admin', body: { emails: ['non-una-email'] } })).status).toBe(400)
+    expect((await call(env, '/coaches/set', { token: 'tok-admin', body: {} })).status).toBe(400)
+  })
+})
