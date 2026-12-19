@@ -13,7 +13,7 @@ import { moveInOrder, orderSources, withMainFirst } from '../lib/planOrder'
 import * as drive from '../services/googleDriveService'
 import * as push from '../services/pushService'
 import * as bridge from '../services/bridgeService'
-import { coachRestricted, isCoachEmail } from '../lib/coachAccess'
+import { coachRestricted, isCoachEmail, isCoachCode } from '../lib/coachAccess'
 import { captureSession, getSession, health, logoutSession, workerUrl, WorkerError, type Health } from '../services/workerService'
 import type { CoachRegistry, RegistryEntry, ScheduleSlot, SessionStatus, Source, SyncStatus, TargetKind, TrainingPlanDatabase, UserRole, WorkoutSession, WorkoutTemplate } from '../types'
 
@@ -191,9 +191,16 @@ export class Engine {
    *  non può passare a Coach. L'esito si ricorda sul dispositivo, così il coach lo ritrova anche offline. */
   private coachOk: boolean | null = LS.get('coach_ok') === '1' ? true : null
   canBeCoach = () => !coachRestricted() || this.coachOk === true
+  /** Sblocca il ruolo Coach con il codice coach (per chi non conosce l'email dell'account). Si ricorda sul dispositivo fino all'uscita. */
+  async unlockCoach(code: string): Promise<boolean> {
+    if (!(await isCoachCode(code))) { this.notify(t('Codice coach non valido.'), 'err'); return false }
+    LS.set('coach_code', '1'); this.coachOk = true; LS.set('coach_ok', '1')
+    this.notify(t('Ruolo Coach sbloccato.')); this.emit()
+    return true
+  }
   /** Dopo aver saputo l'account: chi non è il coach torna atleta. */
   private async checkCoach() {
-    this.coachOk = !coachRestricted() || (!!this.account && (await isCoachEmail(this.account.email)))
+    this.coachOk = !coachRestricted() || LS.get('coach_code') === '1' || (!!this.account && (await isCoachEmail(this.account.email)))
     LS.set('coach_ok', this.coachOk ? '1' : '0')
     if (!this.coachOk && this.role === 'coach') {
       this.role = 'athlete'; LS.set('role', 'athlete')
@@ -414,7 +421,7 @@ export class Engine {
     if (push.pushWanted()) await push.disablePush(tok).catch(() => undefined)
     await logoutSession()
     drive.signOut()
-    this.account = null; this.coachOk = null; LS.set('coach_ok', '0'); this.authState = 'out'
+    this.account = null; this.coachOk = null; LS.set('coach_ok', '0'); LS.set('coach_code', null); this.authState = 'out'
     this.rt.forEach((r) => { if (r.status !== 'local') r.status = r.dirty ? 'pending' : 'local' })
     this.emit()
   }

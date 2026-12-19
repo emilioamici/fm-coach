@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, LogOut, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
 import { LinkedinFilled } from '../components/BrandIcons'
+import { hasCoachCode } from '../lib/coachAccess'
 import { promptInstall, useInstallState } from '../lib/install'
 import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
@@ -134,8 +135,9 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         </div>
       )}
 
-      {(e.role === 'coach' || e.canBeCoach() || !e.inviteOnly()) && <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
+      {(e.role === 'coach' || e.canBeCoach() || !e.inviteOnly() || hasCoachCode()) && <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
         <Segmented id="role" value={e.role} onChange={(r: UserRole) => e.setRole(r)} options={[{ value: 'athlete', label: t('Atleta') }, ...(e.canBeCoach() ? [{ value: 'coach' as UserRole, label: t('Coach') }] : [])]} />
+        {!e.canBeCoach() && hasCoachCode() && <CoachCodeField />}
         <div className="flex items-center gap-3">
         <Mascot kind="bust" fade className="h-24 shrink-0" />
         <p className="text-xs text-muted">
@@ -387,5 +389,19 @@ export default function Profile() {
       <PageHeader title={t('Impostazioni')} sub={e.account?.email ?? t('Non collegato a Google')} />
       <SettingsContent />
     </div>
+  )
+}
+
+/** Campo per sbloccare il ruolo Coach con il codice (chi non è ancora riconosciuto dall'email dell'account). */
+function CoachCodeField() {
+  const { e } = useActive()
+  const [code, setCode] = useState('')
+  return (
+    <Field label={t('Codice coach')}>
+      <div className="flex gap-2">
+        <input className="input" type="password" value={code} onChange={(ev) => setCode(ev.target.value)} placeholder={t('Codice coach')} autoCapitalize="none" autoCorrect="off" autoComplete="off" />
+        <button className="btn btn-soft" disabled={!code.trim()} onClick={async () => { if (await e.unlockCoach(code)) { setCode(''); e.setRole('coach') } }}>{t('Sblocca')}</button>
+      </div>
+    </Field>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isCoachEmail, sha256Hex, normalizeEmail } from './coachAccess'
+import { isCoachCode, isCoachEmail, sha256Hex, normalizeEmail } from './coachAccess'
 
 describe('accesso come coach', () => {
   it('sha256 noto', async () => {
@@ -16,5 +16,12 @@ describe('accesso come coach', () => {
     expect(await isCoachEmail('altro@example.com', list)).toBe(false)
     expect(await isCoachEmail('coach@example.com.evil', list)).toBe(false)
     expect(await isCoachEmail(null, list)).toBe(false)
+  })
+  it('codice coach: ignora maiuscole, spazi e trattini', async () => {
+    const list = [await sha256Hex('abc123xyz')]
+    expect(await isCoachCode('ABC-123 xyz', list)).toBe(true)
+    expect(await isCoachCode('abc123', list)).toBe(false)
+    expect(await isCoachCode('', list)).toBe(false)
+    expect(await isCoachCode('abc123xyz', [])).toBe(false)
   })
 })

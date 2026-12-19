@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.56',
+    date: '2026-12-19',
+    title: { it: 'Accesso coach con codice', en: 'Coach sign-in with a code' },
+    items: [
+      { it: 'Se non conosci l’email dell’account coach, puoi sbloccare il ruolo Coach con un codice: lo inserisci nella schermata di accesso (o in Impostazioni › Ruolo) e poi accedi con Google.', en: 'If you don’t know the coach account’s email, you can unlock the Coach role with a code: enter it on the sign-in screen (or in Settings › Role), then sign in with Google.' },
+    ],
+  },
+  {
     version: '1.0.55',
     date: '2026-12-17',
     title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },
