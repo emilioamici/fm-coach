@@ -227,9 +227,26 @@ input[type='date'], input[type='time'], input[type='datetime-local'] { line-heig
   }
   .scrim-glass { background: rgb(var(--scrim)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+@keyframes gift-snow-fall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  50% { transform: translate3d(14px, 50vh, 0) rotate(180deg); }
+  100% { transform: translate3d(-10px, 112vh, 0) rotate(360deg); }
+}
+.gift-snowflake {
+  position: fixed;
+  top: -12px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 0 8px rgb(255 255 255 / 0.75);
+  pointer-events: none;
+  animation: gift-snow-fall linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn::after { display: none; }
   .btn:active, .chip:active, .icon-btn:active { transform: none !important; }
   .animate-float1, .animate-float2, .animate-float3 { animation: none; }
+  .gift-snowflake { animation: none; opacity: 0.45; }
   .seg-thumb { transition: none; }
 }

@@ -3,12 +3,20 @@
  * (https://fm-coach.it/?regalo). Per chi apre l'indirizzo normale non esiste. I testi si cambiano qui.
  */
 export const GIFT = {
-  to: 'Francesco',
+  to: 'Marzio',
   from: { it: 'Il tuo Secret Santa', en: 'Your Secret Santa' },
-  title: { it: 'Buon Natale, Francesco!', en: 'Merry Christmas, Francesco!' },
+  title: { it: 'Buon Natale, Marzio!', en: 'Merry Christmas, Marzio!' },
   message: {
-    it: 'Questa app l’ho costruita pensando a te e a tutto il lavoro che fai ogni giorno con i tuoi atleti. Spero ti accompagni in campo e in palestra, a ogni allenamento.',
-    en: 'I built this app thinking of you and of all the work you do every day with your athletes. I hope it goes with you on the court and in the gym, at every session.',
+    it: [
+      'Questa è la tua app personale che ti permetterà di gestire Atleti, Gruppi, allenamenti, schede, esercizi.',
+      'Ci sono molte funzionalità speciali e altre che costruiremo insieme sulla base di quello che ti serve tutti i giorni!',
+      'Quello che vedrai è solo una bozza, insieme la renderemo tua!',
+    ].join('\n'),
+    en: [
+      'This is your personal app for managing Athletes, Groups, workouts, training plans, and exercises.',
+      'There are lots of special features, and more we’ll build together based on what you need every day!',
+      'What you’ll see is just a draft—together we’ll make it yours!',
+    ].join('\n'),
   },
   button: { it: 'Scopri l’app', en: 'Discover the app' },
 }

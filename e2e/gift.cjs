@@ -5,7 +5,7 @@ const BASE = 'http://localhost:4173/'
 const SHOTS = process.argv[2]
 const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.exitCode = 1 }
 const lang = (p) => p.getByRole('dialog', { name: 'Lingua / Language' })
-const gift = (p) => p.getByRole('dialog', { name: /Buon Natale, Francesco/ })
+const gift = (p) => p.getByRole('dialog', { name: /Buon Natale, Marzio/ })
 const gate = (p) => p.getByRole('dialog', { name: 'Accesso' })
 ;(async () => {
   const b = await chromium.launch()
@@ -15,9 +15,13 @@ const gate = (p) => p.getByRole('dialog', { name: 'Accesso' })
   ok(await gift(p).count() === 0, 'dal QR: la lingua viene per prima, la dedica non è ancora visibile')
   ok(!/regalo/.test(p.url()), 'il parametro «?regalo» è tolto dall’indirizzo')
   await lang(p).getByRole('button', { name: /Italiano/ }).click()
-  await gift(p).waitFor({ timeout: 5000 }); ok(true, 'scelta la lingua compare «Buon Natale, Francesco!»')
+  await gift(p).waitFor({ timeout: 5000 }); ok(true, 'scelta la lingua compare «Buon Natale, Marzio!»')
   ok(await gate(p).count() === 0, 'sotto la dedica non c’è ancora l’accesso')
-  ok(await gift(p).getByText('Il tuo Secret Santa', { exact: true }).count() === 1 && /pensando a te/.test(await gift(p).innerText()), 'ha il messaggio e la firma')
+  const txt = await gift(p).innerText()
+  ok(await gift(p).getByText('Il tuo Secret Santa', { exact: true }).count() === 1 && /tua app personale/.test(txt) && /solo una bozza/.test(txt), 'ha il messaggio e la firma')
+  ok(await gift(p).locator('[data-gift-snow="1"]').count() === 1, 'ha l’effetto neve')
+  const imgs = await gift(p).locator('img').evaluateAll((els) => els.map((e) => e.getAttribute('src') || ''))
+  ok(imgs.some((s) => s.includes('mascot-coach-natale-bust.webp')) && imgs.some((s) => s.includes('mascot-atleta-natale-bust.webp')) && imgs.some((s) => s.includes('mascot-atleta-f-natale-bust.webp')), 'mostra le tre mascotte natalizie a mezzobusto')
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/gift.png` })
   await gift(p).getByRole('button', { name: 'Scopri l’app' }).click(); await gift(p).waitFor({ state: 'detached' })
   await gate(p).waitFor({ timeout: 5000 }); ok(true, 'continuando si arriva alla schermata di accesso')
@@ -31,7 +35,7 @@ const gate = (p) => p.getByRole('dialog', { name: 'Accesso' })
   ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'en-GB' }); p = await ctx.newPage()
   await p.goto(BASE + '?regalo'); await lang(p).waitFor(); await p.reload(); await lang(p).waitFor()
   await lang(p).getByRole('button', { name: /English/ }).click()
-  await p.getByRole('dialog', { name: /Merry Christmas, Francesco/ }).waitFor({ timeout: 5000 }); ok(true, 'in inglese: «Merry Christmas, Francesco!» (anche dopo un ricaricamento prima di scegliere la lingua)')
+  await p.getByRole('dialog', { name: /Merry Christmas, Marzio/ }).waitFor({ timeout: 5000 }); ok(true, 'in inglese: «Merry Christmas, Marzio!» (anche dopo un ricaricamento prima di scegliere la lingua)')
   await ctx.close()
 
   // 3) indirizzo normale: mai la dedica
