@@ -9,13 +9,20 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.59',
+    date: '2026-12-21',
+    title: { it: 'Tour guidato e testi più curati', en: 'Polished guided tour and labels' },
+    items: [
+      { it: 'Sistemata la disposizione di pallini, pulsanti e mascotte nel tour guidato su iPhone, iPad e PC.', en: 'Fixed progress dots, buttons, and mascot spacing in the guided tour on iPhone, iPad, and desktop.' },
+      { it: 'Corretta in italiano l’etichetta «Sincronizza» nell’intestazione.', en: 'Fixed the Italian “Sincronizza” label in the header.' },
+    ],
+  },
+  {
     version: '1.0.58',
     date: '2026-12-21',
     title: { it: 'Aggiornamenti natalizi', en: 'Christmas updates' },
     items: [
       { it: 'Aggiornata la schermata natalizia con nuovi testi, mascotte a tema, nevicata e decorazioni.', en: 'Updated the Christmas screen with new copy, themed mascots, snowfall, and decorations.' },
-      { it: 'Sistemata la disposizione di pallini, pulsanti e mascotte nel tour guidato su iPhone, iPad e PC.', en: 'Fixed progress dots, buttons, and mascot spacing in the guided tour on iPhone, iPad, and desktop.' },
-      { it: 'Corretta in italiano l’etichetta «Sincronizza» nell’intestazione.', en: 'Fixed the Italian “Sincronizza” label in the header.' },
     ],
   },
   {
