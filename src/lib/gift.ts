@@ -25,7 +25,7 @@ const PENDING = 'trainer:gift_pending', SEEN = 'trainer:gift_seen'
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 
 /**
- * Se l'indirizzo ha «?regalo», ricorda che la dedica è da mostrare (resta valido anche dopo la scelta della lingua, che viene prima)
+ * Se l'indirizzo ha «?regalo», ricorda che la dedica è da mostrare (in App imposta anche la lingua su italiano saltando la scelta della lingua)
  * e toglie il parametro dall'indirizzo. Se la dedica è già stata vista non fa nulla.
  */
 export const captureGiftFromUrl = (): void => {

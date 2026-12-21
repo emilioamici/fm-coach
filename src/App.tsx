@@ -5,7 +5,7 @@ import { Background, Logo, ToastHost } from './components/ui'
 import { InviteWall } from './components/InviteWall'
 import { NotificationCenter, TopHeader } from './components/HeaderControls'
 import { SettingsSheet } from './pages/Profile'
-import { isLangChosen, useLangPref } from './i18n'
+import { isLangChosen, setLangPref, useLangPref } from './i18n'
 import { Gate } from './components/Gate'
 import { LanguageGate } from './components/LanguageGate'
 import { GiftScreen } from './components/GiftScreen'
@@ -35,10 +35,15 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(() => !!captureJoinFromUrl())
   const [notifOpen, setNotifOpen] = useState(false)
   // Il tour guidato è la guida iniziale: parte da solo alla prima apertura e si rivede da Impostazioni
-  // La lingua si sceglie per prima, prima dell'accesso e prima di tutto il resto (una volta sola)
-  const [langOpen, setLangOpen] = useState(() => !isLangChosen())
-  // La dedica di Natale (solo dal QR «?regalo», una volta) viene subito dopo la lingua e prima dell'accesso
-  const [giftOpen, setGiftOpen] = useState(() => { captureGiftFromUrl(); return giftPending() })
+  // La dedica di Natale (solo dal QR «?regalo», una volta) imposta subito la lingua su italiano e salta la scelta della lingua
+  const [giftOpen, setGiftOpen] = useState(() => {
+    captureGiftFromUrl()
+    const pending = giftPending()
+    if (pending) setLangPref('it')
+    return pending
+  })
+  // La lingua si sceglie per prima, prima dell'accesso e prima di tutto il resto (una volta sola, tranne quando si entra da «?regalo»)
+  const [langOpen, setLangOpen] = useState(() => !giftOpen && !isLangChosen())
   const [installOpen, setInstallOpen] = useState(false)
   useState(() => { startVisitCount() }) // conta questa apertura (serve a proporre l'installazione dalla seconda)
   const [tourOpen, setTourOpen] = useState(() => shouldAutoStartTour())
