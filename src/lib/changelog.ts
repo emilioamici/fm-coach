@@ -14,6 +14,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: { it: 'Aggiornamenti natalizi', en: 'Christmas updates' },
     items: [
       { it: 'Aggiornata la schermata natalizia con nuovi testi, mascotte a tema, nevicata e decorazioni.', en: 'Updated the Christmas screen with new copy, themed mascots, snowfall, and decorations.' },
+      { it: 'Sistemata la disposizione di pallini, pulsanti e mascotte nel tour guidato su iPhone, iPad e PC.', en: 'Fixed progress dots, buttons, and mascot spacing in the guided tour on iPhone, iPad, and desktop.' },
+      { it: 'Corretta in italiano l’etichetta «Sincronizza» nell’intestazione.', en: 'Fixed the Italian “Sincronizza” label in the header.' },
     ],
   },
   {

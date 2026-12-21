@@ -104,18 +104,18 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
           style={{ top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2, boxShadow: '0 0 0 9999px rgb(var(--scrim))' }} />
       ) : <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgb(var(--scrim))' }} />}
 
-      <div ref={cardRef} className="card absolute w-[min(22rem,calc(100vw-2rem))] space-y-3 p-4 transition-[top,left] duration-300 motion-reduce:transition-none" style={{ top: pos.top, left: pos.left }} aria-live="polite">
+      <div ref={cardRef} className="card absolute w-[min(22rem,calc(100vw-2rem))] space-y-3 overflow-hidden p-4 transition-[top,left] duration-300 motion-reduce:transition-none" style={{ top: pos.top, left: pos.left }} aria-live="polite">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="label !mb-0.5">{t('Passo {n} di {total}', { n: i + 1, total: steps.length })}</p>
-            <h3 className="text-lg font-extrabold leading-tight">{step.title}</h3>
+            <h3 className="text-balance text-lg font-extrabold leading-tight">{step.title}</h3>
           </div>
-          <button type="button" className="icon-btn !p-1.5" onClick={finish} aria-label={t('Chiudi il tour')}><X size={16} /></button>
+          <button type="button" className="icon-btn shrink-0 !p-1.5" onClick={finish} aria-label={t('Chiudi il tour')}><X size={16} /></button>
         </div>
         {step.mascot && (
-          <div className="flex items-end justify-center">
+          <div className="flex items-end justify-center gap-3">
             <Mascot who="atleta" pose="indica" kind="bust" fade className="h-20" />
-            <Mascot who="coach" pose="indica" kind="bust" fade className="-ml-3 h-20" />
+            <Mascot who="coach" pose="indica" kind="bust" fade className="h-20" />
           </div>
         )}
         <p className="text-sm text-muted">{step.body}</p>
@@ -135,13 +135,13 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
             </div>
           )
         })()}
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-1" aria-hidden>
+        <div className="flex flex-col gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-1.5" aria-hidden>
             {steps.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-brand' : 'w-1.5 bg-line'}`} />)}
           </div>
-          <div className="flex items-center gap-2">
-            {i > 0 && <button type="button" className="btn btn-soft !px-3 !py-1.5 !text-xs" onClick={() => go(i - 1)}><ArrowLeft size={14} />{t('Indietro')}</button>}
-            <button ref={next} type="button" className="btn btn-primary !px-3.5 !py-1.5 !text-xs" onClick={() => (last ? finish() : go(i + 1))}>
+          <div className="flex items-center justify-between gap-2">
+            {i > 0 && <button type="button" className="btn btn-soft shrink-0 !px-3.5 !py-1.5 !text-xs" onClick={() => go(i - 1)}><ArrowLeft size={14} />{t('Indietro')}</button>}
+            <button ref={next} type="button" className="btn btn-primary ml-auto shrink-0 !px-4 !py-1.5 !text-xs" onClick={() => (last ? finish() : go(i + 1))}>
               {last ? <>{t('Fine')}<Check size={14} /></> : <>{t('Avanti')}<ArrowRight size={14} /></>}
             </button>
           </div>
