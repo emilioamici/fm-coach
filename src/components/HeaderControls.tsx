@@ -72,7 +72,7 @@ export function SyncPill() {
             ? t('Riconnetti')
             : isOffline
               ? t('Offline')
-              : t('Sync now')}
+              : t('Sincronizza')}
       </span>
       <RefreshCw
         size={11}
