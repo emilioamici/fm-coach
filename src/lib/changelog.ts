@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.57',
+    date: '2026-12-21',
+    title: { it: 'Istruzioni per gli agent di sviluppo', en: 'Instructions for development agents' },
+    items: [
+      { it: 'Aggiunto il file AGENTS.md con le regole di lavoro sul progetto (nessuna modifica all’app).', en: 'Added an AGENTS.md file with the project’s working rules (no change to the app).' },
+    ],
+  },
+  {
     version: '1.0.55',
     date: '2026-12-17',
     title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },
