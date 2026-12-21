@@ -1,4 +1,4 @@
-// E2E: la dedica di Natale compare solo da «/?regalo», una volta sola, dopo la lingua e prima dell'accesso.
+// E2E: da «/?regalo» la lingua si imposta su italiano senza scelta lingua e compare subito la dedica (una volta sola, prima dell'accesso).
 // Uso: npm run build && npx vite preview --port 4173 & poi node e2e/gift.cjs [cartella-screenshot]
 const { chromium, devices } = require('playwright')
 const BASE = 'http://localhost:4173/'
@@ -9,13 +9,12 @@ const gift = (p) => p.getByRole('dialog', { name: /Buon Natale, Marzio/ })
 const gate = (p) => p.getByRole('dialog', { name: 'Accesso' })
 ;(async () => {
   const b = await chromium.launch()
-  // 1) dal QR: lingua → dedica → accesso
-  let ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'it-IT' }); let p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
-  await p.goto(BASE + '?regalo'); await lang(p).waitFor({ timeout: 8000 })
-  ok(await gift(p).count() === 0, 'dal QR: la lingua viene per prima, la dedica non è ancora visibile')
+  // 1) dal QR: niente scelta lingua, lingua impostata su italiano → dedica → accesso
+  let ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'en-GB' }); let p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
+  await p.goto(BASE + '?regalo'); await gift(p).waitFor({ timeout: 8000 })
+  ok(await lang(p).count() === 0, 'dal QR: la scelta della lingua non compare')
   ok(!/regalo/.test(p.url()), 'il parametro «?regalo» è tolto dall’indirizzo')
-  await lang(p).getByRole('button', { name: /Italiano/ }).click()
-  await gift(p).waitFor({ timeout: 5000 }); ok(true, 'scelta la lingua compare «Buon Natale, Marzio!»')
+  ok(await p.evaluate(() => localStorage.getItem('trainer:lang') === 'it' && localStorage.getItem('trainer:lang_chosen') === '1'), 'dal QR: la lingua è impostata su italiano (anche con dispositivo in inglese)')
   ok(await gate(p).count() === 0, 'sotto la dedica non c’è ancora l’accesso')
   const txt = await gift(p).innerText()
   ok(await gift(p).getByText('Il tuo Secret Santa', { exact: true }).count() === 1 && /tua app personale/.test(txt) && /solo una bozza/.test(txt), 'ha il messaggio e la firma')
@@ -31,14 +30,13 @@ const gate = (p) => p.getByRole('dialog', { name: 'Accesso' })
   ok(await gift(p).count() === 0, 'riaprendo il QR dopo averla vista non ricompare')
   ok(errs.length === 0, 'nessun errore in console ' + errs.join(' | ')); await ctx.close()
 
-  // 2) il parametro sopravvive alla scelta della lingua e ricarica a metà non la perde
+  // 2) ricaricando prima di chiudere la dedica resta in italiano senza scelta lingua
   ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'en-GB' }); p = await ctx.newPage()
-  await p.goto(BASE + '?regalo'); await lang(p).waitFor(); await p.reload(); await lang(p).waitFor()
-  await lang(p).getByRole('button', { name: /English/ }).click()
-  await p.getByRole('dialog', { name: /Merry Christmas, Marzio/ }).waitFor({ timeout: 5000 }); ok(true, 'in inglese: «Merry Christmas, Marzio!» (anche dopo un ricaricamento prima di scegliere la lingua)')
+  await p.goto(BASE + '?regalo'); await gift(p).waitFor({ timeout: 8000 }); await p.reload(); await gift(p).waitFor({ timeout: 8000 })
+  ok(await lang(p).count() === 0, 'ricaricando prima di chiudere la dedica resta in italiano senza scelta lingua')
   await ctx.close()
 
-  // 3) indirizzo normale: mai la dedica
+  // 3) indirizzo normale: scelta lingua presente, mai la dedica
   ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'it-IT' }); p = await ctx.newPage()
   await p.goto(BASE); await lang(p).waitFor(); await lang(p).getByRole('button', { name: /Italiano/ }).click(); await p.waitForTimeout(1200)
   ok(await gift(p).count() === 0 && await gate(p).count() === 1, 'indirizzo normale: nessuna dedica, si va all’accesso')
@@ -46,7 +44,7 @@ const gate = (p) => p.getByRole('dialog', { name: 'Accesso' })
 
   // 4) in demo (accesso già saltato): la dedica viene comunque prima del tour
   ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'it-IT' }); await ctx.addInitScript(() => { localStorage.setItem('trainer:gate', 'skip') })
-  p = await ctx.newPage(); await p.goto(BASE + '?regalo'); await lang(p).waitFor(); await lang(p).getByRole('button', { name: /Italiano/ }).click(); await gift(p).waitFor()
+  p = await ctx.newPage(); await p.goto(BASE + '?regalo'); await gift(p).waitFor({ timeout: 8000 })
   await p.waitForTimeout(1500); ok(await p.getByRole('dialog', { name: 'Tour guidato' }).count() === 0, 'il tour non parte sotto la dedica')
   await gift(p).getByRole('button', { name: 'Scopri l’app' }).click(); await p.getByRole('dialog', { name: 'Tour guidato' }).waitFor({ timeout: 8000 }); ok(true, 'dopo la dedica parte il tour')
   await ctx.close(); await b.close()

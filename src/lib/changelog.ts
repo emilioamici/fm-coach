@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.60',
+    date: '2026-12-21',
+    title: { it: 'Accesso diretto alla dedica natalizia', en: 'Direct entry to the Christmas note' },
+    items: [
+      { it: 'Entrando dal link «?regalo» l’app imposta subito l’italiano e apre direttamente la schermata di Natale senza chiedere la lingua.', en: 'Opening the “?regalo” link now sets Italian automatically and opens the Christmas screen directly without the language picker.' },
+    ],
+  },
+  {
     version: '1.0.59',
     date: '2026-12-21',
     title: { it: 'Tour guidato e testi più curati', en: 'Polished guided tour and labels' },
