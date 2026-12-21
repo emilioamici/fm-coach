@@ -42,6 +42,7 @@ export default function App() {
     if (pending) setLangPref('it')
     return pending
   })
+  const [fromGift] = useState(() => giftOpen)
   // La lingua si sceglie per prima, prima dell'accesso e prima di tutto il resto (una volta sola, tranne quando si entra da «?regalo»)
   const [langOpen, setLangOpen] = useState(() => !giftOpen && !isLangChosen())
   const [installOpen, setInstallOpen] = useState(false)
@@ -81,7 +82,7 @@ export default function App() {
       <ToastHost />
       {langOpen && <LanguageGate onDone={() => setLangOpen(false)} />}
       {showGift && <GiftScreen onDone={() => { markGiftSeen(); setGiftOpen(false) }} />}
-      {showGate && gate && <Gate mode={gate} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
+      {showGate && gate && <Gate mode={gate} initialRole={fromGift ? 'coach' : undefined} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
       {!e.ready ? (
         <div className="flex h-full items-center justify-center text-sm text-muted">…</div>
       ) : (

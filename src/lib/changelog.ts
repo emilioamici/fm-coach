@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.61',
+    date: '2026-12-21',
+    title: { it: 'Ruolo Coach preimpostato dal regalo', en: 'Coach role preselected from gift link' },
+    items: [
+      { it: 'Arrivando all’app dalla pagina «?regalo», nella schermata di accesso l’opzione «Sono il Coach» è già selezionata.', en: 'When entering the app from the “?regalo” page, the “I’m the Coach” option is preselected on the sign-in screen.' },
+    ],
+  },
+  {
     version: '1.0.60',
     date: '2026-12-21',
     title: { it: 'Accesso diretto alla dedica natalizia', en: 'Direct entry to the Christmas note' },
