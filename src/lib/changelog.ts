@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.58',
+    date: '2026-12-21',
+    title: { it: 'Aggiornamenti natalizi', en: 'Christmas updates' },
+    items: [
+      { it: 'Aggiornata la schermata natalizia con nuovi testi, mascotte a tema, nevicata e decorazioni.', en: 'Updated the Christmas screen with new copy, themed mascots, snowfall, and decorations.' },
+    ],
+  },
+  {
     version: '1.0.55',
     date: '2026-12-17',
     title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },
