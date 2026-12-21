@@ -10,9 +10,9 @@ import { Background, Field, Notice, OptionRow } from './ui'
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
 
 /** Schermata iniziale di accesso (primo avvio) e di riaccesso (sessione scaduta). Copre l'app, che resta montata sotto. */
-export function Gate({ mode, onLoggedIn }: { mode: 'login' | 'relogin'; onLoggedIn: () => void }) {
+export function Gate({ mode, initialRole, onLoggedIn }: { mode: 'login' | 'relogin'; initialRole?: UserRole; onLoggedIn: () => void }) {
   const e = useEngine()
-  const [role, setRole] = useState<UserRole>(e.role)
+  const [role, setRole] = useState<UserRole>(initialRole ?? e.role)
   const [code, setCode] = useState('')
   const [withCode, setWithCode] = useState(() => e.inviteOnly())
   const [busy, setBusy] = useState(false)
