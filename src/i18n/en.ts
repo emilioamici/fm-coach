@@ -988,4 +988,9 @@ export const en: Record<string, string> = {
   "Completato come da piano": "Done as planned",
   "Come da piano": "As planned",
   "Tutti presenti": "All present",
+  "Cambia piano": "Switch plan",
+  "Cerca atleta o gruppo": "Search athlete or group",
+  "Nessun risultato": "No results",
+  "Cerca un gruppo": "Search a group",
+  "Cerca un atleta": "Search an athlete",
 }

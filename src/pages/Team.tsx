@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Plus,
   ReceiptText,
+  Search,
   Settings,
   Trophy,
   Users,
@@ -53,6 +54,7 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
   const [viewSession, setViewSession] = useState<WorkoutSession | null>(null)
   const [closed, setClosed] = useState<string[]>(readClosed)
   const [fbClosed, setFbClosed] = useState(readFbClosed)
+  const [q, setQ] = useState('')
   const toggleFb = () => setFbClosed((c) => {
     try { localStorage.setItem(FB_KEY, c ? '0' : '1') } catch { /* ignora */ }
     return !c
@@ -79,6 +81,8 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
   })
 
   const filteredList = kind === 'groups' ? groups : pros
+  const needle = q.trim().toLowerCase()
+  const shownList = needle ? filteredList.filter((s) => (e.dbOf(s.id)?.athlete.name ?? s.name).toLowerCase().includes(needle)) : filteredList
 
   const feedbacks = filteredList
     .flatMap((s) => {
@@ -95,26 +99,26 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
       <PageHeader
         title={kind === 'groups' ? t('Gruppi') : t('Atleti')}
         sub={kind === 'groups' ? (groups.length === 1 ? t('1 gruppo') : t('{n} gruppi', { n: groups.length })) : pros.length === 1 ? t('1 atleta individuale') : t('{n} atleti individuali', { n: pros.length })}
-        action={
-          <div className="flex items-center gap-2">
-            <button className="icon-btn" onClick={() => setRecapOpen(true)} aria-label={t('Riepilogo mensile')}>
-              <ReceiptText size={18} />
-            </button>
-            <button
-              data-tour="team-import"
-              className="icon-btn"
-              onClick={() => setIeSourceId(filteredList[0]?.id ?? list[0]?.id ?? 'personal')}
-              aria-label={t('Importa / Esporta')}
-            >
-              <ArrowUpDown size={18} />
-            </button>
-            <button data-tour="team-add" className="btn btn-primary" onClick={() => setNewOpen(true)}>
-              <Plus size={16} />
-              {t('Aggiungi')}
-            </button>
-          </div>
-        }
       />
+      {/* i pulsanti principali sotto il titolo (come in Schede): l'intestazione su iPhone resta leggibile */}
+      <div className="mb-3 grid grid-cols-[1fr_auto_auto] gap-2">
+        <button data-tour="team-add" className="btn btn-primary !py-3" onClick={() => setNewOpen(true)}>
+          <Plus size={18} />
+          {t('Aggiungi')}
+        </button>
+        <button data-tour="team-import" className="btn btn-soft !py-3" onClick={() => setIeSourceId(filteredList[0]?.id ?? list[0]?.id ?? 'personal')}>
+          <ArrowUpDown size={18} />{t('Importa / Esporta')}
+        </button>
+        <button className="btn btn-soft !py-3" onClick={() => setRecapOpen(true)} aria-label={t('Riepilogo mensile')}>
+          <ReceiptText size={18} />
+        </button>
+      </div>
+      {filteredList.length >= 6 && (
+        <label className="relative mb-3 block">
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <input className="input !pl-9" type="search" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={kind === 'groups' ? t('Cerca un gruppo') : t('Cerca un atleta')} aria-label={kind === 'groups' ? t('Cerca un gruppo') : t('Cerca un atleta')} />
+        </label>
+      )}
       <div className="space-y-3">
         {filteredList.length === 0 && (
           <EmptyState
@@ -123,7 +127,8 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
             text={kind === 'groups' ? t('Aggiungi un gruppo della scuola tennis.') : t('Aggiungi un atleta individuale.')}
           />
         )}
-        {filteredList.map((s) => {
+        {needle && shownList.length === 0 && filteredList.length > 0 && <p className="px-1 text-sm text-muted">{t('Nessun risultato')}</p>}
+        {shownList.map((s) => {
           const db = e.dbOf(s.id)
           if (!db) return null
           const isGrp = isGroup(db)
