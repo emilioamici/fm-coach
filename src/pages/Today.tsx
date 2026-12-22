@@ -21,7 +21,9 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
   const sheets = useWorkoutSheets(src, db, canEdit, canLog)
   const [closed, setClosed] = useState<string[]>(readClosed)
   const toggle = (id: string) => setClosed((c) => {
-    const next = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]
+    const valid = db ? new Set(db.sessions.map((x) => x.id)) : null
+    const base = valid ? c.filter((x) => valid.has(x)) : c
+    const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id]
     try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch { /* ignora */ }
     return next
   })

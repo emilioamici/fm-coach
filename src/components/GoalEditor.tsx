@@ -71,7 +71,7 @@ export function GoalEditor({ goal, by, onSave, onDelete, onClose }: { goal: Goal
 
 /** Il «+» del Piano: Allenamento oppure Obiettivo (torneo). */
 export function AddChoiceSheet({ open, onWorkout, onGoal, onClose }: { open: boolean; onWorkout: () => void; onGoal: () => void; onClose: () => void }) {
-  const item = 'flex w-full items-center gap-3 rounded-2xl glass-inset p-3 text-left active:bg-line/30'
+  const item = 'flex w-full items-center gap-3 rounded-inset glass-inset p-3 text-left active:bg-line/30'
   return (
     <Sheet open={open} onClose={onClose} title={t('Cosa vuoi aggiungere?')}>
       <div className="space-y-2 px-5 pb-4">
@@ -94,7 +94,7 @@ export function GoalsSheet({ open, goals, today, canAdd, onAdd, onOpen, onClose 
   const past = goals.filter((g) => g.endDate < today).reverse()
   const row = (g: Goal) => (
     <li key={g.id}>
-      <button className="flex w-full items-center gap-3 rounded-2xl glass-inset p-3 text-left active:bg-line/30" onClick={() => onOpen(g)} data-testid="goal-row">
+      <button className="flex w-full items-center gap-3 rounded-inset glass-inset p-3 text-left active:bg-line/30" onClick={() => onOpen(g)} data-testid="goal-row">
         <Trophy size={18} className="shrink-0 text-warn" />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{g.title}</span>
