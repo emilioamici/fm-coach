@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Share2, Timer, Trophy } from 'lucide-react'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
@@ -26,6 +26,20 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
     return next
   })
   const history = useMemo(() => (db ? buildLoadHistory(db.sessions, db.strengthSheets) : undefined), [db])
+  // toglie dall'elenco delle card chiuse gli id di allenamenti che non esistono più (altrimenti cresce all'infinito)
+  const sourcesKey = e.sources().map((x) => e.dbOf(x.id)).map((d) => (d ? d.sessions.length : -1)).join(',')
+  useEffect(() => {
+    const dbs = e.sources().map((x) => e.dbOf(x.id))
+    if (dbs.some((d) => !d)) return // piani non ancora caricati: non si può sapere cosa esiste
+    const alive = new Set(dbs.flatMap((d) => d!.sessions.map((x) => x.id)))
+    setClosed((c) => {
+      const next = c.filter((id) => alive.has(id))
+      if (next.length === c.length) return c
+      try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch { /* ignora */ }
+      return next
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourcesKey])
   const today = todayISO()
   if (!src || !db) return <PageHeader title={t('Oggi')} />
 
@@ -57,7 +71,12 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
             </button>
           </div>
         </div>
-        {!open && <p className="text-xs text-muted">{s.blocks.length === 1 ? t('1 esercizio') : t('{n} esercizi', { n: s.blocks.length })}</p>}
+        {!open && <p className="text-xs text-muted">{[
+          s.blocks.length === 1 ? t('1 esercizio') : t('{n} esercizi', { n: s.blocks.length }),
+          groupMembers.length > 0 && (s.attendance?.length ?? 0) > 0 ? t('{c}/{n} presenti', { c: (s.attendance ?? []).filter((m) => groupMembers.includes(m)).length, n: groupMembers.length }) : '',
+          s.feedback?.rpe ? `RPE ${s.feedback.rpe}/10` : '',
+          s.coachNotes ? t('con note del coach') : '',
+        ].filter(Boolean).join(' · ')}</p>}
         {open && <>
         {groupMembers.length > 0 && (
           <AttendanceBox

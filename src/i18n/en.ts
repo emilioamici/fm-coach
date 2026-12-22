@@ -993,4 +993,6 @@ export const en: Record<string, string> = {
   "Nessun risultato": "No results",
   "Cerca un gruppo": "Search a group",
   "Cerca un atleta": "Search an athlete",
+  "{c}/{n} presenti": "{c}/{n} present",
+  "con note del coach": "with coach notes",
 }
