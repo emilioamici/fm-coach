@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, LogOut, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
-import { LinkedinFilled } from '../components/BrandIcons'
+import { GithubIcon, LinkedinFilled } from '../components/BrandIcons'
 import { promptInstall, useInstallState } from '../lib/install'
 import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
@@ -20,7 +20,7 @@ import { isIos, isStandalone, pushSupported } from '../services/pushService'
 import { saveWorkerCfg, vapidKey, workerUrl } from '../services/workerService'
 import type { UserRole } from '../types'
 
-const ABOUT_ICONS: Record<AboutLinkId, ComponentType<{ size?: string | number; className?: string }>> = { linkedin: LinkedinFilled, instagram: Instagram }
+const ABOUT_ICONS: Record<AboutLinkId, ComponentType<{ size?: string | number; className?: string }>> = { linkedin: LinkedinFilled, instagram: Instagram, github: GithubIcon }
 
 export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onOpenTour?: () => void; onOpenNews?: () => void; onOpenInstall?: () => void }) {
   const { e, src, db } = useActive()

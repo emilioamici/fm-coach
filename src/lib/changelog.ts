@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.97',
+    date: '2026-12-22',
+    title: { it: 'GitHub tra i collegamenti dell’autore', en: 'GitHub among the author’s links' },
+    items: [
+      { it: 'In Impostazioni → Info sull’app, sotto «Creata da», c’è ora anche il pulsante che porta al profilo GitHub dell’autore.', en: 'In Settings → About the app, under “Created by”, there is now also a button linking to the author’s GitHub profile.' },
+    ],
+  },
+  {
     version: '1.1.95',
     date: '2026-12-22',
     title: { it: 'Piccole rifiniture', en: 'Small refinements' },

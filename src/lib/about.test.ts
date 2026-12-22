@@ -11,13 +11,14 @@ describe('info sull’app: riferimenti dell’autore', () => {
     }
   })
   it('ci sono solo LinkedIn e Instagram, in questo ordine (niente GitHub)', () => {
-    expect(aboutLinks().map((l) => l.id)).toEqual(['linkedin', 'instagram'])
+    expect(aboutLinks().map((l) => l.id)).toEqual(['linkedin', 'instagram', 'github'])
     expect(aboutLinks().find((l) => l.id === 'linkedin')?.url).toBe('https://www.linkedin.com/in/emilioamici')
     expect(aboutLinks().find((l) => l.id === 'instagram')?.url).toBe('https://www.instagram.com/emilioamici')
+    expect(aboutLinks().find((l) => l.id === 'github')?.url).toBe('https://github.com/emilioamici')
     expect(ABOUT.author).toBe('Emilio Amici')
   })
   it('un pulsante senza indirizzo non compare', () => {
-    expect(aboutLinks({ author: 'x', linkedin: '  ', instagram: '' })).toEqual([])
-    expect(aboutLinks({ author: 'x', linkedin: 'https://www.linkedin.com/in/x', instagram: '' }).map((l) => l.id)).toEqual(['linkedin'])
+    expect(aboutLinks({ author: 'x', linkedin: '  ', instagram: '', github: '' })).toEqual([])
+    expect(aboutLinks({ author: 'x', linkedin: 'https://www.linkedin.com/in/x', instagram: '', github: '' }).map((l) => l.id)).toEqual(['linkedin'])
   })
 })
