@@ -41,7 +41,10 @@ async function run(browser, role, viewport, scheme) {
   ok(await p.evaluate(() => localStorage.getItem('trainer:walkthrough_done')) === '1', `${tag}: completamento ricordato`)
   ok(errs.length === 0, `${tag}: nessun errore in console ${errs.join(' | ')}`)
   // Escape chiude
-  await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click(); await p.getByRole('button', { name: /Info sull’app/ }).click(); await p.getByRole('button', { name: /Tour guidato/ }).click()
+  const tourBtn = p.getByRole('button', { name: /Tour guidato/ })
+  if (!(await tourBtn.count())) await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click()
+  if (!(await tourBtn.count())) await p.getByRole('button', { name: /Info sull’app/ }).click()
+  await tourBtn.click()
   await dlg.waitFor(); await p.keyboard.press('Escape'); await dlg.waitFor({ state: 'detached' })
   ok(true, `${tag}: Esc chiude il tour`)
   await ctx.close()
