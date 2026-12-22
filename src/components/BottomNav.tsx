@@ -19,12 +19,19 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
     { id: 'sheets', label: t('Schede'), icon: ClipboardList },
   ]
   return (
-    <nav
-      data-tour="nav"
-      aria-label={t('Navigazione')}
-      className={`glass fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center gap-1 !rounded-full p-1.5 md:inset-x-auto md:bottom-auto md:left-6 md:top-6 md:mx-0 md:w-56 md:max-w-none md:grid md:grid-cols-1 md:!rounded-panel md:p-2`}
-      style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
-    >
+    <>
+      {/* Scroll edge inferiore (senza backdrop-filter): attenua il contenuto che scorre dietro la barra flottante su mobile */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-28 md:hidden"
+        style={{ background: 'linear-gradient(to top, rgb(var(--bg) / 0.88) 0%, rgb(var(--bg) / 0.45) 45%, transparent 100%)' }}
+      />
+      <nav
+        data-tour="nav"
+        aria-label={t('Navigazione')}
+        className={`glass fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center gap-1 !rounded-full p-1.5 md:inset-x-auto md:bottom-auto md:left-6 md:top-6 md:mx-0 md:w-56 md:max-w-none md:grid md:grid-cols-1 md:!rounded-panel md:p-2`}
+        style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+      >
       {items.map((it) => {
         const on = tab === it.id
         const Icon = it.icon
@@ -51,6 +58,7 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
           </button>
         )
       })}
-    </nav>
+      </nav>
+    </>
   )
 }

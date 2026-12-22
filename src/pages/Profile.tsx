@@ -9,7 +9,7 @@ import { Mascot } from '../components/Mascot'
 import { kindIcon, SyncBadge, useActive } from '../components/common'
 import { Accordion, Badge, Confirm, Field, Notice, PageHeader, Segmented, Sheet, Toggle } from '../components/ui'
 import { setNostalgia, useNostalgia } from '../lib/nostalgia'
-import { applyTheme, getTheme, type ThemePref } from '../lib/theme'
+import { applyGlass, applyTheme, getGlass, getTheme, type GlassPref, type ThemePref } from '../lib/theme'
 import { DEFAULT_COLORS, getPalette, PALETTES, paletteColors, type PaletteId } from '../lib/palette'
 import { clearPendingJoin, pendingJoin } from '../lib/invite'
 import { downloadJSON, readFileText } from '../lib/files'
@@ -30,6 +30,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
   useLangPref()
   const [theme, setTheme] = useState<ThemePref>(getTheme)
   const [palette, setPalette] = useState<PaletteId>(getPalette)
+  const [glass, setGlass] = useState<GlassPref>(getGlass)
   const nostalgiaOn = useNostalgia()
   const [name, setName] = useState(e.profileName)
   const [code, setCode] = useState(() => pendingJoin() ?? '')
@@ -58,6 +59,10 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
   const pickPalette = (id: PaletteId) => {
     setPalette(id)
     applyTheme(theme, id)
+  }
+  const pickGlass = (g: GlassPref) => {
+    setGlass(g)
+    applyGlass(g)
   }
   const doLink = async () => {
     setLinking(true)
@@ -95,7 +100,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
 
   return (
     <div className="space-y-3 pb-4">
-      <div className="rounded-2xl glass-inset p-3 text-sm">
+      <div className="rounded-inset glass-inset p-3 text-sm">
         <p className="font-bold text-ink">{(e.inviteOnly() && e.role === 'athlete' ? e.athleteProfile().name : e.profileName) || (e.role === 'coach' ? t('Coach') : t('Atleta'))}</p>
         <p className="text-xs text-muted">{e.account?.email ?? t('Non collegato a Google')}</p>
         {e.isAuthed() && <button className="btn btn-soft mt-2.5 w-full" onClick={() => setLogoutAsk(true)}><LogOut size={16} />{t('Esci')}</button>}
@@ -103,7 +108,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
       <Confirm open={logoutAsk} zIndex={70} title={t('Uscire dall’account?')} text={t('Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.')} confirmLabel={t('Esci')} onConfirm={() => void e.disconnect()} onClose={() => setLogoutAsk(false)} />
 
       {onOpenTour && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl glass-inset p-3 shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-inset glass-inset p-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand">
               <Compass size={17} />
@@ -120,7 +125,7 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
       )}
 
       {onOpenInstall && inst.offer && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl glass-inset p-3 shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-inset glass-inset p-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Smartphone size={17} /></span>
             <div>
@@ -176,6 +181,9 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
               </button>
             ))}
           </div>
+        </Field>
+        <Field label={t('Stile vetro')}>
+          <Segmented id="glass" value={glass} onChange={(v: GlassPref) => pickGlass(v)} options={[{ value: 'glass', label: t('Vetro') }, { value: 'solid', label: t('Solido') }]} />
         </Field>
         <Field label={t('Lingua')}>
           <Segmented id="lang" value={getLangPref()} onChange={(v: LangPref) => setLangPref(v)} options={[{ value: 'auto', label: t('Auto') }, { value: 'it', label: 'Italiano' }, { value: 'en', label: 'English' }]} />

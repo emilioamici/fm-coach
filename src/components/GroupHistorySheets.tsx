@@ -165,7 +165,7 @@ export function GroupDetailSheet({
                   key={m.name}
                   type="button"
                   onClick={() => onSelectMember(m.name)}
-                  className="group flex w-full items-center justify-between gap-3 rounded-2xl glass-inset p-3 text-left transition hover:border-brand/50 hover:bg-surface/90 active:scale-[0.99] shadow-sm"
+                  className="group flex w-full items-center justify-between gap-3 rounded-inset glass-inset p-3 text-left transition hover:border-brand/50 hover:bg-surface/90 active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand/15 to-warn/20 text-sm font-bold text-brand ring-1 ring-brand/20">

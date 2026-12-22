@@ -969,4 +969,7 @@ export const en: Record<string, string> = {
   "Fatto, continua": "Done, continue",
   "Mostrami come": "Show me how",
   "Salta, lo faccio dopo": "Skip, I’ll do it later",
+  "Stile vetro": "Glass style",
+  "Vetro": "Glass",
+  "Solido": "Solid",
 }
