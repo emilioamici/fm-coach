@@ -26,10 +26,10 @@ export function Mascot({
   const nostalgia = useNostalgia()
   let w: MascotWho = who === 'auto' ? (e.role === 'coach' ? 'coach' : athleteMascotOf(e.activeDb()?.athlete.mascot)) : who
   const nost = nostalgia && w === 'coach'
-  if (nost) w = 'nostalgia' // Modalità Nostalgia: la mascotte del coach cambia (solo posa base)
+  if (nost) w = 'nostalgia' // Modalità Nostalgia: la mascotte del coach cambia (stesse pose delle altre)
   return (
     <img
-      src={`${import.meta.env.BASE_URL}brand/${poseFile(w, nost ? 'base' : pose, kind)}`}
+      src={`${import.meta.env.BASE_URL}brand/${poseFile(w, pose, kind)}`}
       alt={alt}
       aria-hidden={alt ? undefined : true}
       draggable={false}

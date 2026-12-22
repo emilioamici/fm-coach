@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.94',
+    date: '2026-12-22',
+    title: { it: 'La mascotte Nostalgia in tutte le schermate', en: 'The Nostalgia mascot on every screen' },
+    items: [
+      { it: 'Con la Modalità Nostalgia la mascotte del coach ora cambia posa a seconda della schermata: saluto, pronto, esulta, recupero, confuso, lista vuota e novità.', en: 'In Nostalgia Mode the coach mascot now changes pose depending on the screen: welcome, ready, celebrating, resting, confused, empty list and news.' },
+    ],
+  },
+  {
     version: '1.1.93',
     date: '2026-12-22',
     title: { it: 'Guida Home corretta e notifiche all’accesso', en: 'Fixed Home Screen guide and notifications at sign-in' },
