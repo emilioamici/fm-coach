@@ -17,3 +17,21 @@ describe('invito all’installazione', () => {
     expect(installState().offer).toBe(false) // in Node: piattaforma «other», nessun beforeinstallprompt
   })
 })
+
+import { guideSteps, shouldShowInstallGuide } from './installGuide'
+describe('guida «salva l’app sulla Home»', () => {
+  const base = { platform: 'ios' as const, standalone: false, done: false }
+  it('compare su iPhone/iPad e Android, una volta sola', () => {
+    expect(shouldShowInstallGuide(base)).toBe(true)
+    expect(shouldShowInstallGuide({ ...base, platform: 'android' })).toBe(true)
+    expect(shouldShowInstallGuide({ ...base, done: true })).toBe(false)
+  })
+  it('non compare sul computer né se l’app è già sulla Home', () => {
+    expect(shouldShowInstallGuide({ ...base, platform: 'other' })).toBe(false)
+    expect(shouldShowInstallGuide({ ...base, standalone: true })).toBe(false)
+  })
+  it('ogni dispositivo ha quattro passi', () => {
+    expect(guideSteps('ios')).toHaveLength(4)
+    expect(guideSteps('android')).toHaveLength(4)
+  })
+})

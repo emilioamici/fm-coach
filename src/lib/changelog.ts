@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.68',
+    date: '2026-12-22',
+    title: { it: 'Guida per salvare l’app sulla Home', en: 'Guide to save the app on your Home Screen' },
+    items: [
+      { it: 'Su iPhone/iPad e Android, prima dell’accesso, una guida passo passo spiega come aggiungere FM Coach alla schermata Home (il dispositivo viene riconosciuto da solo). Si può saltare e si rivede da Impostazioni.', en: 'On iPhone/iPad and Android, before sign-in, a step-by-step guide shows how to add FM Coach to your Home Screen (your device is detected automatically). You can skip it and review it from Settings.' },
+    ],
+  },
+  {
     version: '1.0.66',
     date: '2026-12-22',
     title: { it: 'Aggiornamenti tecnici', en: 'Technical updates' },

@@ -14,7 +14,7 @@ const inspect = (path) => ({
 async function open(b, dev, opts = {}) {
   const ctx = await b.newContext({ ...dev, locale: opts.locale || 'it-IT', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] })
   await ctx.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }))
-  await ctx.addInitScript(() => { if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'coach'); localStorage.setItem('trainer:seenVersion', '99.0.0') })
+  await ctx.addInitScript(() => { if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:install_guide_done', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'coach'); localStorage.setItem('trainer:seenVersion', '99.0.0') })
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
   await p.goto(BASE); await p.waitForSelector('text=/^(Oggi|Today)$/')
   if (opts.locale === 'en-GB') { await p.evaluate(() => localStorage.setItem('trainer:lang', 'en')); await p.reload(); await p.waitForSelector('text=Today') }
