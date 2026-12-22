@@ -57,7 +57,7 @@ export function SyncPill() {
         ) : (
           <span className="relative inline-flex text-inc">
             <Cloud size={21} strokeWidth={1.75} />
-            <Check size={10} strokeWidth={3.5} className="absolute left-[5.5px] top-[7.5px]" />
+            <Check size={10} strokeWidth={3.5} className="absolute left-[6.5px] top-[6.5px]" />
           </span>
         )}
         {anyDirty && !isSyncing && !isAuthErr && (
