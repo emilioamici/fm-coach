@@ -26,6 +26,7 @@
         if (localStorage.getItem('trainer:nostalgia') === '1' && localStorage.getItem('trainer:role') === 'coach') document.documentElement.dataset.theme = 'dark'
         var pl = localStorage.getItem('trainer:palette')
         if (pl && /^[a-z]+$/.test(pl)) document.documentElement.dataset.palette = pl
+        if (localStorage.getItem('trainer:glass') === 'solid') document.documentElement.dataset.glass = 'solid'
       } catch (e) {}
     </script>
   </head>

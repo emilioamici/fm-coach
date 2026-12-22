@@ -54,11 +54,11 @@ const block = (id, mode, p, accent) => {
     `--bg: ${tok(bg)}; --surface: ${tok(surface)}; --ink: ${tok(ink)}; --muted: ${tok(muted)}; --line: ${tok(line)};`,
     `--brand: ${tok(brand)}; --onbrand: ${tok(onb)};`,
     `--inc: ${tok(st.inc)}; --exp: ${tok(st.exp)}; --trf: ${tok(st.trf)}; --warn: ${tok(st.warn)};`,
-    // Liquid Glass: Base (card), Elevated (barra/toast; fogli più opachi), Subtle (chip, tasti secondari)
-    `--glass-card: ${rgba(surface, dark ? 0.58 : 0.6)}; --glass: ${rgba(surface, dark ? 0.74 : 0.72)}; --glass-strong: ${rgba(surface, dark ? 0.84 : 0.82)}; --glass-subtle: ${rgba(dark ? mix(surface, ink, 0.12) : surface, dark ? 0.32 : 0.38)};`,
+    // Liquid Glass (riferimento iOS 27): card di contenuto più leggibili, vetro elevato su navigazione/fogli, Subtle su chip/controlli
+    `--glass-card: ${rgba(surface, dark ? 0.84 : 0.86)}; --glass: ${rgba(surface, dark ? 0.78 : 0.78)}; --glass-strong: ${rgba(surface, dark ? 0.88 : 0.86)}; --glass-subtle: ${rgba(dark ? mix(surface, ink, 0.12) : surface, dark ? 0.36 : 0.42)};`,
     dark
-      ? `--glass-sheen: 255 255 255 / 0.07; --glass-edge: 255 255 255 / 0.16; --glass-edge-soft: 255 255 255 / 0.12; --glass-shade: 0 0 0 / 0.36; --scrim: 0 0 0 / 0.62;`
-      : `--glass-sheen: 255 255 255 / 0.5; --glass-edge: 255 255 255 / 0.6; --glass-edge-soft: 255 255 255 / 0.45; --glass-shade: ${rgba(brand, 0.09)}; --scrim: ${rgba(ink, 0.6)};`,
+      ? `--glass-sheen: 255 255 255 / 0.09; --glass-edge: 255 255 255 / 0.22; --glass-edge-soft: 255 255 255 / 0.14; --glass-shade: 0 0 0 / 0.4; --scrim: 0 0 0 / 0.62;`
+      : `--glass-sheen: 255 255 255 / 0.56; --glass-edge: 255 255 255 / 0.7; --glass-edge-soft: 255 255 255 / 0.5; --glass-shade: ${rgba(brand, 0.09)}; --scrim: ${rgba(ink, 0.6)};`,
     `--blob-a: ${rgba(blobs[0], dark ? 0.24 : 0.16)}; --blob-b: ${rgba(blobs[1], dark ? 0.18 : 0.2)}; --blob-c: ${rgba(blobs[2], dark ? 0.22 : 0.14)};`,
   ].join('\n    ')
 }
