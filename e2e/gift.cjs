@@ -1,4 +1,4 @@
-// E2E: da «/?regalo» la lingua si imposta su italiano senza scelta lingua e compare subito la dedica (una volta sola, prima dell'accesso).
+// E2E: da «/?regalo» la lingua si imposta su italiano senza scelta lingua e compare subito la dedica (ogni volta che si apre il QR, prima dell'accesso).
 // Uso: npm run build && npx vite preview --port 4173 & poi node e2e/gift.cjs [cartella-screenshot]
 const { chromium, devices } = require('playwright')
 const BASE = 'http://localhost:4173/'
@@ -30,8 +30,11 @@ const gate = (p) => p.getByRole('dialog', { name: 'Accesso' })
   ok(await gate(p).getByRole('button', { name: /Sono il Coach/ }).locator('svg.lucide-check').count() === 1, 'dalla pagina regalo: «Sono il Coach» è preimpostato nel login')
   await p.reload(); await p.waitForTimeout(1200)
   ok(await gift(p).count() === 0 && await gate(p).count() === 1, 'dopo il ricaricamento la dedica non ricompare')
-  await p.goto(BASE + '?regalo'); await p.waitForTimeout(1200)
-  ok(await gift(p).count() === 0, 'riaprendo il QR dopo averla vista non ricompare')
+  await p.goto(BASE + '?regalo'); await gift(p).waitFor({ timeout: 8000 })
+  ok(await lang(p).count() === 0, 'riaprendo il QR dopo averla vista ricompare di nuovo, senza scelta lingua')
+  await gift(p).getByRole('button', { name: 'Scopri l’app' }).click(); await gift(p).waitFor({ state: 'detached' })
+  await p.reload(); await p.waitForTimeout(1200)
+  ok(await gift(p).count() === 0, 'ricaricando senza «?regalo» la dedica non ricompare')
   ok(errs.length === 0, 'nessun errore in console ' + errs.join(' | ')); await ctx.close()
 
   // 2) ricaricando prima di chiudere la dedica resta in italiano senza scelta lingua
