@@ -9,7 +9,7 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.0.75',
+    version: '1.0.77',
     date: '2026-12-22',
     title: { it: 'Condivisione rapida da Oggi', en: 'Quick sharing from Today' },
     items: [
