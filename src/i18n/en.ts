@@ -746,6 +746,8 @@ export const en: Record<string, string> = {
   "Nuova misurazione": "New measurement",
   "Eliminare la misurazione?": "Delete the measurement?",
   "Record": "Best",
+  "Storico dei carichi": "Load history",
+  "Ultima volta: {v} kg": "Last time: {v} kg",
   "Nascondi i valori": "Hide the values",
   "Mostra i valori ({n})": "Show the values ({n})",
   "Misura": "Measure",

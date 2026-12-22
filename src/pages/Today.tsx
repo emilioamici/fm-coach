@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Timer, Trophy } from 'lucide-react'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
@@ -8,6 +8,7 @@ import { MakeupBox } from '../components/MakeupBox'
 import { Badge, EmptyState, PageHeader } from '../components/ui'
 import { DISCIPLINES, STATUS_BADGE, STATUS_LABEL, timerBlocksOf } from '../lib/disciplines'
 import { addDays, fmtDay, fmtLong, todayISO, weekDays, weekStart } from '../lib/dates'
+import { buildLoadHistory } from '../lib/loadHistory'
 import { nextGoal, setAttendance, setMakeups, setChosenSheet, taperFor } from '../lib/db'
 import { goalDayLabel, goalDetails, goalRange } from '../lib/goals'
 import type { WorkoutSession } from '../types'
@@ -24,6 +25,7 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
     try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch { /* ignora */ }
     return next
   })
+  const history = useMemo(() => (db ? buildLoadHistory(db.sessions, db.strengthSheets) : undefined), [db])
   const today = todayISO()
   if (!src || !db) return <PageHeader title={t('Oggi')} />
 
@@ -68,9 +70,9 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
           <MakeupBox srcId={src.id} s={s} canEdit={canEdit} onChange={(m) => e.mutate(src.id, (d) => setMakeups(d, s.id, m, e.by()))} />
         )}
         {s.coachNotes && <p className="rounded-xl bg-brand/10 px-3 py-2 text-sm"><span className="font-semibold text-brand">{t('Note del coach')}: </span>{s.coachNotes}</p>}
-        <BlockList blocks={s.blocks} onTimer={canLog || canEdit ? (ids) => sheets.openTimer(s, ids) : undefined} />
+        <BlockList blocks={s.blocks} onTimer={canLog || canEdit ? (ids) => sheets.openTimer(s, ids) : undefined} history={history} date={s.date} />
         {s.discipline === 'strength' && !s.sheet && canLog && (db.strengthSheets?.length ?? 0) > 0 && <SheetChooser s={s} sheets={db.strengthSheets!} onChoose={(x, slot) => e.mutate(src.id, (d) => setChosenSheet(d, x.id, slot, e.by()))} />}
-        <SheetRef s={s} sheets={db.strengthSheets} onTimer={canLog || canEdit ? (ids) => sheets.openTimer(s, ids) : undefined} />
+        <SheetRef s={s} sheets={db.strengthSheets} history={history} onTimer={canLog || canEdit ? (ids) => sheets.openTimer(s, ids) : undefined} />
         <FeedbackSummary fb={s.feedback} status={s.status} sheets={db.strengthSheets} />
         <div className="flex gap-2">
           {(canLog || canEdit) && timerBlocksOf(s, db.strengthSheets).length > 0 && <button data-tour="today-timer" className="btn btn-soft !py-2.5" aria-label={t('Avvia timer')} onClick={() => sheets.openTimer(s)}><Timer size={18} />{t('Timer')}</button>}

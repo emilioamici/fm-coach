@@ -9,6 +9,7 @@ import { visibleMembers } from './common'
 import { FeedbackSheet, WorkoutDetail, WorkoutEditor } from './Workout'
 import { TemplateNameSheet } from './TemplateSheets'
 import { QuickTimer, WorkoutTimer } from './WorkoutTimer'
+import { buildLoadHistory } from '../lib/loadHistory'
 import { buildSteps } from '../lib/timer'
 import { copyText } from '../lib/files'
 import { loadCoachMascotDataUrl, loadLogoDataUrl, loadPdfTheme } from '../lib/logo'
@@ -28,6 +29,7 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
   const [timerId, setTimerId] = useState<string | null>(null)
   const [timerBlocks, setTimerBlocks] = useState<string[] | null>(null) // null = tutto l'allenamento
   const [quick, setQuick] = useState(false)
+  const history = useMemo(() => (db ? buildLoadHistory(db.sessions, db.strengthSheets) : undefined), [db])
   const [tplFor, setTplFor] = useState<WorkoutSession | null>(null) // allenamento da salvare come modello
   const [fbMin, setFbMin] = useState<number | undefined>(undefined)
   const by: UserRole = src?.kind === 'linked' ? 'athlete' : e.role
@@ -78,6 +80,7 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           onFeedback={(s) => { setDetailId(null); setFbMin(undefined); setFbId(s.id) }}
           share={share}
           sheets={db?.strengthSheets}
+          history={history}
           onChooseSheet={(x, slot) => { if (src) e.mutate(src.id, (d) => setChosenSheet(d, x.id, slot, e.by())) }}
           onSaveTemplate={canEdit ? (s) => setTplFor(s) : undefined}
           onStartTimer={canLog || canEdit ? (s, ids) => { setDetailId(null); setTimerBlocks(ids ?? null); setTimerId(s.id) } : undefined}
