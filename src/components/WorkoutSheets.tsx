@@ -22,7 +22,7 @@ import { usePdfExport } from '../lib/usePdfExport'
 /** Gestisce dettaglio / editor / feedback di una sessione del piano attivo. */
 export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | null, canEdit: boolean, canLog: boolean): {
   node: ReactNode; openDetail: (s: WorkoutSession) => void; openNew: (date: string) => void; openFeedback: (s: WorkoutSession) => void
-  openTimer: (s: WorkoutSession, blockIds?: string[]) => void; openQuickTimer: () => void
+  openTimer: (s: WorkoutSession, blockIds?: string[]) => void; openQuickTimer: () => void; shareSession: (s: WorkoutSession) => void
   /** avviso «Riprendi allenamento» se l'app è stata chiusa durante un timer (da mostrare nella pagina Oggi) */
   resumeBar: ReactNode
 } {
@@ -77,12 +77,22 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
 
   const openNew = useCallback((date: string) => setEditing(blankSession(date, by)), [by])
 
+  const shareSession = (s: WorkoutSession) => {
+    const text = sessionText(s, planName)
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      void navigator.share({ title: s.title || 'FM Coach', text }).catch(() => { /* annullato dall'utente */ })
+    } else {
+      window.open(whatsappUrl(text), '_blank', 'noopener')
+    }
+  }
+
   return {
     openDetail: (s) => setDetailId(s.id),
     openNew,
     openFeedback: (s) => { setFbMin(undefined); setFbId(s.id) },
     openTimer: (s, ids) => { setTimerBlocks(ids ?? null); setTimerId(s.id) },
     openQuickTimer: () => setQuick(true),
+    shareSession,
     resumeBar,
     node: (
       <>
