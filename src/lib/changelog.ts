@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.78',
+    date: '2026-12-22',
+    title: { it: 'Avvio e tour guidato più curati', en: 'Polished startup and guided tour' },
+    items: [
+      { it: 'Durante il caricamento iniziale ora compare il logo FM Coach al posto dei tre puntini.', en: 'During initial loading, the FM Coach logo now appears instead of plain dots.' },
+      { it: 'Nel primo passo del tour guidato è ora visibile anche il tasto «Salta tour».', en: 'The first step of the guided tour now shows a visible “Skip tour” button.' },
+    ],
+  },
+  {
     version: '1.0.77',
     date: '2026-12-22',
     title: { it: 'Condivisione rapida da Oggi', en: 'Quick sharing from Today' },

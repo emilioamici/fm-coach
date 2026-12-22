@@ -90,7 +90,11 @@ export default function App() {
       {showGuide && <InstallGuide onDone={() => { markInstallGuideDone(); setGuideOpen(false) }} />}
       {showGate && gate && <Gate mode={gate} initialRole={fromGift ? 'coach' : undefined} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
       {!e.ready ? (
-        <div className="flex h-full items-center justify-center text-sm text-muted">…</div>
+        <div className="flex h-full flex-col items-center justify-center gap-3" role="status" aria-label="FM Coach">
+          <div className="animate-pulse motion-reduce:animate-none">
+            <Logo />
+          </div>
+        </div>
       ) : (
         <div key={lang} className="mx-auto min-h-full max-w-md px-4 pb-32 md:ml-72 md:max-w-2xl md:pb-12 md:pl-0 lg:mx-auto lg:pl-0">
           <div className="flex items-center justify-between gap-3 pb-1" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}>

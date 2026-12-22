@@ -140,7 +140,9 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
             {steps.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-brand' : 'w-1.5 bg-line'}`} />)}
           </div>
           <div className="flex items-center justify-between gap-2">
-            {i > 0 && <button type="button" className="btn btn-soft shrink-0 !px-3.5 !py-1.5 !text-xs" onClick={() => go(i - 1)}><ArrowLeft size={14} />{t('Indietro')}</button>}
+            {i > 0
+              ? <button type="button" className="btn btn-soft shrink-0 !px-3.5 !py-1.5 !text-xs" onClick={() => go(i - 1)}><ArrowLeft size={14} />{t('Indietro')}</button>
+              : <button type="button" className="btn btn-ghost shrink-0 !px-2 !py-1.5 !text-xs" onClick={finish}>{t('Salta tour')}</button>}
             <button ref={next} type="button" className="btn btn-primary ml-auto shrink-0 !px-4 !py-1.5 !text-xs" onClick={() => (last ? finish() : go(i + 1))}>
               {last ? <>{t('Fine')}<Check size={14} /></> : <>{t('Avanti')}<ArrowRight size={14} /></>}
             </button>
