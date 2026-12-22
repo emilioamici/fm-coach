@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.82',
+    date: '2026-12-22',
+    title: { it: 'Navigazione più chiara su telefono e iPad', en: 'Clearer navigation on phone and iPad' },
+    items: [
+      { it: 'L’icona di «Oggi» ora è ben distinta da quella di «Piano».', en: 'The “Today” icon is now clearly distinct from “Plan”.' },
+      { it: 'Su iPad verticale il contenuto sfrutta tutta la larghezza con la barra in basso; la barra laterale compare da orizzontale/PC.', en: 'On portrait iPad the content uses the full width with the bottom bar; the sidebar appears on landscape/desktop.' },
+    ],
+  },
+  {
     version: '1.0.80',
     date: '2026-12-22',
     title: { it: 'Schermata iniziale più semplice', en: 'Simpler start screen' },
