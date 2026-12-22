@@ -95,26 +95,30 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
       <PageHeader
         title={kind === 'groups' ? t('Gruppi') : t('Atleti')}
         sub={kind === 'groups' ? (groups.length === 1 ? t('1 gruppo') : t('{n} gruppi', { n: groups.length })) : pros.length === 1 ? t('1 atleta individuale') : t('{n} atleti individuali', { n: pros.length })}
-        action={
-          <div className="flex items-center gap-2">
-            <button className="icon-btn" onClick={() => setRecapOpen(true)} aria-label={t('Riepilogo mensile')}>
-              <ReceiptText size={18} />
-            </button>
-            <button
-              data-tour="team-import"
-              className="icon-btn"
-              onClick={() => setIeSourceId(filteredList[0]?.id ?? list[0]?.id ?? 'personal')}
-              aria-label={t('Importa / Esporta')}
-            >
-              <ArrowUpDown size={18} />
-            </button>
-            <button data-tour="team-add" className="btn btn-primary" onClick={() => setNewOpen(true)}>
-              <Plus size={16} />
-              {t('Aggiungi')}
-            </button>
-          </div>
-        }
       />
+      <div className="mb-4 grid grid-cols-[1fr_auto_auto] gap-2">
+        <button data-tour="team-add" className="btn btn-primary !py-3" onClick={() => setNewOpen(true)}>
+          <Plus size={18} />
+          {t('Aggiungi')}
+        </button>
+        <button
+          data-tour="team-import"
+          className="btn btn-soft !px-3.5 !py-3"
+          onClick={() => setIeSourceId(filteredList[0]?.id ?? list[0]?.id ?? 'personal')}
+          aria-label={t('Importa / Esporta')}
+          title={t('Importa / Esporta')}
+        >
+          <ArrowUpDown size={18} />
+        </button>
+        <button
+          className="btn btn-soft !px-3.5 !py-3"
+          onClick={() => setRecapOpen(true)}
+          aria-label={t('Riepilogo mensile')}
+          title={t('Riepilogo mensile')}
+        >
+          <ReceiptText size={18} />
+        </button>
+      </div>
       <div className="space-y-3">
         {filteredList.length === 0 && (
           <EmptyState

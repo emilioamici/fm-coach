@@ -28,6 +28,7 @@ export function SyncPill() {
   const isSyncing = st?.status === 'syncing' || spinning
   const isAuthErr = st?.status === 'auth' || e.authState === 'expired'
   const isOffline = st?.status === 'offline'
+  const anyDirty = e.sources().some((s) => e.statusOf(s.id).dirty)
 
   const handleClick = async () => {
     if (isAuthErr) {
@@ -47,24 +48,32 @@ export function SyncPill() {
       type="button"
       onClick={handleClick}
       data-tour="sync"
-      aria-label={t('Sincronizza')}
+      aria-label={anyDirty ? `${t('Sincronizza')} · ${t('Modifiche locali da sincronizzare')}` : t('Sincronizza')}
+      title={anyDirty ? t('Modifiche locali da sincronizzare') : undefined}
       className={`group flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
         isAuthErr
           ? 'border-warn/40 bg-warn/10 text-warn'
           : isOffline
             ? 'border-line/60 bg-bg text-muted'
-            : 'border-line/50 bg-bg/80 text-ink hover:border-brand/40 hover:bg-bg'
+            : anyDirty
+              ? 'border-warn/40 bg-warn/10 text-ink hover:border-warn/60'
+              : 'border-line/50 bg-bg/80 text-ink hover:border-brand/40 hover:bg-bg'
       }`}
     >
-      {isSyncing ? (
-        <Loader2 size={13} className="animate-spin text-brand" />
-      ) : isAuthErr ? (
-        <TriangleAlert size={13} className="text-warn" />
-      ) : isOffline ? (
-        <CloudOff size={13} className="text-muted" />
-      ) : (
-        <Cloud size={13} className="text-brand" />
-      )}
+      <span className="relative inline-flex shrink-0">
+        {isSyncing ? (
+          <Loader2 size={13} className="animate-spin text-brand" />
+        ) : isAuthErr ? (
+          <TriangleAlert size={13} className="text-warn" />
+        ) : isOffline ? (
+          <CloudOff size={13} className="text-muted" />
+        ) : (
+          <Cloud size={13} className="text-brand" />
+        )}
+        {anyDirty && !isSyncing && !isAuthErr && (
+          <span aria-hidden="true" data-testid="sync-dirty-dot" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-warn ring-1 ring-surface" />
+        )}
+      </span>
       <span className="hidden text-[11px] font-bold min-[420px]:inline">
         {isSyncing
           ? t('Sync…')

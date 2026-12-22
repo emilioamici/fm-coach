@@ -18,6 +18,32 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    version: '1.0.83',
+    date: '2026-12-22',
+    title: { it: 'Testata di Gruppi e Atleti più ordinata', en: 'Cleaner Groups & Athletes header' },
+    items: [
+      { it: 'I pulsanti Aggiungi, Importa/Esporta e Riepilogo ora stanno su una riga dedicata sotto al titolo, come in Schede.', en: 'Add, Import/Export, and Monthly Recap now sit in a dedicated row below the title, matching Sheets.' },
+    ],
+  },
+  {
+    version: '1.0.82',
+    date: '2026-12-22',
+    title: { it: 'Navigazione più chiara su telefono e iPad', en: 'Clearer navigation on phone and iPad' },
+    items: [
+      { it: 'L’icona di «Oggi» ora è ben distinta da quella di «Piano».', en: 'The “Today” icon is now clearly distinct from “Plan”.' },
+      { it: 'Su iPad verticale il contenuto sfrutta tutta la larghezza con la barra in basso; la barra laterale compare da orizzontale/PC.', en: 'On portrait iPad the content uses the full width with the bottom bar; the sidebar appears on landscape/desktop.' },
+    ],
+  },
+  {
+    version: '1.0.81',
+    date: '2026-12-22',
+    title: { it: 'Stato sincronizzazione più chiaro', en: 'Clearer sync status' },
+    items: [
+      { it: 'Il pulsante «Sincronizza» mostra un pallino ambra quando ci sono modifiche locali ancora da caricare su Drive.', en: 'The “Sync” button shows an amber dot when local changes are waiting to be uploaded to Drive.' },
+      { it: 'Prima di uscire dall’account Google l’app avvisa se ci sono modifiche non ancora sincronizzate.', en: 'Before signing out of Google, the app warns you if there are unsynced local changes.' },
+    ],
+  },
+  {
     version: '1.0.80',
     date: '2026-12-22',
     title: { it: 'Schermata iniziale più semplice', en: 'Simpler start screen' },
