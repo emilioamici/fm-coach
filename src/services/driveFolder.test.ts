@@ -10,7 +10,7 @@ const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200 })
 describe('createFile', () => {
   beforeEach(() => { vi.resetModules(); store.set('trainer:token', JSON.stringify({ token: 't', exp: Date.now() + 3_600_000 })) })
 
-  it('crea _duoDB e fmcoach se mancano e mette il file lì dentro, non nella radice', async () => {
+  it('crea _fmcoachDB e la cartella dell\'atleta se mancano e mette il file lì dentro', async () => {
     const calls: { url: string; body?: string }[] = []
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, body: init?.body as string | undefined })
@@ -19,14 +19,28 @@ describe('createFile', () => {
       return json({ id: 'f1', name: 'x.json', version: '1', modifiedTime: '2026-01-01T00:00:00Z', ownedByMe: true, capabilities: { canEdit: true } })
     }))
     const d = await import('./googleDriveService')
-    await d.createFile('x.json', { a: 1 }, 'athlete')
+    await d.createFile('x.json', { a: 1 }, 'athlete', 'Mario Rossi')
     const folders = calls.filter((c) => c.url.includes('/files?fields=id')).map((c) => JSON.parse(c.body!))
-    expect(folders.map((f) => f.name)).toEqual(['_duoDB', 'fmcoach'])
+    expect(folders.map((f) => f.name)).toEqual(['_fmcoachDB', 'Mario Rossi'])
     expect(folders[0].parents).toEqual(['root'])
     expect(folders[1].parents).toHaveLength(1)
     expect(folders[1].parents[0]).not.toBe('root')
     const up = calls.find((c) => c.url.includes('uploadType=multipart'))!
     expect(up.body).toContain(`"parents":["${folders[1].parents[0] === 'root' ? '' : 'folder'}`)
+  })
+
+  it('il registro va in _fmcoachDB/_main', async () => {
+    const calls: { url: string; body?: string }[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, body: init?.body as string | undefined })
+      if (url.includes('/files?q=')) return json({ files: [] })
+      if (url.includes('/files?fields=id')) return json({ id: `folder${calls.length}` })
+      return json({ id: 'f1', name: 'x.json', version: '1', modifiedTime: '2026-01-01T00:00:00Z', ownedByMe: true, capabilities: { canEdit: true } })
+    }))
+    const d = await import('./googleDriveService')
+    await d.createFile('r.json', {}, 'registry')
+    const names = calls.filter((c) => c.url.includes('/files?fields=id')).map((c) => JSON.parse(c.body!).name)
+    expect(names).toEqual(['_fmcoachDB', '_main'])
   })
 
   it('riusa le cartelle già esistenti', async () => {
