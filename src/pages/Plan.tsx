@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpDown, BatteryLow, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus, Search, Trophy } from 'lucide-react'
+import { ArrowUpDown, BatteryLow, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, MoreHorizontal, Plus, Search, Trophy } from 'lucide-react'
 import { m } from 'framer-motion'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
@@ -9,10 +9,10 @@ import { useWorkoutSheets } from '../components/WorkoutSheets'
 import { PeriodSheet } from '../components/PeriodSheet'
 import { SearchSheet } from '../components/SearchSheet'
 import { CopyWeekSheet, type CopyWeekAction } from '../components/CopyWeekSheet'
-import { AddChoiceSheet, GoalEditor, GoalsSheet } from '../components/GoalEditor'
+import { GoalEditor, GoalsSheet } from '../components/GoalEditor'
 import { goalDayLabel } from '../lib/goals'
 import type { Goal } from '../types'
-import { Badge, EmptyState, Fixed, PageHeader } from '../components/ui'
+import { Badge, EmptyState, Fixed, PageHeader, Sheet } from '../components/ui'
 import { DISCIPLINES } from '../lib/disciplines'
 import { addDays, addMonths, fmtDay, fmtMonth, fmtWeekRange, monthGrid, monthStart, todayISO, weekDays, weekStart } from '../lib/dates'
 import { blankGoal, copySessions, dropGoal, goalsIn, putGoal, taperFor, upsertSession } from '../lib/db'
@@ -27,7 +27,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const [periodOpen, setPeriodOpen] = useState(false)
   // giorni aperti/chiusi a mano: di base quelli passati sono chiusi
   const [dayOpen, setDayOpen] = useState<Record<string, boolean>>({})
-  const [choiceFor, setChoiceFor] = useState<string | null>(null) // giorno del «+»: Allenamento o Torneo
+  const [actionsOpen, setActionsOpen] = useState(false)
   const [goalEdit, setGoalEdit] = useState<Goal | null>(null)
   const [goalsOpen, setGoalsOpen] = useState(false)
   const [copyOpen, setCopyOpen] = useState(false)
@@ -44,7 +44,9 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const canGoal = canEdit || canLog
   const by = src.kind === 'linked' ? 'athlete' : e.role
   const newGoal = (d: string) => setGoalEdit(blankGoal(d, by))
-  const add = (d: string) => (canEdit ? setChoiceFor(d) : newGoal(d))
+  // il «+» crea subito un allenamento (il coach); il torneo ha il suo tasto piccolo sopra. L'atleta senza permessi crea solo tornei.
+  const add = (d: string) => (canEdit ? sheets.openNew(d) : newGoal(d))
+  const fabDay = cursor.slice(0, 7) === today.slice(0, 7) && view === 'month' ? today : view === 'week' ? (weekDays(start).includes(today) ? today : start) : cursor
   const saveGoal = (g: Goal) => { e.mutate(src.id, (x) => putGoal(x, g, e.by())); e.announce(src.id, { type: 'plan', title: g.title }); e.notify(t('Torneo salvato')) }
   const delGoal = (g: Goal) => {
     const srcId = src.id
@@ -77,8 +79,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       <PageHeader title={t('Piano')} sub={view === 'week' ? fmtWeekRange(start) : fmtMonth(cursor)}
         action={<div className="flex items-center gap-2">
           <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label={t('Cerca negli allenamenti')}><Search size={18} /></button>
-          <button className="icon-btn" onClick={() => setGoalsOpen(true)} aria-label={t('Tornei')}><Trophy size={18} /></button>
-          <button className="icon-btn" onClick={() => setIe(true)} aria-label={t('Importa / Esporta')}><ArrowUpDown size={18} /></button>
+          <button className="btn btn-soft !min-h-10 !px-3 !py-1.5 !text-sm" onClick={() => setActionsOpen(true)} aria-haspopup="dialog"><MoreHorizontal size={18} />{t('Azioni')}</button>
         </div>} />
       <SourcePicker />
 
@@ -103,7 +104,10 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       {view === 'week' ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 px-1">
-            <p className="text-sm font-bold">{doneCount}<span className="font-semibold text-muted"> / {weekSessions.length} {t('completati')}</span></p>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold">{doneCount}<span className="font-semibold text-muted"> / {weekSessions.length} {t('completati')}</span></p>
+              {weekSessions.length > 0 && <div className="mt-1 h-1.5 w-full max-w-[10rem] overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuemin={0} aria-valuemax={weekSessions.length} aria-valuenow={doneCount} aria-label={t('Avanzamento della settimana')}><div className="h-full rounded-full bg-inc transition-[width]" style={{ width: `${Math.round((doneCount / weekSessions.length) * 100)}%` }} /></div>}
+            </div>
             {canEdit && <button data-tour="plan-copy" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={() => setCopyOpen(true)}><Copy size={14} />{t('Copia settimana')}</button>}
           </div>
           {weekTaper && (
@@ -178,8 +182,14 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       )}
 
       {canGoal && (
-        <Fixed><m.button data-tour="plan-add" whileTap={{ scale: 0.9 }} onClick={() => add(cursor.slice(0, 7) === today.slice(0, 7) && view === 'month' ? today : view === 'week' ? (weekDays(start).includes(today) ? today : start) : cursor)}
-          className="fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-onbrand md:right-10" style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))', boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(var(--brand) / 0.7)' }} aria-label={canEdit ? t('Aggiungi') : t('Nuovo torneo')}>
+        <Fixed>
+          {canEdit && (
+            <m.button whileTap={{ scale: 0.9 }} onClick={() => newGoal(fabDay)} className="glass fixed right-[1.625rem] z-30 flex h-10 w-10 items-center justify-center rounded-full text-warn md:right-[2.625rem]" style={{ bottom: 'calc(9.25rem + env(safe-area-inset-bottom))' }} aria-label={t('Nuovo torneo')}>
+              <Trophy size={18} />
+            </m.button>
+          )}
+          <m.button data-tour="plan-add" whileTap={{ scale: 0.9 }} onClick={() => add(fabDay)}
+          className="fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-onbrand md:right-10" style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))', boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(var(--brand) / 0.7)' }} aria-label={canEdit ? t('Nuovo allenamento') : t('Nuovo torneo')}>
           <Plus size={26} />
         </m.button></Fixed>
       )}
@@ -189,7 +199,19 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       <SearchSheet open={searchOpen} current={src} onClose={() => setSearchOpen(false)}
         onPick={(h) => { setSearchOpen(false); if (h.sourceId !== src.id) e.setActive(h.sourceId); setView('week'); setCursor(h.s.date); setDayOpen((o) => ({ ...o, [h.s.date]: true })); sheets.openDetail(h.s) }} />
       <CopyWeekSheet open={copyOpen} week={start} targets={copyTargets} onCopy={onCopy} onClose={() => setCopyOpen(false)} />
-      <AddChoiceSheet open={!!choiceFor} onWorkout={() => choiceFor && sheets.openNew(choiceFor)} onGoal={() => choiceFor && newGoal(choiceFor)} onClose={() => setChoiceFor(null)} />
+      <Sheet open={actionsOpen} onClose={() => setActionsOpen(false)} title={t('Azioni')}>
+        <div className="space-y-2 px-5 pb-4">
+          {([
+            { icon: Trophy, tone: 'bg-warn/20 text-warn', title: t('Tornei'), text: t('Elenco dei tornei, aggiungi o modifica'), run: () => setGoalsOpen(true) },
+            { icon: ArrowUpDown, tone: 'bg-brand/15 text-brand', title: t('Importa / Esporta'), text: t('JSON, PDF, file Excel o AI, condivisione'), run: () => setIe(true) },
+          ]).map((a) => (
+            <button key={a.title} className="flex w-full items-center gap-3 rounded-inset glass-inset p-3 text-left active:bg-line/30" onClick={() => { setActionsOpen(false); a.run() }}>
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${a.tone}`}><a.icon size={20} /></span>
+              <span><span className="block font-bold">{a.title}</span><span className="text-xs text-muted">{a.text}</span></span>
+            </button>
+          ))}
+        </div>
+      </Sheet>
       <GoalsSheet open={goalsOpen} goals={db.goals ?? []} today={today} canAdd={canGoal} onAdd={() => newGoal(today)} onOpen={(g) => canGoal && setGoalEdit(g)} onClose={() => setGoalsOpen(false)} />
       <GoalEditor goal={goalEdit} by={by} onSave={saveGoal} onDelete={delGoal} onClose={() => setGoalEdit(null)} />
     </div>

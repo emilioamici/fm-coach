@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Dumbbell, Plus, Trash2, Trophy } from 'lucide-react'
+import { Plus, Trash2, Trophy } from 'lucide-react'
 import { t } from '../i18n'
 import { blankGoal, GOAL_RESULTS, MAX_GOAL_DAYS, SURFACES } from '../lib/db'
 import { addDays, diffDays } from '../lib/dates'
@@ -66,25 +66,6 @@ export function GoalEditor({ goal, by, onSave, onDelete, onClose }: { goal: Goal
       <Confirm open={ask} title={t('Eliminare il torneo?')} text={t('Sparirà dal piano dell’atleta.')} confirmLabel={t('Elimina')} zIndex={70}
         onConfirm={() => { onDelete?.(g); onClose() }} onClose={() => setAsk(false)} />
     </>
-  )
-}
-
-/** Il «+» del Piano: Allenamento oppure Obiettivo (torneo). */
-export function AddChoiceSheet({ open, onWorkout, onGoal, onClose }: { open: boolean; onWorkout: () => void; onGoal: () => void; onClose: () => void }) {
-  const item = 'flex w-full items-center gap-3 rounded-2xl glass-inset p-3 text-left active:bg-line/30'
-  return (
-    <Sheet open={open} onClose={onClose} title={t('Cosa vuoi aggiungere?')}>
-      <div className="space-y-2 px-5 pb-4">
-        <button className={item} onClick={() => { onClose(); onWorkout() }}>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand/15 text-brand"><Dumbbell size={20} /></span>
-          <span><span className="block font-bold">{t('Allenamento')}</span><span className="text-xs text-muted">{t('Una sessione in un giorno')}</span></span>
-        </button>
-        <button className={item} onClick={() => { onClose(); onGoal() }}>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-warn/20 text-warn"><Trophy size={20} /></span>
-          <span><span className="block font-bold">{t('Obiettivo: torneo')}</span><span className="text-xs text-muted">{t('Un torneo dal giorno al giorno')}</span></span>
-        </button>
-      </div>
-    </Sheet>
   )
 }
 
