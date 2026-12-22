@@ -207,7 +207,13 @@ const ensureFolder = async (name: string, parent: string): Promise<string> => {
   const mine = (await res.json()).id as string
   const winner = (await listFolders(name, parent))[0]
   if (winner && winner !== mine) {
-    try { await call(`${API}/files/${encodeURIComponent(mine)}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) }) } catch { /* ignora */ }
+    try {
+      // nel cestino solo se è vuota: se un altro dispositivo vi ha già salvato file, prima si spostano nella cartella vincente (stessi ID e condivisioni)
+      const q = encodeURIComponent(`'${mine}' in parents and trashed=false`)
+      const kids = ((await (await call(`${API}/files?q=${q}&pageSize=100&fields=files(id)`)).json()).files ?? []) as { id: string }[]
+      for (const k of kids) await call(`${API}/files/${encodeURIComponent(k.id)}?addParents=${encodeURIComponent(winner)}&removeParents=${encodeURIComponent(mine)}&fields=id`, { method: 'PATCH' })
+      await call(`${API}/files/${encodeURIComponent(mine)}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) })
+    } catch { /* se qualcosa non va la cartella resta: meglio una cartella in più che un file perso */ }
     return winner
   }
   return mine

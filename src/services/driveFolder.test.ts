@@ -45,15 +45,34 @@ describe('cartella unica _fmcoach-DB', () => {
     let listing = 0
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, method: init?.method, body: init?.body as string | undefined })
+      if (url.includes('/files?q=') && url.includes('in%20parents') && decodeURIComponent(url).includes("'mia' in parents")) return json({ files: [] })
       if (url.includes('/files?q=')) return json({ files: listing++ === 0 ? [] : [{ id: 'vecchia' }, { id: 'mia' }] })
       if (url.includes('/files?fields=id')) return json({ id: 'mia' })
       return json(META)
     }))
     const d = await import('./googleDriveService')
     expect(await d.ensureDbFolder()).toBe('vecchia')
-    const trash = calls.find((c) => c.method === 'PATCH')!
+    const trash = calls.find((c) => c.method === 'PATCH' && c.body?.includes('trashed'))!
     expect(trash.url).toContain('/files/mia')
     expect(trash.body).toContain('"trashed":true')
+  })
+
+  it('la cartella perdente con dentro file non va nel cestino: i file passano prima a quella vincente', async () => {
+    const calls: { url: string; method?: string; body?: string }[] = []
+    let listing = 0
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url: decodeURIComponent(url), method: init?.method, body: init?.body as string | undefined })
+      if (decodeURIComponent(url).includes("'mia' in parents")) return json({ files: [{ id: 'fileAltroDispositivo' }] })
+      if (url.includes('/files?q=')) return json({ files: listing++ === 0 ? [] : [{ id: 'vecchia' }, { id: 'mia' }] })
+      if (url.includes('/files?fields=id')) return json({ id: 'mia' })
+      return json({ id: 'x' })
+    }))
+    const d = await import('./googleDriveService')
+    await d.ensureDbFolder()
+    const patches = calls.filter((c) => c.method === 'PATCH')
+    expect(patches[0].url).toContain('/files/fileAltroDispositivo?addParents=vecchia&removeParents=mia')
+    expect(patches[1].body).toContain('"trashed":true')
+    expect(calls.findIndex((c) => c === patches[0])).toBeLessThan(calls.findIndex((c) => c === patches[1]))
   })
 
   it('il registro si cerca solo dentro _fmcoach-DB, non nelle vecchie cartelle', async () => {
