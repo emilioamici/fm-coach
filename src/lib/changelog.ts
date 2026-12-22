@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.92',
+    date: '2026-12-22',
+    title: { it: 'Tour guidato aggiornato e più veloce', en: 'Updated, faster guided tour' },
+    items: [
+      { it: 'Il tour non parla più di codici d’invito: si invita con l’email Google dell’atleta e il piano compare da solo.', en: 'The tour no longer mentions invite codes: you invite with the athlete’s Google email and the plan shows up on its own.' },
+      { it: 'Passi rivisti con le novità recenti («Fatto» in un tocco, carichi usati, importazione con la tua AI, calendario .ics).', en: 'Steps reviewed with the recent changes (one-tap “Done”, weights used, import with your own AI, .ics calendar).' },
+      { it: 'Passaggio tra i passi molto più rapido: niente più attese di alcuni secondi dopo «Avanti».', en: 'Moving between steps is much faster: no more multi-second waits after “Next”.' },
+    ],
+  },
+  {
     version: '1.1.90',
     date: '2026-12-22',
     title: { it: 'Importazione solo con il tuo AI', en: 'Import only with your own AI' },
