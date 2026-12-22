@@ -73,7 +73,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
         </div>} />
       <SourcePicker />
 
-      <div className="mb-2">
+      <div className="mb-2 space-y-1.5">
         <div className="flex items-center gap-2">
           <button className="icon-btn" onClick={() => move(-1)} aria-label={t('Precedente')}><ChevronLeft size={18} /></button>
           {/* il periodo che si sta guardando; un tocco apre la scelta di settimana o mese */}
@@ -82,6 +82,13 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
           </button>
           <button className="icon-btn" onClick={() => move(1)} aria-label={t('Successiva')}><ChevronRight size={18} /></button>
         </div>
+        {(view === 'week' ? start !== weekStart(today) : monthStart(cursor) !== monthStart(today)) && (
+          <div className="flex justify-center">
+            <button type="button" data-testid="plan-today" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={() => setCursor(today)}>
+              {t('Torna a oggi')}
+            </button>
+          </div>
+        )}
       </div>
 
       {view === 'week' ? (

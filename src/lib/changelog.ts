@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.72',
+    date: '2026-12-22',
+    title: { it: 'Ritorno rapido a oggi nel Piano', en: 'Quick return to today in Plan' },
+    items: [
+      { it: 'Quando esplori una settimana o un mese diverso da quello attuale, compare il pulsante «Torna a oggi».', en: 'When browsing a different week or month, a “Back to today” button appears.' },
+    ],
+  },
+  {
     version: '1.0.71',
     date: '2026-12-22',
     title: { it: 'Aggiornamento automatico dell’app', en: 'Automatic app updates' },
