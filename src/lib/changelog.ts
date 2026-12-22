@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.66',
+    date: '2026-12-22',
+    title: { it: 'Aggiornamenti tecnici', en: 'Technical updates' },
+    items: [
+      { it: 'Aggiornate alcune librerie interne di supporto (patch di sicurezza e stabilità).', en: 'Updated a few supporting internal libraries (stability and maintenance patches).' },
+    ],
+  },
+  {
     version: '1.0.61',
     date: '2026-12-21',
     title: { it: 'Ruolo Coach preimpostato dal regalo', en: 'Coach role preselected from gift link' },
