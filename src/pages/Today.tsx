@@ -90,6 +90,7 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
       <PageHeader title={t('Oggi')} sub={isCoachView ? `${db.athlete.name} · ${fmtLong(today)}` : fmtLong(today)}
         action={<button className="btn btn-soft !py-2 !text-xs" onClick={() => sheets.openQuickTimer()}><Timer size={15} />{t('Timer rapido')}</button>} />
       <SourcePicker />
+      {sheets.resumeBar}
 
       {goal && (
         <button data-testid="today-goal" className="card mb-2 flex w-full items-center gap-3 p-3 text-left" onClick={() => onGoPlan(goal.days ? goal.goal.startDate : today)}>

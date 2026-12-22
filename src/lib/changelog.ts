@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.76',
+    date: '2026-12-22',
+    title: { it: 'Riprendi l’allenamento interrotto', en: 'Resume an interrupted workout' },
+    items: [
+      { it: 'Se chiudi l’app o si ricarica mentre il timer è aperto, in «Oggi» trovi «Riprendi allenamento»: riparti dal punto in cui eri, in pausa.', en: 'If the app is closed or reloads while the timer is open, “Today” shows “Resume workout”: pick up where you left off, paused.' },
+      { it: 'L’allenamento interrotto resta disponibile per 12 ore; puoi anche scartarlo con la X.', en: 'An interrupted workout stays available for 12 hours; you can also discard it with the X.' },
+    ],
+  },
+  {
     version: '1.0.75',
     date: '2026-12-22',
     title: { it: 'Storico dei carichi', en: 'Load history' },
