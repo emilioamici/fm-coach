@@ -780,6 +780,7 @@ export function ManageAthleteSheet({
       if (!isGroup && targetEmail !== db?.athlete.email) patch({ email: targetEmail })
       await e.inviteAthlete(athleteId, targetEmail)
       e.notify(isGroup ? t('Invito inviato a {email}', { email: targetEmail }) : t('Invito inviato: il file è stato condiviso con l’atleta'))
+      loadShares() // la scheda mostra subito con chi è condiviso il piano
       if (isGroup) { setEmailInput(''); setInviteKey((k) => k + 1) } // si può invitare il componente successivo
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x))
@@ -990,8 +991,8 @@ export function ManageAthleteSheet({
         open={askUnshare}
         title={t('Annullare la condivisione?')}
         text={isGroup
-          ? t('Tutti i componenti del gruppo perdono subito l’accesso al piano e il codice smette di funzionare. Il piano resta tuo e puoi invitarli di nuovo quando vuoi.')
-          : t('L’atleta perde subito l’accesso al piano e il codice smette di funzionare. Il piano resta tuo e puoi invitarlo di nuovo quando vuoi.')}
+          ? t('Tutti i componenti del gruppo perdono subito l’accesso al piano. Il piano resta tuo e puoi invitarli di nuovo quando vuoi.')
+          : t('L’atleta perde subito l’accesso al piano. Il piano resta tuo e puoi invitarlo di nuovo quando vuoi.')}
         confirmLabel={t('Annulla condivisione')}
         onConfirm={async () => {
           setBusy(true)
