@@ -16,6 +16,7 @@ async function run(browser, role, viewport, scheme) {
   await p.goto(BASE); await p.waitForSelector('text=Oggi')
   const tag = `${role}-${viewport.width}-${scheme}`
   await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click()
+  await p.getByRole('button', { name: /Info sull’app/ }).click()
   await p.getByRole('button', { name: 'Avvia', exact: true }).click()
   const dlg = p.getByRole('dialog', { name: 'Tour guidato' })
   await dlg.waitFor()

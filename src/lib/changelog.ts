@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.78',
+    date: '2026-12-22',
+    title: { it: 'Il tour guidato è in «Info sull’app»', en: 'The guided tour is in “About the app”' },
+    items: [
+      { it: 'Il tour guidato delle impostazioni si trova ora sotto «Info sull’app», accanto a «Novità».', en: 'The guided tour now lives under “About the app”, next to “What’s new”.' },
+    ],
+  },
+  {
     version: '1.0.71',
     date: '2026-12-22',
     title: { it: 'Aggiornamento automatico dell’app', en: 'Automatic app updates' },
