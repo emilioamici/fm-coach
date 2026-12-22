@@ -15,10 +15,10 @@ const cleanBlocks = (blocks: WorkoutBlock[]) => blocks.filter((b) => b.title.tri
 interface Draft { name: string; notes: string; blocks: WorkoutBlock[] }
 
 /** Editor di una scheda: serve sia per i modelli del coach sia per la copia di un atleta («affinare»). */
-function SheetEditor({ open, title, initial, onSave, onClose }: { open: boolean; title: string; initial: Draft | null; onSave: (d: Draft) => void; onClose: () => void }) {
+function SheetEditor({ open, title, formKey, initial, onSave, onClose }: { open: boolean; title: string; formKey: string; initial: Draft | null; onSave: (d: Draft) => void; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} zIndex={60} title={title}>
-      {open && initial && <SheetEditorForm key={initial.name + initial.blocks.length} initial={initial} onSave={onSave} onClose={onClose} />}
+      {open && initial && <SheetEditorForm key={formKey} initial={initial} onSave={onSave} onClose={onClose} />}
     </Sheet>
   )
 }
@@ -103,7 +103,7 @@ function CoachStrength() {
             <div className="flex shrink-0 gap-1">
               <button className="icon-btn" aria-label={`${t('Condividi con un atleta o gruppo')}: ${tpl.name}`} onClick={() => { setShareTpl(tpl); setShareTo(athletes[0]?.id ?? ''); setShareSlot(1) }}><Send size={16} /></button>
               <button className="icon-btn" aria-label={`${t('Modifica')}: ${tpl.name}`} onClick={() => setEditTpl({ id: tpl.id, draft: { name: tpl.name, notes: tpl.coachNotes, blocks: tpl.blocks } })}><Pencil size={16} /></button>
-              <button className="icon-btn !text-exp" aria-label={`${t('Elimina')}: ${tpl.name}`} onClick={() => setDelTpl(tpl)}><Trash2 size={16} /></button>
+              <span className="mx-1.5 h-6 w-px self-center bg-line" aria-hidden /><button className="icon-btn !text-exp" aria-label={`${t('Elimina')}: ${tpl.name}`} onClick={() => setDelTpl(tpl)}><Trash2 size={16} /></button>
             </div>
           } />
         ))}
@@ -130,7 +130,7 @@ function CoachStrength() {
                         <SheetCard key={n} sheet={{ ...sh, name: `${t('Scheda {n}', { n })} · ${sh.name}` }} actions={
                           <div className="flex shrink-0 gap-1">
                             <button className="icon-btn" aria-label={`${t('Affina')}: ${sh.name}`} onClick={() => setEditCopy({ src: a, sheet: sh })}><Pencil size={16} /></button>
-                            <button className="icon-btn !text-exp" aria-label={`${t('Rimuovi')}: ${sh.name}`} onClick={() => setDelCopy({ src: a, sheet: sh })}><Trash2 size={16} /></button>
+                            <span className="mx-1.5 h-6 w-px self-center bg-line" aria-hidden /><button className="icon-btn !text-exp" aria-label={`${t('Rimuovi')}: ${sh.name}`} onClick={() => setDelCopy({ src: a, sheet: sh })}><Trash2 size={16} /></button>
                           </div>
                         } />
                       ) : <p key={n} className="rounded-xl bg-bg px-3 py-2 text-sm text-muted">{t('Scheda {n}', { n })}: {t('vuota')}</p>
@@ -144,7 +144,7 @@ function CoachStrength() {
       )}
 
       {/* nuovo / modifica modello */}
-      <SheetEditor open={!!editTpl} title={editTpl?.id ? t('Modifica scheda') : t('Nuova scheda')} initial={editTpl?.draft ?? null} onClose={() => setEditTpl(null)}
+      <SheetEditor open={!!editTpl} formKey={`tpl-${editTpl?.id ?? 'nuova'}`} title={editTpl?.id ? t('Modifica scheda') : t('Nuova scheda')} initial={editTpl?.draft ?? null} onClose={() => setEditTpl(null)}
         onSave={(d) => { if (editTpl) { e.saveTemplateRaw({ id: editTpl.id ?? uid('tpl-'), name: d.name, discipline: 'strength', coachNotes: d.notes, blocks: d.blocks, updatedAt: '' }); e.notify(t('Scheda salvata')) } }} />
       <Confirm open={!!delTpl} title={t('Eliminare la scheda modello?')} text={t('Le schede già condivise con gli atleti restano com’erano.')} confirmLabel={t('Elimina')} onConfirm={() => { if (delTpl) e.removeTemplate(delTpl.id) }} onClose={() => setDelTpl(null)} />
 
@@ -179,7 +179,7 @@ function CoachStrength() {
       </Sheet>
 
       {/* affina la copia dell'atleta */}
-      <SheetEditor open={!!editCopy} title={t('Affina la scheda')} initial={editCopy ? { name: editCopy.sheet.name, notes: editCopy.sheet.notes, blocks: editCopy.sheet.blocks } : null} onClose={() => setEditCopy(null)}
+      <SheetEditor open={!!editCopy} formKey={editCopy ? `copy-${editCopy.src.id}-${editCopy.sheet.slot}` : 'copy'} title={t('Affina la scheda')} initial={editCopy ? { name: editCopy.sheet.name, notes: editCopy.sheet.notes, blocks: editCopy.sheet.blocks } : null} onClose={() => setEditCopy(null)}
         onSave={(d) => { if (editCopy) { const { src, sheet } = editCopy; e.mutate(src.id, (db) => putSheet(db, { ...sheet, name: d.name, notes: d.notes, blocks: d.blocks }, e.by())); e.announce(src.id, { type: 'plan', title: d.name }); e.notify(t('Scheda aggiornata')) } }} />
       <Confirm open={!!delCopy} title={t('Togliere la scheda all’atleta?')} text={t('L’atleta non la vedrà più. La scheda modello resta nella tua libreria.')} confirmLabel={t('Rimuovi')} onConfirm={() => { if (delCopy) e.mutate(delCopy.src.id, (db) => dropSheet(db, delCopy.sheet.slot, e.by())) }} onClose={() => setDelCopy(null)} />
     </>
