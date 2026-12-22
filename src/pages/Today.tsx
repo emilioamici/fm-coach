@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-import { useState } from 'react'
-import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Share2, Timer, Trophy } from 'lucide-react'
-=======
 import { useMemo, useState } from 'react'
-import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Timer, Trophy } from 'lucide-react'
->>>>>>> origin/claude/project-thread-lyyxxz
+import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Share2, Timer, Trophy } from 'lucide-react'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
 import { AttendanceBox, BlockList, FeedbackSummary, SheetChooser, SheetRef } from '../components/Workout'
