@@ -5,7 +5,7 @@ import { config } from '../services/googleDriveService'
 import { useEngine } from '../state/store'
 import type { UserRole } from '../types'
 import { Mascot } from './Mascot'
-import { Background, Field, Notice, OptionRow } from './ui'
+import { Background, Notice, OptionRow } from './ui'
 
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
 
@@ -13,8 +13,6 @@ const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
 export function Gate({ mode, initialRole, onLoggedIn }: { mode: 'login' | 'relogin'; initialRole?: UserRole; onLoggedIn: () => void }) {
   const e = useEngine()
   const [role, setRole] = useState<UserRole>(initialRole ?? e.role)
-  const [code, setCode] = useState('')
-  const [withCode, setWithCode] = useState(() => e.inviteOnly())
   const [busy, setBusy] = useState(false)
   const [cid, setCid] = useState('')
   const configured = !!config.clientId()
@@ -23,7 +21,7 @@ export function Gate({ mode, initialRole, onLoggedIn }: { mode: 'login' | 'relog
   const go = async () => {
     setBusy(true)
     if (mode === 'relogin') await e.connect()
-    else await e.beginLogin(role, withCode ? code : undefined)
+    else await e.beginLogin(role)
     setBusy(false)
     onLoggedIn()
   }
@@ -58,19 +56,8 @@ export function Gate({ mode, initialRole, onLoggedIn }: { mode: 'login' | 'relog
                   <span className="flex items-center gap-3"><Users size={20} className="text-brand" /><span><span className="block font-semibold">{t('Sono il Coach')}</span><span className="block text-xs text-muted">{t('Gestisci gli atleti e programma i loro allenamenti')}</span></span></span>
                 </OptionRow>
               </div>
-              {inviteOnly && role === 'athlete' && <Notice kind="trf">{t('Gli atleti entrano solo su invito del coach: accedi con l’account Google che il coach ha invitato (o incolla il suo link).')}</Notice>}
-              {role === 'athlete' && (
-                <div>
-                  {withCode ? (
-                    <Field label={t('Link d’invito o codice')}>
-                      <input className="input" value={code} onChange={(ev) => setCode(ev.target.value)} placeholder="https://…#join=…" autoCapitalize="none" autoCorrect="off" />
-                      <span className="mt-1 block text-xs text-muted">{t('Accedi con lo stesso account Google a cui il coach ha inviato l’invito: dopo l’accesso ti collego al suo piano.')}</span>
-                    </Field>
-                  ) : (
-                    <button className="text-sm font-semibold text-brand underline" onClick={() => setWithCode(true)}>{t('Ho un codice di invito dal mio coach')}</button>
-                  )}
-                </div>
-              )}
+              {inviteOnly && role === 'athlete' && <Notice kind="trf">{t('Gli atleti entrano solo su invito del coach: accedi con l’account Google che il coach ha invitato.')}</Notice>}
+              {role === 'athlete' && <p className="text-xs text-muted">{t('Accedi con l’account Google che il coach ha invitato: il tuo piano compare da solo.')}</p>}
             </>
           )}
 

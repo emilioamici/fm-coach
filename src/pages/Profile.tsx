@@ -11,7 +11,6 @@ import { Accordion, Badge, Confirm, Field, Notice, PageHeader, Segmented, Sheet,
 import { setNostalgia, useNostalgia } from '../lib/nostalgia'
 import { applyGlass, applyTheme, getGlass, getTheme, type GlassPref, type ThemePref } from '../lib/theme'
 import { DEFAULT_COLORS, getPalette, PALETTES, paletteColors, type PaletteId } from '../lib/palette'
-import { clearPendingJoin, pendingJoin } from '../lib/invite'
 import { downloadJSON, readFileText } from '../lib/files'
 import { slug } from '../lib/ids'
 import { updateAthlete } from '../lib/db'
@@ -33,7 +32,6 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
   const [glass, setGlass] = useState<GlassPref>(getGlass)
   const nostalgiaOn = useNostalgia()
   const [name, setName] = useState(e.profileName)
-  const [code, setCode] = useState(() => pendingJoin() ?? '')
   const [linking, setLinking] = useState(false)
   const [linkErr, setLinkErr] = useState('')
   const [cid, setCid] = useState(config.clientId())
@@ -63,19 +61,6 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
   const pickGlass = (g: GlassPref) => {
     setGlass(g)
     applyGlass(g)
-  }
-  const doLink = async () => {
-    setLinking(true)
-    setLinkErr('')
-    try {
-      await e.linkCoach(code)
-      clearPendingJoin()
-      setCode('')
-      e.notify(t('Collegato! Ora vedi il piano del tuo coach.'))
-    } catch (x) {
-      setLinkErr(x instanceof Error ? x.message : String(x))
-    }
-    setLinking(false)
   }
   const doImport = async (f: File) => {
     if (!src) return
@@ -271,19 +256,17 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         )}
       </Accordion>
 
-      <Accordion id="link" icon={<Link2 size={22} />} title={t('Collegati a un Coach')} summary={e.invites.length ? t('{n} inviti ricevuti', { n: e.invites.length }) : linked.length ? linked.map((l) => l.name).join(', ') : t('Nessun piano collegato')} defaultOpen={!!pendingJoin() || e.invites.length > 0}>
+      <Accordion id="link" icon={<Link2 size={22} />} title={t('Collegati a un Coach')} summary={e.invites.length ? t('{n} inviti ricevuti', { n: e.invites.length }) : linked.length ? linked.map((l) => l.name).join(', ') : t('Nessun piano collegato')} defaultOpen={e.invites.length > 0}>
         {e.invites.map((h) => (
           <div key={h.id} className="flex items-center justify-between gap-2 rounded-2xl border border-brand/30 bg-brand/10 p-3">
             <span className="min-w-0"><span className="block text-xs font-semibold text-muted">{t('Invito dal coach')}</span><span className="block truncate text-sm font-bold">{e.inviteName(h)}</span></span>
             <button className="btn btn-primary !py-1.5" disabled={linking} onClick={async () => { setLinking(true); setLinkErr(''); try { await e.linkCoach(h.id); e.notify(t('Collegato! Ora vedi il piano del tuo coach.')) } catch (x) { setLinkErr(x instanceof Error ? x.message : String(x)) } setLinking(false) }}>{t('Collega')}</button>
           </div>
         ))}
-        <Field label={t('Link d’invito o codice')}><input className="input" value={code} onChange={(ev) => setCode(ev.target.value)} placeholder="https://…#join=…" autoCapitalize="none" autoCorrect="off" /></Field>
-        {pendingJoin() && <Notice kind="trf">{t('Invito rilevato dal link: tocca "Collega" (serve essere collegati a Google con l’account invitato).')}</Notice>}
+        <p className="text-xs text-muted">{t('Il tuo piano te lo dà il coach: basta che inserisca la tua email Google ({email}). Quando accedi con quell’account il piano compare da solo.', { email: e.account?.email ?? '…' })}</p>
         {!e.workerHealth?.bridge && !pickerAvailable() && <Notice kind="warn">{t('Senza il server (Worker) il coach deve condividere il file con la tua email Google; in alternativa servono API key e App ID del Google Picker (vedi README).')}</Notice>}
-        {e.workerHealth?.bridge && <p className="text-xs text-muted">{t('Basta il codice: il coach lo ha già collegato al server e il file viene condiviso in automatico con il tuo account Google.')}</p>}
         {linkErr && <Notice kind="exp">{linkErr}</Notice>}
-        <button className="btn btn-primary w-full" disabled={!code.trim() || linking} onClick={doLink}>{linking ? t('Collego…') : t('Collega')}</button>
+        <button className="btn btn-soft w-full" disabled={linking} onClick={async () => { setLinking(true); setLinkErr(''); try { await e.checkInvites(true) } finally { setLinking(false) } }}>{linking ? t('Controllo…') : t('Controlla inviti')}</button>
         {linked.map((l) => (
           <div key={l.id} className="flex items-center justify-between gap-2 rounded-2xl bg-bg p-3">
             <span className="min-w-0 truncate text-sm font-semibold">{l.name}</span>

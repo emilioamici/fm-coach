@@ -70,12 +70,13 @@ const call = (env: Env, path: string, o: { token?: string; body?: unknown } = {}
   worker.fetch(new Request('https://w.example.workers.dev' + path, { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json', ...(o.token ? { authorization: 'Bearer ' + o.token } : {}) }, body: JSON.stringify(o.body ?? {}) }), env)
 
 const coachSession = async (env: Env) => { const id = b64u(randomBytes(32)); await env.KV.put(`sess:${id}`, await seal(env, { refresh: 'REFRESH-1', email: 'coach@x.it', renewedAt: Date.now() })); return id }
-const registered = async (env: Env, rotate = false): Promise<string> => {
+const registered = async (env: Env) => {
   const session = await coachSession(env)
-  const r = await call(env, '/house/register', { token: 'tok-coach', body: { fileId: FILE, session, rotate } })
+  const r = await call(env, '/house/register', { token: 'tok-coach', body: { fileId: FILE, session } })
   expect(r.status).toBe(200)
-  return ((await r.json()) as { code: string }).code
 }
+/** Il coach condivide il file su Drive con l'email dell'atleta (come fa l'invito nell'app). */
+const invite = (who: string, role = 'writer') => { files[FILE].perms.push({ id: permId(), emailAddress: `${who}@x.it`, role }) }
 
 describe('ponte: registrazione', () => {
   it('solo il proprietario del file, con la sua sessione, può collegarlo', async () => {
@@ -93,60 +94,64 @@ describe('ponte: registrazione', () => {
   })
 })
 
-describe('ponte: unirsi con il codice', () => {
-  it('chi presenta il codice viene aggiunto come scrittore e poi legge e scrive', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    expect((await call(env, '/db/read', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(403) // prima: non condiviso
-    const j = await call(env, '/house/join', { token: 'tok-atleta', body: { code } })
-    expect(await j.json()).toMatchObject({ ok: true, joined: true, name: 'training-plan-luca.json' })
-    expect(files[FILE].perms.some((p) => p.emailAddress === 'atleta@x.it' && p.role === 'writer')).toBe(true)
+describe('ponte: entrare con l’invito per email', () => {
+  it('l’invitato conferma il collegamento, poi legge e scrive', async () => {
+    const env = await makeEnv(); await registered(env)
+    expect((await call(env, '/db/read', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(403) // prima: non invitato
+    invite('atleta')
+    const j = await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })
+    expect(await j.json()).toMatchObject({ ok: true, joined: false, name: 'training-plan-luca.json', fileId: FILE })
     const rd = await (await call(env, '/db/read', { token: 'tok-atleta', body: { fileId: FILE } })).json() as { meta: { version: string }; canEdit: boolean; db: { sessions: unknown[] } }
     expect(rd.canEdit).toBe(true); expect(rd.db.sessions).toHaveLength(1)
     const w = await call(env, '/db/write', { token: 'tok-atleta', body: { fileId: FILE, expectedVersion: rd.meta.version, db: JSON.parse(plan(3)) } })
     expect(w.status).toBe(200)
     expect(JSON.parse(files[FILE].content).sessions).toHaveLength(3)
   })
-  it('ripetere l’unione non crea condivisioni doppie', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    await call(env, '/house/join', { token: 'tok-atleta', body: { code } })
-    const again = await (await call(env, '/house/join', { token: 'tok-atleta', body: { code } })).json()
-    expect(again).toMatchObject({ joined: false }); expect(files[FILE].perms.filter((p) => p.emailAddress === 'atleta@x.it')).toHaveLength(1)
+  it('chi non è stato invitato non entra e il Worker non crea condivisioni', async () => {
+    const env = await makeEnv(); await registered(env)
+    expect((await call(env, '/house/join', { token: 'tok-estraneo', body: { fileId: FILE } })).status).toBe(403)
+    expect(files[FILE].perms.some((p) => p.emailAddress === 'estraneo@x.it')).toBe(false)
+    expect((await call(env, '/db/read', { token: 'tok-estraneo', body: { fileId: FILE } })).status).toBe(403)
   })
-  it('codice sconosciuto o piano non collegato → 404; formato non valido → 400', async () => {
+  it('piano non collegato → 404; formato non valido → 400', async () => {
     const env = await makeEnv()
-    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { code: 'codicesconosciuto000' } })).status).toBe(404)
+    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(404)
     expect((await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: 'x' } })).status).toBe(400)
   })
-  it('tetto alle condivisioni create con il codice', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    for (let i = 0; i < 19; i++) files[FILE].perms.push({ id: 'p' + i, emailAddress: `u${i}@x.it`, role: 'writer' })
-    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { code } })).status).toBe(403)
+  it('un vecchio codice non concede più nulla', async () => {
+    const env = await makeEnv(); await registered(env)
+    expect((await call(env, '/house/join', { token: 'tok-estraneo', body: { code: 'codicevecchio000000000000' } })).status).toBe(400)
+    expect(files[FILE].perms.some((p) => p.emailAddress === 'estraneo@x.it')).toBe(false)
   })
 })
 
 describe('ponte: la condivisione su Drive è l’unica autorizzazione', () => {
-  it('se si toglie l’atleta da Drive, l’accesso si chiude subito', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    await call(env, '/house/join', { token: 'tok-atleta', body: { code } })
+  it('se si toglie l’atleta da Drive, l’accesso si chiude subito e non rientra', async () => {
+    const env = await makeEnv(); await registered(env)
+    invite('atleta')
+    expect((await call(env, '/db/meta', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(200)
     files[FILE].perms = files[FILE].perms.filter((p) => p.emailAddress !== 'atleta@x.it')
     expect((await call(env, '/db/meta', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(403)
+    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(403)
+    expect(files[FILE].perms.some((p) => p.emailAddress === 'atleta@x.it')).toBe(false)
   })
   it('un lettore non può scrivere', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    files[FILE].perms.push({ id: 'pl', emailAddress: 'lettore@x.it', role: 'reader' })
+    const env = await makeEnv(); await registered(env)
+    invite('lettore', 'reader')
     const meta = await (await call(env, '/db/meta', { token: 'tok-lettore', body: { fileId: FILE } })).json() as { meta: { version: string }; canEdit: boolean }
     expect(meta.canEdit).toBe(false)
     expect((await call(env, '/db/write', { token: 'tok-lettore', body: { fileId: FILE, expectedVersion: meta.meta.version, db: JSON.parse(plan()) } })).status).toBe(403)
   })
   it('scrittura con versione vecchia → 409; contenuto non valido → 400', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    await call(env, '/house/join', { token: 'tok-atleta', body: { code } })
+    const env = await makeEnv(); await registered(env)
+    invite('atleta')
     expect((await call(env, '/db/write', { token: 'tok-atleta', body: { fileId: FILE, expectedVersion: '0', db: JSON.parse(plan()) } })).status).toBe(409)
     expect((await call(env, '/db/write', { token: 'tok-atleta', body: { fileId: FILE, expectedVersion: '1', db: { x: 1 } } })).status).toBe(400)
     expect(files[FILE].version).toBe(1)
   })
   it('se Google revoca l’accesso del coach, il collegamento si cancella (410)', async () => {
-    const env = await makeEnv(); const code = await registered(env)
+    const env = await makeEnv(); await registered(env)
+    invite('atleta')
     revoked = true
     expect((await call(env, '/db/read', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(410)
     expect(env.KV.m.has(`house:${FILE}`)).toBe(false)
@@ -155,16 +160,16 @@ describe('ponte: la condivisione su Drive è l’unica autorizzazione', () => {
 
 describe('ponte: inviti e notifiche', () => {
   it('/house/mine elenca i piani condivisi con l’account', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    files[FILE].perms.push({ id: 'pa', emailAddress: 'atleta@x.it', role: 'writer' })
-    await registered(env) // il coach riapre l'app: l'invito dell'atleta viene indicizzato
+    const env = await makeEnv(); await registered(env)
+    invite('atleta')
+    await registered(env) // il coach riapre l'app (o invita): l'invito dell'atleta viene indicizzato
     const h = await (await call(env, '/house/mine', { token: 'tok-atleta' })).json() as { houses: { id: string; name: string }[] }
     expect(h.houses).toEqual([expect.objectContaining({ id: FILE, name: 'training-plan-luca.json' })])
     expect(((await (await call(env, '/house/mine', { token: 'tok-estraneo' })).json()) as { houses: unknown[] }).houses).toEqual([])
   })
-  it('un atleta che passa dal ponte può iscriversi alle notifiche del piano', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    await call(env, '/house/join', { token: 'tok-atleta', body: { code } })
+  it('un invitato che passa dal ponte può iscriversi alle notifiche del piano', async () => {
+    const env = await makeEnv(); await registered(env)
+    invite('atleta')
     const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/a1', keys: { p256dh: b64u(Buffer.concat([Buffer.from([4]), randomBytes(64)])), auth: b64u(randomBytes(16)) } }
     const r = await (await call(env, '/subscribe', { token: 'tok-atleta', body: { subscription: sub, fileIds: [FILE] } })).json()
     expect(r).toMatchObject({ ok: true, files: 1 })
@@ -174,48 +179,49 @@ describe('ponte: inviti e notifiche', () => {
 })
 
 describe('ponte: annullare la condivisione', () => {
-  it('il proprietario scollega il file: il codice non funziona più e l’accesso dal ponte si chiude', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    await call(env, '/house/join', { token: 'tok-atleta', body: { code } })
+  it('il proprietario scollega il file: l’accesso dal ponte si chiude e il piano sparisce dagli inviti', async () => {
+    const env = await makeEnv(); await registered(env)
+    invite('atleta'); await registered(env)
     expect((await call(env, '/house/unregister', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(403) // non proprietario
     expect((await call(env, '/house/unregister', { token: 'tok-coach', body: { fileId: FILE } })).status).toBe(200)
     expect(env.KV.m.has(`house:${FILE}`)).toBe(false)
-    expect((await call(env, '/house/join', { token: 'tok-estraneo', body: { code } })).status).toBe(404) // il codice non entra più
-    expect(env.KV.m.has(`code:${code}`)).toBe(false)
     expect((await call(env, '/db/read', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(404)
-    const fresh = await registered(env) // riattivato: nuovo codice
-    expect(fresh).not.toBe(code)
-    expect((await call(env, '/house/join', { token: 'tok-estraneo', body: { code } })).status).toBe(404)
+    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(404)
+    expect(((await (await call(env, '/house/mine', { token: 'tok-atleta' })).json()) as { houses: unknown[] }).houses).toEqual([])
   })
 })
 
-describe('ponte: il codice d’invito non è l’ID del file', () => {
-  it('il codice è casuale e resta lo stesso tra una registrazione e l’altra', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    expect(code).toMatch(/^[\w-]{24}$/); expect(code).not.toBe(FILE)
-    expect(await registered(env)).toBe(code)
-    expect(env.KV.m.get(`code:${code}`)).toBe(FILE)
+describe('ponte: nessun codice d’invito', () => {
+  it('la registrazione non crea né restituisce codici', async () => {
+    const env = await makeEnv(); const session = await coachSession(env)
+    const j = await (await call(env, '/house/register', { token: 'tok-coach', body: { fileId: FILE, session } })).json()
+    expect(j).not.toHaveProperty('code')
+    expect([...env.KV.m.keys()].some((k) => k.startsWith('code:'))).toBe(false)
   })
-  it('con il solo ID del file non si ottiene un nuovo accesso', async () => {
-    const env = await makeEnv(); await registered(env)
-    expect((await call(env, '/house/join', { token: 'tok-estraneo', body: { fileId: FILE } })).status).toBe(403)
-    expect((await call(env, '/house/join', { token: 'tok-estraneo', body: { code: FILE } })).status).toBe(403)
-    expect(files[FILE].perms.some((p) => p.emailAddress === 'estraneo@x.it')).toBe(false)
+  it('un piano registrato con il vecchio sistema perde il codice alla nuova registrazione', async () => {
+    const env = await makeEnv(); const session = await coachSession(env)
+    await env.KV.put(`house:${FILE}`, await seal(env, { rt: 'REFRESH-1', email: 'coach@x.it', code: 'vecchiocodice00000000000' }))
+    await env.KV.put('code:vecchiocodice00000000000', FILE)
+    expect((await call(env, '/house/register', { token: 'tok-coach', body: { fileId: FILE, session } })).status).toBe(200)
+    expect(env.KV.m.has('code:vecchiocodice00000000000')).toBe(false)
   })
-  it('chi è già tra le condivisioni (invito per email) entra anche con l’ID del file', async () => {
-    const env = await makeEnv(); await registered(env)
-    files[FILE].perms.push({ id: 'pa', emailAddress: 'atleta@x.it', role: 'writer' })
-    expect(await (await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })).json()).toMatchObject({ ok: true, joined: false, fileId: FILE })
+})
+
+describe('ponte: solo i coach ammessi (COACH_EMAILS)', () => {
+  it('chi non è nell’elenco non può collegare piani e i suoi piani non compaiono tra gli inviti', async () => {
+    const env = await makeEnv(); const session = await coachSession(env)
+    ;(env as unknown as { COACH_EMAILS: string }).COACH_EMAILS = 'altro-coach@x.it'
+    expect((await call(env, '/house/register', { token: 'tok-coach', body: { fileId: FILE, session } })).status).toBe(403)
+    ;(env as unknown as { COACH_EMAILS: string }).COACH_EMAILS = ''
+    await registered(env); invite('atleta')
+    ;(env as unknown as { COACH_EMAILS: string }).COACH_EMAILS = 'altro-coach@x.it'
+    expect(((await (await call(env, '/house/mine', { token: 'tok-atleta' })).json()) as { houses: unknown[] }).houses).toEqual([])
+    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(404)
   })
-  it('un atleta tolto da Drive non rientra con il vecchio codice dopo il rinnovo', async () => {
-    const env = await makeEnv(); const code = await registered(env)
-    expect(await (await call(env, '/house/join', { token: 'tok-atleta', body: { code } })).json()).toMatchObject({ joined: true, fileId: FILE })
-    files[FILE].perms = files[FILE].perms.filter((p) => p.emailAddress !== 'atleta@x.it')
-    const next = await registered(env, true)
-    expect(next).not.toBe(code)
-    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { code } })).status).toBe(404)
-    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(403)
-    expect(files[FILE].perms.some((p) => p.emailAddress === 'atleta@x.it')).toBe(false)
-    expect(await (await call(env, '/house/join', { token: 'tok-altro', body: { code: next } })).json()).toMatchObject({ joined: true })
+  it('il coach ammesso (anche con maiuscole) funziona', async () => {
+    const env = await makeEnv()
+    ;(env as unknown as { COACH_EMAILS: string }).COACH_EMAILS = ' Coach@X.it , altro@x.it'
+    await registered(env); invite('atleta')
+    expect((await call(env, '/house/join', { token: 'tok-atleta', body: { fileId: FILE } })).status).toBe(200)
   })
 })

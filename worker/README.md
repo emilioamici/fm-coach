@@ -56,24 +56,16 @@ Dopo ogni modifica al Worker: `npx wrangler deploy` (a mano). Senza Git: scarica
 | `POST /notify` | avviso agli altri iscritti allo stesso file (chi invia deve avere accesso al file) |
 | `POST /test` | notifica di prova ai propri dispositivi |
 | `POST /house/register` | il **proprietario** del file lo collega al ponte (con la sua sessione persistente) |
-| `POST /house/join` | chi presenta il codice d'invito viene aggiunto tra gli scrittori del file; con il solo ID del file entra solo chi è già tra le condivisioni |
+| `POST /house/join` | conferma il collegamento a un piano a cui il coach ha invitato l'account con l'email (non concede mai accessi nuovi: chi non è tra le condivisioni riceve 403) |
 | `POST /house/mine` | i piani condivisi con l'account e collegati al ponte (inviti) |
-| `POST /ai/import`, `POST /ai/status` | importazione con AI: il file va a Gemini con la chiave del Worker; tetto mensile per account e totale (vedi sotto) |
 | `POST /db/meta`, `/db/read`, `/db/write` | lettura e scrittura del piano dal ponte (`/db/write` con `expectedVersion`: 409 se il file è cambiato) |
-
-## Importazione con AI (facoltativa, gratuita)
-1. Crea una chiave gratuita su <https://aistudio.google.com/apikey> e salvala: `npx wrangler secret put GEMINI_API_KEY`.
-2. In `wrangler.toml` (vedi `wrangler.example.toml`): `AI_MONTHLY_LIMIT` (importazioni per account al mese, default 10), `AI_GLOBAL_LIMIT` (totali al mese, default 60), `AI_ALLOWED_EMAILS` (facoltativo: solo questi account) e `GEMINI_MODEL` (default `gemini-3.5-flash-lite`; se Google lo ritira cambia solo questa variabile).
-3. Rilancia `npx wrangler deploy`. `/health` mostra `ai: true` e nell'app (ruolo Coach) compare «Converti un file con l'AI» in Importa.
-- Formati: PDF, immagini, testo, CSV; gli Excel (.xlsx) l’app li trasforma in testo sul dispositivo prima dell’invio (Word va esportato in PDF). I file lunghi vengono divisi in blocchi: solo il primo conta nel tetto mensile. Massimo 5 MB.
-- Il contatore si consuma prima della chiamata e viene restituito se Gemini fallisce. Il piano gratuito di Google ha limiti propri (richieste al minuto/giorno) e può usare i contenuti per migliorare i suoi prodotti: per dati sensibili collega la fatturazione.
 
 ## Ponte verso i piani (invitati senza Picker)
 Con il permesso ristretto `drive.file` un file creato dal coach non è accessibile direttamente a un altro account, a meno di passare dal Picker di Google (che richiede una chiave API valida e su iPhone spesso non funziona). Il ponte lo risolve:
 - Il **coach**, aprendo l'app con l'accesso persistente, *registra* sul Worker il file di ogni suo atleta (`/house/register`: solo il proprietario del file; il Worker tiene una copia **cifrata** del suo token di rinnovo). Si ripete ogni 3 giorni e subito dopo ogni invito.
 - L'**atleta** legge e scrive il piano da `/db/*`: il Worker usa l'accesso del coach, ma **ricontrolla a ogni chiamata** che l'account compaia tra le condivisioni del file su Drive (togliere l'atleta da Drive chiude subito l'accesso) e che il token Google sia stato emesso per questa app. Il contenuto del piano passa dal Worker ma non viene salvato.
-- **Invito con email**: il coach condivide il file (Drive manda l'email); l'atleta trova l'invito in `/house/mine`.
-- **Codice**: il codice è un segreto casuale (24 caratteri) che `/house/register` crea e restituisce al coach; resta lo stesso tra una registrazione e l'altra, `rotate: true` ne crea uno nuovo e `/house/unregister` lo cancella. `/house/join` aggiunge chi lo presenta tra gli scrittori del file (massimo 20 account). **Chi ha il codice può entrare**: va dato solo all'atleta. Per togliere qualcuno: toglierlo dalla condivisione su Drive **e** rinnovare il codice (altrimenti potrebbe rientrare con quello vecchio). L'ID del file da solo non concede nuovi accessi.
+- **Invito con email** (l'unico modo di entrare, niente codici): il coach condivide il file (Drive manda l'email) e lo registra; l'atleta, accedendo con quell'account, trova il piano in `/house/mine` e lo apre. `/house/join` conferma il collegamento ma non aggiunge mai nessuno.
+- **`COACH_EMAILS`** (consigliato): email dei coach ammessi, separate da virgola. Senza, qualunque account Google potrebbe condividere un proprio file con un altro account e comparirgli tra gli inviti; con la variabile solo i piani registrati da questi account si registrano e compaiono. Si imposta in `wrangler.toml` (`[vars]`).
 - Si attiva da solo se l'accesso persistente è configurato: `/health` mostra `"bridge": true`. Non servono chiavi API del Picker.
 
 ## Sicurezza (in breve)

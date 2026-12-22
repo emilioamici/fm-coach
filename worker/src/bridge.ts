@@ -1,5 +1,5 @@
 import { hasFileAccess, refreshAccess, verifyBearer, type Verified } from './google'
-import { b64u, HttpError, json, seal, unseal, type Env } from './util'
+import { HttpError, json, seal, unseal, type Env } from './util'
 
 /**
  * Ponte verso i file dei piani su Drive per chi non ha accesso diretto al file.
@@ -10,29 +10,30 @@ import { b64u, HttpError, json, seal, unseal, type Env } from './util'
  * compaiono tra le condivisioni del file su Drive: la condivisione resta l'unica fonte dell'autorizzazione e si ricontrolla
  * a ogni chiamata (togliere l'atleta da Drive chiude l'accesso). Il contenuto del piano passa dal Worker ma non viene salvato.
  *
- * Unirsi con il CODICE: il codice è un segreto casuale generato dal Worker alla registrazione (NON l'ID del file). Chi lo
- * presenta con un accesso Google valido viene aggiunto dal Worker (con l'accesso del coach) tra gli scrittori del file; da lì
- * in poi vale la condivisione su Drive come per ogni invitato. Il coach può rinnovare il codice (il vecchio smette di
- * funzionare) e scollegare il file dal ponte (il codice si cancella). Con il solo ID del file entra solo chi è GIÀ tra le
- * condivisioni (es. invitato per email): così un atleta tolto da Drive non può riaggiungersi da solo.
+ * Entrare = essere stati INVITATI con l'email: il coach condivide il file su Drive con l'email Google dell'atleta (o dei componenti
+ * del gruppo) e registra il file sul ponte; chi accede con quell'account trova il piano tra i propri inviti (`/house/mine`) e lo
+ * apre. Non esistono codici né link d'invito che concedano accessi: chi non è tra le condivisioni non entra, e togliere una persona
+ * da Drive (o «Annulla condivisione» nell'app) chiude l'accesso. `COACH_EMAILS` (facoltativo) limita chi può registrare piani sul
+ * ponte: senza, qualunque account Google potrebbe condividere un proprio file con un altro account e comparirgli tra gli inviti.
  */
 
 const MAX_HOUSES_PER_USER = 20
-const MAX_MEMBERS = 20 // tetto alle condivisioni create tramite codice
 const BIG_BODY = 6_000_000
 const hkey = (fileId: string) => `house:${fileId}`
 const ikey = (email: string) => `inv:${email.toLowerCase()}`
-const ckey = (code: string) => `code:${code}`
 const FIELDS = 'id,name,version,modifiedTime'
 const WRITE_ROLES = new Set(['owner', 'organizer', 'fileOrganizer', 'writer'])
 
-interface House { rt: string; email: string; code?: string }
+interface House { rt: string; email: string; code?: string /* vecchi invii con codice: ignorato */ }
 interface Perm { id?: string; emailAddress?: string; role: string }
 interface Session { refresh: string; email: string }
 
 export const validFileId = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{10,100}$/.test(v)
-/** Codice d'invito: 18 byte casuali in base64url (24 caratteri), compatibile con il formato dei link #join=. */
-const newCode = () => b64u.enc(crypto.getRandomValues(new Uint8Array(18)))
+/** Chi può registrare piani sul ponte: `COACH_EMAILS` (separate da virgola); se non è impostato, chiunque abbia accesso al file. */
+export const coachAllowed = (env: Env, email: string): boolean => {
+  const list = (env.COACH_EMAILS ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)
+  return list.length === 0 || list.includes(email.toLowerCase())
+}
 export const bridgeReady = (env: Env) => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_KEY)
 
 const loadHouse = async (env: Env, fileId: string): Promise<House | null> => {
@@ -117,35 +118,33 @@ const looksLikePlan = (db: unknown): boolean => {
 // ================= endpoint =================
 
 /**
- * POST /house/register {fileId, session, rotate?}: il PROPRIETARIO del file affida al Worker il collegamento (con la sua sessione
- * persistente). Restituisce il codice d'invito: si conserva tra una registrazione e l'altra; `rotate: true` ne crea uno nuovo e
- * disattiva il vecchio.
+ * POST /house/register {fileId, session}: il PROPRIETARIO del file affida al Worker il collegamento (con la sua sessione
+ * persistente). Chi è tra le condivisioni del file trova il piano tra i propri inviti. Serve essere tra i coach ammessi (`COACH_EMAILS`).
  */
 export async function houseRegister(env: Env, req: Request, cors: Record<string, string>): Promise<Response> {
   if (!bridgeReady(env)) throw new HttpError(503, 'Il ponte non è configurato sul server')
-  const body = (await readBig(req)) as { fileId?: unknown; session?: unknown; rotate?: unknown }
+  const body = (await readBig(req)) as { fileId?: unknown; session?: unknown }
   if (!validFileId(body.fileId)) throw new HttpError(400, 'File non valido')
   if (typeof body.session !== 'string' || !/^[\w-]{20,80}$/.test(body.session)) throw new HttpError(400, 'Sessione non valida')
   const me = await verifyBearer(env, req)
+  if (!coachAllowed(env, me.email)) throw new HttpError(403, 'Questo account non può collegare piani al server')
   const own = await driveJson<{ ownedByMe?: boolean }>(me.token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(body.fileId)}?fields=ownedByMe&supportsAllDrives=true`)
   if (own.status !== 200 || own.body.ownedByMe !== true) throw new HttpError(403, 'Solo chi ha creato il file può collegarlo al ponte')
   const stored = await env.KV.get(`sess:${body.session}`)
   const sess = stored ? await unseal<Session>(env, stored) : null
   if (!sess || sess.email.toLowerCase() !== me.email) throw new HttpError(403, 'La sessione non corrisponde all’account')
   const existing = await loadHouse(env, body.fileId)
-  const rotate = body.rotate === true || !existing?.code
-  const house: House = { rt: sess.refresh, email: me.email, code: rotate ? newCode() : existing!.code }
-  if (!existing || existing.rt !== house.rt || existing.code !== house.code) await env.KV.put(hkey(body.fileId), await seal(env, house))
-  if (rotate) {
-    await env.KV.put(ckey(house.code!), body.fileId)
-    if (existing?.code) await env.KV.delete(ckey(existing.code))
+  const house: House = { rt: sess.refresh, email: me.email }
+  if (!existing || existing.rt !== house.rt || existing.code) {
+    await env.KV.put(hkey(body.fileId), await seal(env, house))
+    if (existing?.code) await env.KV.delete(`code:${existing.code}`) // pulizia dei vecchi codici d'invito
   }
   const perms = await permissionsOf(await houseToken(env, body.fileId, house), body.fileId)
   for (const p of perms) if (p.emailAddress) await addInvite(env, p.emailAddress, body.fileId)
-  return json({ ok: true, members: perms.length, code: house.code }, 200, cors)
+  return json({ ok: true, members: perms.length }, 200, cors)
 }
 
-/** POST /house/unregister {fileId}: il proprietario scollega il file dal ponte (il codice smette di funzionare finché non lo registra di nuovo). */
+/** POST /house/unregister {fileId}: il proprietario scollega il file dal ponte (nessuno lo trova più tra gli inviti finché non lo registra di nuovo). */
 export async function houseUnregister(env: Env, req: Request, cors: Record<string, string>): Promise<Response> {
   if (!bridgeReady(env)) throw new HttpError(503, 'Il ponte non è configurato sul server')
   const body = (await readBig(req)) as { fileId?: unknown }
@@ -154,42 +153,28 @@ export async function houseUnregister(env: Env, req: Request, cors: Record<strin
   const own = await driveJson<{ ownedByMe?: boolean }>(me.token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(body.fileId)}?fields=ownedByMe&supportsAllDrives=true`)
   if (own.status !== 200 || own.body.ownedByMe !== true) throw new HttpError(403, 'Solo chi ha creato il file può scollegarlo dal ponte')
   const existing = await loadHouse(env, body.fileId)
-  if (existing?.code) await env.KV.delete(ckey(existing.code))
+  if (existing?.code) await env.KV.delete(`code:${existing.code}`)
   await env.KV.delete(hkey(body.fileId))
   return json({ ok: true }, 200, cors)
 }
 
 /**
- * POST /house/join {code}: chi presenta il codice d'invito viene aggiunto tra gli scrittori del file dal Worker.
- * Se al posto del codice arriva l'ID del file (link vecchi, inviti per email) si entra solo se si è GIÀ tra le condivisioni:
- * l'ID del file non concede mai un nuovo accesso.
+ * POST /house/join {fileId}: conferma il collegamento a un piano a cui il coach ti ha INVITATO con l'email. Non concede mai accessi
+ * nuovi: se questo account non è tra le condivisioni del file (il coach non l'ha invitato, o l'ha tolto) risponde 403.
  */
 export async function houseJoin(env: Env, req: Request, cors: Record<string, string>): Promise<Response> {
   if (!bridgeReady(env)) throw new HttpError(503, 'Il ponte non è configurato sul server')
-  const body = (await readBig(req)) as { code?: unknown; fileId?: unknown }
-  const given = body.code ?? body.fileId
-  if (!validFileId(given)) throw new HttpError(400, 'Codice non valido')
+  const body = (await readBig(req)) as { fileId?: unknown }
+  if (!validFileId(body.fileId)) throw new HttpError(400, 'File non valido')
   const me = await verifyBearer(env, req)
-  const byCode = await env.KV.get(ckey(given))
-  const fileId = byCode ?? given
-  const house = await loadHouse(env, fileId)
-  if (!house) throw new HttpError(404, 'Codice non valido o piano non ancora collegato: il coach deve riaprire l’app con l’accesso persistente.')
-  const grant = !!byCode && house.code === given // il codice è ancora quello attivo del piano
-  const token = await houseToken(env, fileId, house)
-  const perms = await permissionsOf(token, fileId)
-  let joined = false
-  if (!perms.some((p) => p.emailAddress?.toLowerCase() === me.email)) {
-    if (!grant) throw new HttpError(byCode ? 404 : 403, 'Codice non più valido: chiedi al coach il nuovo link d’invito.')
-    if (perms.length >= MAX_MEMBERS) throw new HttpError(403, 'Troppi account con accesso a questo piano')
-    const r = await driveJson<unknown>(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions?sendNotificationEmail=false&supportsAllDrives=true`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'user', role: 'writer', emailAddress: me.email }),
-    })
-    if (r.status >= 300) throw new HttpError(502, 'Non riesco a condividere il piano con questo account')
-    joined = true
-  }
-  await addInvite(env, me.email, fileId)
-  const meta = await getMeta(token, fileId)
-  return json({ ok: true, joined, name: meta.name, fileId }, 200, cors)
+  const house = await loadHouse(env, body.fileId)
+  if (!house || !coachAllowed(env, house.email)) throw new HttpError(404, 'Piano non ancora collegato al server: il coach deve riaprire l’app con l’accesso persistente.')
+  const token = await houseToken(env, body.fileId, house)
+  const perms = await permissionsOf(token, body.fileId)
+  if (!perms.some((p) => p.emailAddress?.toLowerCase() === me.email)) throw new HttpError(403, 'Il coach non ti ha ancora invitato con questa email Google.')
+  await addInvite(env, me.email, body.fileId)
+  const meta = await getMeta(token, body.fileId)
+  return json({ ok: true, joined: false, name: meta.name, fileId: body.fileId }, 200, cors)
 }
 
 /** POST /house/mine: i piani condivisi con questo account e collegati al ponte (inviti da mostrare senza codice). */
@@ -202,7 +187,7 @@ export async function houseMine(env: Env, req: Request, cors: Record<string, str
   const keep: string[] = []
   for (const id of ids.slice(0, MAX_HOUSES_PER_USER)) {
     const house = await loadHouse(env, id)
-    if (!house) continue
+    if (!house || !coachAllowed(env, house.email)) continue
     try {
       const token = await houseToken(env, id, house)
       if (!(await permissionsOf(token, id)).some((p) => p.emailAddress?.toLowerCase() === me.email)) continue
