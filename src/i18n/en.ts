@@ -972,4 +972,5 @@ export const en: Record<string, string> = {
   "Stile vetro": "Glass style",
   "Vetro": "Glass",
   "Solido": "Solid",
+  "Torna a oggi": "Back to today",
 }
