@@ -26,6 +26,7 @@ export function MeasurementsPanel({ measurements, editable, onAdd, onRemove }: {
         <p className="text-sm text-muted">{editable ? t('Nessuna misurazione: aggiungi il primo test per vedere l’andamento nel tempo.') : t('Il coach non ha ancora registrato test o misurazioni.')}</p>
       )}
       {series.map((s) => <SeriesCard key={s.key} s={s} open={openKey === s.key} onToggle={() => setOpenKey(openKey === s.key ? null : s.key)} editable={editable} onAskRemove={setAsk} />)}
+      {editable && onAdd && <p className="text-xs text-muted">{t('Peso, misure e note possono essere dati sulla salute: registrali solo con il consenso dell’atleta (o del genitore, se minorenne) e scrivi solo ciò che serve all’allenamento.')}</p>}
       {editable && onAdd && (adding
         ? <AddForm onCancel={() => setAdding(false)} onSave={(m) => { onAdd(m); setAdding(false) }} />
         : <button type="button" className="btn btn-soft w-full" onClick={() => setAdding(true)}><Plus size={16} />{t('Nuova misurazione')}</button>)}

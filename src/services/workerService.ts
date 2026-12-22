@@ -26,18 +26,41 @@ export const getSession = (): string | null => { try { return localStorage.getIt
 export const setSession = (id: string) => { try { localStorage.setItem(SESSION_KEY, id) } catch { /* ignora */ } }
 export const clearSession = () => { try { localStorage.removeItem(SESSION_KEY) } catch { /* ignora */ } }
 
-/** Al ritorno dal Worker l'indirizzo contiene #trainer_session=<id>: lo si salva e lo si toglie dalla barra. */
+const LOGIN_KEY = 'trainer:loginNonce'
+const LOGIN_PARAM = 'login'
+const LOGIN_TTL_MS = 15 * 60_000
+
+/**
+ * Al ritorno dal Worker l'indirizzo contiene #trainer_session=<id>: lo si salva e lo si toglie dalla barra.
+ * Si accetta SOLO se l'accesso l'ha avviato questa app: startLogin ricorda un codice casuale e lo manda nell'indirizzo di ritorno
+ * (?login=…), che il Worker restituisce così com'è. Un link costruito da altri (#trainer_session=<la loro sessione>) non ha il
+ * codice giusto e viene ignorato: altrimenti l'app si collegherebbe all'account Google di chi ha mandato il link.
+ */
 export const captureSession = (): 'ok' | 'error' | null => {
   const m = /[#&]trainer_session=([\w-]+)/.exec(location.hash)
   const err = /[#&]trainer_error=(\w+)/.exec(location.hash)
   if (!m && !err) return null
-  if (m) setSession(m[1])
-  try { history.replaceState(null, '', location.pathname + location.search) } catch { /* ignora */ }
-  return m ? 'ok' : 'error'
+  let accepted = false
+  try {
+    const raw = localStorage.getItem(LOGIN_KEY)
+    const [nonce, at] = (raw ?? '').split('.')
+    const got = new URLSearchParams(location.search).get(LOGIN_PARAM)
+    accepted = !!nonce && got === nonce && Date.now() - Number(at) < LOGIN_TTL_MS
+    localStorage.removeItem(LOGIN_KEY)
+  } catch { /* ignora */ }
+  if (m && accepted) setSession(m[1])
+  try {
+    const q = new URLSearchParams(location.search)
+    q.delete(LOGIN_PARAM)
+    history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : ''))
+  } catch { /* ignora */ }
+  return accepted ? (m ? 'ok' : 'error') : null
 }
 
 export const startLogin = (hint?: string | null) => {
-  const ret = location.origin + import.meta.env.BASE_URL
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+  try { localStorage.setItem(LOGIN_KEY, `${nonce}.${Date.now()}`) } catch { /* ignora */ }
+  const ret = `${location.origin}${import.meta.env.BASE_URL}?${LOGIN_PARAM}=${nonce}`
   location.href = `${workerUrl()}/auth/start?return=${encodeURIComponent(ret)}${hint ? `&hint=${encodeURIComponent(hint)}` : ''}`
 }
 
