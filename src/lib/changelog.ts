@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.80',
+    date: '2026-12-22',
+    title: { it: 'Schermata iniziale più semplice', en: 'Simpler start screen' },
+    items: [
+      { it: 'Tolta la dicitura tecnica «permesso drive.file» dalla pagina iniziale.', en: 'Removed the technical “drive.file permission” wording from the start screen.' },
+    ],
+  },
+  {
     version: '1.0.71',
     date: '2026-12-22',
     title: { it: 'Aggiornamento automatico dell’app', en: 'Automatic app updates' },
