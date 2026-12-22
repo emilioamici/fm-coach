@@ -17,6 +17,31 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    version: '1.0.73',
+    date: '2026-12-22',
+    title: { it: 'Appello presenze più rapido', en: 'Faster attendance roll call' },
+    items: [
+      { it: 'Nel registro presenze ora trovi anche il tasto «Inverti» e pulsanti più comodi da toccare su telefono.', en: 'The attendance sheet now includes an “Invert” button and larger touch targets on mobile.' },
+    ],
+  },
+  {
+    version: '1.0.72',
+    date: '2026-12-22',
+    title: { it: 'Ritorno rapido a oggi nel Piano', en: 'Quick return to today in Plan' },
+    items: [
+      { it: 'Quando esplori una settimana o un mese diverso da quello attuale, compare il pulsante «Torna a oggi».', en: 'When browsing a different week or month, a “Back to today” button appears.' },
+    ],
+  },
+  {
+    version: '1.0.71',
+    date: '2026-12-22',
+    title: { it: 'Aggiornamento automatico dell’app', en: 'Automatic app updates' },
+    items: [
+      { it: 'Non serve più toccare «Aggiorna»: l’app si aggiorna da sola quando la apri o quando la metti in background.', en: 'No more tapping “Update”: the app updates itself when you open it or when you send it to the background.' },
+      { it: 'Mai durante un timer di allenamento o mentre stai scrivendo un testo, così non perdi nulla.', en: 'Never during a workout timer or while you are typing, so you never lose anything.' },
+    ],
+  },
+  {
     version: '1.0.70',
     date: '2026-12-22',
     title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },

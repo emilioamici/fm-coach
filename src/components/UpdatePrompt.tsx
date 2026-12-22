@@ -1,36 +1,51 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { RefreshCw } from 'lucide-react'
-import { t } from '../i18n'
+import { canReloadNow } from '../lib/updateGuard'
 
 const HOUR = 60 * 60 * 1000
+/** Entro questi ms dall'apertura, se l'utente non ha ancora toccato nulla, l'aggiornamento si applica subito. */
+const STARTUP_WINDOW = 10_000
 
 /**
- * Avviso «Nuova versione disponibile»: l'app non si aggiorna più da sola (magari a metà allenamento): lo fa quando tocchi «Aggiorna».
- * Cerca aggiornamenti ogni ora e ogni volta che l'app torna in primo piano. `calm` = nessun'altra schermata importante aperta.
+ * Aggiornamento automatico (nessun avviso, nessun tasto): cerca una nuova versione all'apertura, ogni ora e quando l'app
+ * torna in primo piano. La nuova versione si applica da sola nei momenti sicuri: appena aperta l'app (prima che l'utente
+ * tocchi qualcosa) oppure quando l'app va in background. Mai mentre c'è un timer aperto o una bozza di testo (vedi updateGuard).
  */
-export function UpdatePrompt({ calm }: { calm: boolean }) {
-  let registration: ServiceWorkerRegistration | undefined
-  const { needRefresh: [needRefresh, setNeedRefresh], updateServiceWorker } = useRegisterSW({
-    onRegisteredSW(_url, reg) { registration = reg },
+export function UpdatePrompt() {
+  const registration = useRef<ServiceWorkerRegistration | undefined>(undefined)
+  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
+    onRegisteredSW(_url, reg) { registration.current = reg },
   })
+  const pending = useRef(false)
+  const touched = useRef(false)
+  const openedAt = useRef(Date.now())
+  pending.current = needRefresh
+  const apply = useRef(updateServiceWorker)
+  apply.current = updateServiceWorker
+
+  // nuova versione appena rilevata: se siamo all'avvio e l'utente non ha toccato nulla, aggiorna subito
   useEffect(() => {
-    const check = () => { void registration?.update().catch(() => undefined) }
+    if (needRefresh && !touched.current && Date.now() - openedAt.current < STARTUP_WINDOW && canReloadNow()) void apply.current(true)
+  }, [needRefresh])
+
+  useEffect(() => {
+    const markTouched = () => { touched.current = true }
+    const check = () => { void registration.current?.update().catch(() => undefined) }
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        if (pending.current && canReloadNow()) void apply.current(true)
+      } else check()
+    }
     const timer = setInterval(check, HOUR)
-    const onVisible = () => { if (document.visibilityState === 'visible') check() }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pointerdown', markTouched, { once: true, passive: true })
+    window.addEventListener('keydown', markTouched, { once: true })
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pointerdown', markTouched)
+      window.removeEventListener('keydown', markTouched)
+    }
   }, [])
-  if (!needRefresh || !calm) return null
-  return (
-    <div className="fixed inset-x-0 bottom-24 z-[45] mx-auto flex max-w-md items-center gap-3 px-4 md:bottom-6" role="status" aria-live="polite">
-      <div className="glass-strong flex w-full items-center gap-3 rounded-2xl p-3 shadow-lg">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand"><RefreshCw size={18} /></span>
-        <p className="min-w-0 flex-1 text-sm font-semibold leading-tight">{t('Nuova versione disponibile')}</p>
-        <button type="button" className="btn btn-ghost !px-3 !py-1.5 !text-xs" onClick={() => setNeedRefresh(false)}>{t('Più tardi')}</button>
-        <button type="button" className="btn btn-primary !px-3 !py-1.5 !text-xs" onClick={() => void updateServiceWorker(true)}>{t('Aggiorna')}</button>
-      </div>
-    </div>
-  )
+  return null
 }
