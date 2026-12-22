@@ -54,3 +54,12 @@ Limitala per **referrer HTTP** (`https://fm-coach.it/*`, `http://localhost:5173/
 - **Perché `drive.file`**: l'app salva i piani di allenamento in file JSON sul Drive dell'utente e li condivide con l'atleta invitato; vede solo i file creati dall'app o scelti con il Picker.
 - **Uso dei dati**: solo per le funzioni dell'app; nessuna vendita, pubblicità o addestramento di modelli (vedi la sezione *Limited Use* della privacy policy).
 - **Server**: facoltativo; conserva il token di rinnovo cifrato e le iscrizioni push, non i piani.
+
+## 6. Nome «FM Coach» nella schermata di consenso (al posto di `….workers.dev`)
+Se l'accesso passa dal Worker, la schermata di Google mostra il dominio dell'indirizzo di ritorno (`…workers.dev`) invece del nome dell'app, perché Google mostra il nome solo se il **branding è verificato**, e `workers.dev` non è un dominio verificabile da te. Serve portare il Worker su un indirizzo di `fm-coach.it`:
+1. **Cloudflare**: aggiungi `fm-coach.it` come sito (piano gratuito) e sposta i nameserver da Register.it a quelli indicati (ricrea gli stessi record `A`/`AAAA`/`CNAME` del sito, **come «Solo DNS», nuvola grigia**). Poi nel Worker: *Settings → Domains & Routes → Add → Custom domain* → `api.fm-coach.it`.
+2. **Google Cloud → Credenziali → ID client OAuth**: aggiungi l'URI di reindirizzamento `https://api.fm-coach.it/auth/callback` (tieni quello vecchio finché non hai finito).
+3. **GitHub → Settings → Secrets and variables → Actions → Variables**: cambia `VITE_PUSH_URL` in `https://api.fm-coach.it` e rilancia il deploy.
+4. **Google Auth Platform → Branding**: nome `FM Coach`, home page `https://fm-coach.it/`, informativa `https://fm-coach.it/privacy.html`, condizioni `https://fm-coach.it/termini.html`, domini autorizzati `fm-coach.it` (la proprietà del dominio si verifica in Search Console con un record `TXT`). Poi **Verifica il branding**; in genere risponde in pochi giorni.
+5. Quando la schermata mostra «FM Coach», togli l'URI di reindirizzamento vecchio e `ALLOWED_ORIGINS`/`wrangler.toml` non cambiano (restano `https://fm-coach.it`).
+Chi è già collegato non perde l'accesso: la sessione sta nel KV del Worker, che resta lo stesso.

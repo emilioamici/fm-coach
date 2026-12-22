@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.88',
+    date: '2026-12-22',
+    title: { it: 'Importazione solo con il tuo AI', en: 'Import only with your own AI' },
+    items: [
+      { it: 'Tolta la conversione automatica dei file con Gemini: in Importa resta «Copia il prompt per l’AI», con le istruzioni per incollarlo nella tua AI e allegare il file.', en: 'Removed automatic file conversion with Gemini: in Import you keep “Copy the AI prompt”, with instructions to paste it into your own AI and attach the file.' },
+      { it: 'Informativa e Condizioni d’uso aggiornate: l’app non invia più file a nessun servizio AI.', en: 'Privacy policy and Terms of use updated: the app no longer sends files to any AI service.' },
+    ],
+  },
+  {
     version: '1.1.87',
     date: '2026-12-22',
     title: { it: 'Più veloce da usare: carichi, Piano, Oggi e calendario', en: 'Faster to use: weights, Plan, Today and calendar' },
