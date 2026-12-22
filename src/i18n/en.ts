@@ -305,6 +305,7 @@ export const en: Record<string, string> = {
   "Parziale: {title}": "Partial: {title}",
   "Per aprire un file condiviso servono VITE_GOOGLE_API_KEY e VITE_GOOGLE_APP_ID (vedi README).": "To open a shared file you need VITE_GOOGLE_API_KEY and VITE_GOOGLE_APP_ID (see README).",
   "Per questo gruppo potrai registrare le presenze sessione per sessione direttamente sul campo o in palestra.": "For this group you will be able to take attendance session by session directly on court or in the gym.",
+  "Il dispositivo non risponde: riprova tra poco, oppure tocca «Non ora» e attiva le notifiche da Impostazioni.": "The device is not responding: try again shortly, or tap “Not now” and turn notifications on in Settings.",
   "Permesso per le notifiche negato: abilitalo dalle impostazioni del dispositivo.": "Notification permission denied: enable it in the device settings.",
   "Piano": "Plan",
   "Piano aggiornato": "Plan updated",

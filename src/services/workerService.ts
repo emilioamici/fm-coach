@@ -66,7 +66,7 @@ export const startLogin = (hint?: string | null) => {
 
 const post = async <T>(path: string, bearer: string, body: unknown = {}): Promise<T> => {
   let res: Response
-  try { res = await fetch(workerUrl() + path, { method: 'POST', headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) }
+  try { res = await fetch(workerUrl() + path, { method: 'POST', headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }) }
   catch { throw new WorkerError(0, 'Rete non raggiungibile') }
   const j = (await res.json().catch(() => ({}))) as T & { error?: string }
   if (!res.ok) throw new WorkerError(res.status, j.error || res.statusText)
