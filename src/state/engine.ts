@@ -456,7 +456,7 @@ export class Engine {
         if (s.kind === 'personal' && this.role === 'athlete' && this.inviteOnly()) { r.status = 'local'; this.emit(); return } // l'atleta non ha un piano suo
         // il coach non è obbligato ad avere un piano personale: per lui il file nasce quando c'è qualcosa; l'atleta lo ha subito dopo l'accesso
         if (s.kind === 'personal' && this.role === 'coach' && r.db.sessions.length === 0) { r.status = 'local'; this.emit(); return }
-        const meta = await drive.createFile(this.fileNameFor(s), r.db, 'athlete')
+        const meta = await drive.createFile(this.fileNameFor(s), r.db, 'athlete', s.name)
         this.setFileId(s, meta.id)
         r.rev = meta.version; r.dirty = false; r.reconciled = true; r.canEdit = true
       } else {

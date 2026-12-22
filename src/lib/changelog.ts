@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.67',
+    date: '2026-12-22',
+    title: { it: 'Database su Drive in _fmcoachDB', en: 'Databases on Drive in _fmcoachDB' },
+    items: [
+      { it: 'I nuovi piani vengono salvati in «Il mio Drive» > _fmcoachDB, con una cartella per ogni atleta o gruppo; il registro del coach sta in _fmcoachDB/_main.', en: 'New plans are saved in “My Drive” > _fmcoachDB, with one folder per athlete or group; the coach registry lives in _fmcoachDB/_main.' },
+      { it: 'I piani già esistenti restano in _duoDB/fmcoach e continuano a funzionare, con le loro condivisioni.', en: 'Existing plans stay in _duoDB/fmcoach and keep working, with their sharing.' },
+    ],
+  },
+  {
     version: '1.0.61',
     date: '2026-12-21',
     title: { it: 'Ruolo Coach preimpostato dal regalo', en: 'Coach role preselected from gift link' },
