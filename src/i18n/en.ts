@@ -995,4 +995,7 @@ export const en: Record<string, string> = {
   "Cerca un atleta": "Search an athlete",
   "{c}/{n} presenti": "{c}/{n} present",
   "con note del coach": "with coach notes",
+  "Calendario (.ics)": "Calendar (.ics)",
+  "Apri il file con Calendario o Google Calendar: ogni allenamento diventa un evento con promemoria alle 08:00.": "Open the file with Calendar or Google Calendar: each workout becomes an event with a reminder at 08:00.",
+  "Da oggi in poi": "From today on",
 }

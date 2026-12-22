@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, Download, FileText, FileUp, Loader2, Sparkles, Wand2 } from 'lucide-react'
+import { CalendarPlus, Copy, Download, FileText, FileUp, Loader2, Sparkles, Wand2 } from 'lucide-react'
 import { lang, t } from '../i18n'
 import { extractSheets } from '../lib/sheetsIO'
 import { buildImportPrompt } from '../lib/aiPrompt'
-import { copyText, downloadJSON, readFileText } from '../lib/files'
+import { copyText, downloadBlob, downloadJSON, readFileText } from '../lib/files'
 import { buildAttendancePdf } from '../lib/attendancePdf'
 import { loadCoachMascotDataUrl, loadLogoDataUrl, loadPdfTheme } from '../lib/logo'
 import { buildPlanPdf, planPdfFileName, sessionsForPdf } from '../lib/planPdf'
 import { usePdfExport } from '../lib/usePdfExport'
 import { addDays, todayISO, weekStart } from '../lib/dates'
+import { buildIcs } from '../lib/ics'
 import { addSessions, replaceSessions } from '../lib/db'
 import {
   cloneSessionsWithNewIds,
@@ -310,6 +311,14 @@ export function ImportExportSheet({
             {currentDb && (
               <>
                 {pdfCard}
+                <div className="space-y-2 rounded-2xl glass-inset p-3">
+                  <p className="label !mb-0 flex items-center gap-1.5"><CalendarPlus size={14} />{t('Calendario (.ics)')}</p>
+                  <p className="text-xs text-muted">{t('Apri il file con Calendario o Google Calendar: ogni allenamento diventa un evento con promemoria alle 08:00.')}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button className="btn btn-soft" onClick={() => downloadBlob(`${base}-settimana-${exportWeek}.ics`, new Blob([buildIcs(currentDb, { from: exportWeek, to: addDays(exportWeek, 6) })], { type: 'text/calendar' }))}><Download size={16} />{t('Questa settimana')}</button>
+                    <button className="btn btn-soft" onClick={() => downloadBlob(`${base}-da-oggi.ics`, new Blob([buildIcs(currentDb, { from: todayISO() })], { type: 'text/calendar' }))}><Download size={16} />{t('Da oggi in poi')}</button>
+                  </div>
+                </div>
                 <p className="label !mb-0 pt-1">{t('File JSON, per importare altrove')}</p>
                 <button
                   className="btn btn-soft w-full"
