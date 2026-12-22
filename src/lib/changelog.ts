@@ -19,6 +19,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       { it: 'Con molti atleti e gruppi: selettore compatto con ricerca e recenti, e ricerca nella lista di Atleti e Gruppi.', en: 'With many athletes and groups: a compact picker with search and recents, and search in the Athletes and Groups lists.' },
       { it: 'Importa / Esporta: prima di importare vedi un riepilogo con gli avvisi (sessioni vuote, esercizi senza parametri, doppioni, date lontane); nuovo calendario .ics con promemoria alle 08:00.', en: 'Import / Export: before importing you see a summary with warnings (empty sessions, exercises without parameters, duplicates, far dates); new .ics calendar with a reminder at 08:00.' },
       { it: 'In alto a destra ora c’è l’ingranaggio delle impostazioni; i tasti del timer sono più grandi; l’app si apre più in fretta perché le altre schede si caricano solo quando servono.', en: 'The top right now shows a settings gear; timer buttons are larger; the app opens faster because other tabs load only when needed.' },
+    ],
+  },
+  {
     version: '1.0.86',
     date: '2026-12-22',
     title: { it: 'Più sicurezza negli inviti e testi legali', en: 'Safer invitations and legal texts' },
