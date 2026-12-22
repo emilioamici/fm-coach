@@ -4,6 +4,8 @@ import { t } from '../i18n'
 import { Fixed, Sheet } from './ui'
 import { Mascot } from './Mascot'
 import { fmtClock, intervalSteps, totalSeconds, type TimerStep } from '../lib/timer'
+import { useUpdateBusy } from '../lib/updateGuard'
+import { clearTimerSnapshot, saveTimerSnapshot, type TimerSnapshot } from '../lib/timerResume'
 
 const SOUND_KEY = 'trainer:timerSound'
 const loadSound = () => {
@@ -17,10 +19,15 @@ interface Props {
   onClose: () => void
   /** chiamato dal tasto finale: minuti effettivi di allenamento */
   onFinish?: (minutes: number) => void
+  /** salva lo stato mentre il timer gira, così si può riprendere dopo una chiusura dell'app */
+  persist?: { sessionId: string; blockIds: string[] | null }
+  /** riparte da qui, in pausa (allenamento interrotto) */
+  resume?: TimerSnapshot | null
 }
 
 /** Player a schermo intero: guida serie, recuperi e superset. Il tempo è calcolato su orologio reale (non perde colpi in background). */
-export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
+export function WorkoutTimer({ open, title, steps, onClose, onFinish, persist, resume }: Props) {
+  useUpdateBusy(open) // con il timer aperto l'app non si aggiorna da sola
   const [started, setStarted] = useState(false)
   const [idx, setIdx] = useState(0)
   const [remaining, setRemaining] = useState(0) // ms
@@ -34,6 +41,15 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
   const lastBeep = useRef<number | null>(null)
   const soundRef = useRef(sound)
   soundRef.current = sound
+  const live = useRef({ idx: 0, remaining: 0, elapsed: 0 })
+  live.current = { idx, remaining, elapsed }
+  const ensureAudio = () => {
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (AC && !ctx.current) ctx.current = new AC()
+      void ctx.current?.resume()
+    } catch { /* ignore */ }
+  }
 
   const beep = useCallback((freq: number, ms: number) => {
     if (!soundRef.current) return
@@ -62,21 +78,38 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
   // reset all'apertura
   useEffect(() => {
     if (!open) return
+    if (resume && resume.idx < steps.length) {
+      setStarted(true); setIdx(resume.idx); setPaused(true); setElapsed(resume.elapsed)
+      setRemaining(resume.remaining)
+      lastBeep.current = null
+      return
+    }
     setStarted(false); setIdx(0); setPaused(false); setElapsed(0)
     setRemaining((steps[0]?.seconds ?? 0) * 1000)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   const start = () => {
-    try {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-      if (AC && !ctx.current) ctx.current = new AC()
-      void ctx.current?.resume()
-    } catch { /* ignore */ }
+    ensureAudio()
     setStarted(true)
     goTo(0)
     beep(660, 120)
   }
+
+  // salvataggio dello stato per la ripresa
+  const persistKey = persist ? `${persist.sessionId}|${persist.blockIds?.join(',') ?? ''}` : null
+  useEffect(() => {
+    if (!open || !started || !persist) return
+    if (done) { clearTimerSnapshot(); return }
+    const save = () => saveTimerSnapshot({ sessionId: persist.sessionId, blockIds: persist.blockIds, ...live.current, savedAt: Date.now() })
+    save()
+    const h = setInterval(save, 3000)
+    const hide = () => { if (document.visibilityState === 'hidden') save() }
+    document.addEventListener('visibilitychange', hide)
+    window.addEventListener('pagehide', save)
+    return () => { clearInterval(h); document.removeEventListener('visibilitychange', hide); window.removeEventListener('pagehide', save); save() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, started, done, idx, paused, persistKey])
 
   // tick
   useEffect(() => {
@@ -199,7 +232,7 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
             </p>
             <div className="flex items-center justify-center gap-3">
               <button className="btn btn-soft !p-4" aria-label={t('Indietro')} disabled={idx === 0} onClick={() => goTo(idx - 1)}><ChevronLeft size={22} /></button>
-              <button className="btn btn-primary !p-5" aria-label={paused ? t('Riprendi') : t('Pausa')} onClick={() => setPaused((p) => !p)}>
+              <button className="btn btn-primary !p-5" aria-label={paused ? t('Riprendi') : t('Pausa')} onClick={() => { if (paused) ensureAudio(); setPaused((p) => !p) }}>
                 {paused ? <Play size={26} /> : <Pause size={26} />}
               </button>
               <button className="btn btn-soft !p-4" aria-label={t('Salta')} onClick={() => goTo(idx + 1)}><ChevronRight size={22} /></button>

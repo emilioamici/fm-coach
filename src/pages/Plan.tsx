@@ -46,7 +46,16 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const newGoal = (d: string) => setGoalEdit(blankGoal(d, by))
   const add = (d: string) => (canEdit ? setChoiceFor(d) : newGoal(d))
   const saveGoal = (g: Goal) => { e.mutate(src.id, (x) => putGoal(x, g, e.by())); e.announce(src.id, { type: 'plan', title: g.title }); e.notify(t('Torneo salvato')) }
-  const delGoal = (g: Goal) => { e.mutate(src.id, (x) => dropGoal(x, g.id, e.by())); e.announce(src.id, { type: 'plan' }) }
+  const delGoal = (g: Goal) => {
+    const srcId = src.id
+    const deleted = { ...g }
+    e.mutate(srcId, (x) => dropGoal(x, g.id, e.by()))
+    e.announce(srcId, { type: 'plan' })
+    e.notify(t('Torneo eliminato'), 'info', {
+      label: t('Ripristina'),
+      onClick: () => { e.mutate(srcId, (x) => putGoal(x, deleted, e.by())); e.announce(srcId, { type: 'plan', title: deleted.title }) },
+    })
+  }
   const move = (dir: -1 | 1) => setCursor(view === 'week' ? addDays(cursor, 7 * dir) : addMonths(cursor, dir))
   /** copia gli allenamenti di [from, from+6] spostandoli di `days` giorni, nel piano `to` */
   const copyWeek = (from: string, days: number, toId: string) => {
@@ -73,7 +82,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
         </div>} />
       <SourcePicker />
 
-      <div className="mb-2">
+      <div className="mb-2 space-y-1.5">
         <div className="flex items-center gap-2">
           <button className="icon-btn" onClick={() => move(-1)} aria-label={t('Precedente')}><ChevronLeft size={18} /></button>
           {/* il periodo che si sta guardando; un tocco apre la scelta di settimana o mese */}
@@ -82,6 +91,13 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
           </button>
           <button className="icon-btn" onClick={() => move(1)} aria-label={t('Successiva')}><ChevronRight size={18} /></button>
         </div>
+        {(view === 'week' ? start !== weekStart(today) : monthStart(cursor) !== monthStart(today)) && (
+          <div className="flex justify-center">
+            <button type="button" data-testid="plan-today" className="btn btn-soft !min-h-8 !px-3 !py-1 !text-xs" onClick={() => setCursor(today)}>
+              {t('Torna a oggi')}
+            </button>
+          </div>
+        )}
       </div>
 
       {view === 'week' ? (
