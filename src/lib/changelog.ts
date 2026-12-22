@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.95',
+    date: '2026-12-22',
+    title: { it: 'Piccole rifiniture', en: 'Small refinements' },
+    items: [
+      { it: 'Il pallino arancione della sincronizzazione non resta più acceso per il coach quando non c’è nulla da inviare.', en: 'The orange sync dot no longer stays on for the coach when there is nothing to send.' },
+      { it: 'Dopo un invito, la scheda dell’atleta o del gruppo mostra subito con chi è condiviso il piano.', en: 'After an invite, the athlete or group card immediately shows who the plan is shared with.' },
+      { it: 'Il messaggio di conferma per annullare la condivisione non parla più di codici, che non esistono più.', en: 'The confirmation message for stopping sharing no longer mentions codes, which no longer exist.' },
+    ],
+  },
+  {
     version: '1.1.94',
     date: '2026-12-22',
     title: { it: 'La mascotte Nostalgia in tutte le schermate', en: 'The Nostalgia mascot on every screen' },
