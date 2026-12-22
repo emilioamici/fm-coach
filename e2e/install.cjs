@@ -6,7 +6,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
 const ctxFor = async (b, dev, { visits, standalone } = {}) => {
   const ctx = await b.newContext({ ...dev, locale: 'it-IT' })
   await ctx.addInitScript(([v, st]) => {
-    if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'coach'); localStorage.setItem('trainer:seenVersion', '99.0.0'); if (v !== null) localStorage.setItem('trainer:visits', String(v)) }
+    if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('trainer:lang_chosen', '1'); localStorage.setItem('trainer:install_guide_done', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'coach'); localStorage.setItem('trainer:seenVersion', '99.0.0'); if (v !== null) localStorage.setItem('trainer:visits', String(v)) }
     if (st) { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false } : mm(q)) }
   }, [visits ?? null, !!standalone])
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))

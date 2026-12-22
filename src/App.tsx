@@ -11,11 +11,13 @@ import { LanguageGate } from './components/LanguageGate'
 import { GiftScreen } from './components/GiftScreen'
 import { InstallBanner, startVisitCount } from './components/InstallBanner'
 import { InstallSheet } from './components/InstallSheet'
+import { InstallGuide } from './components/InstallGuide'
+import { installGuideDone, markInstallGuideDone, shouldShowInstallGuide } from './lib/installGuide'
 import { captureGiftFromUrl, giftPending, markGiftSeen } from './lib/gift'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { captureJoinFromUrl, pendingJoin } from './lib/invite'
 import { Walkthrough } from './components/Walkthrough'
-import { shouldAutoStartTour, type TourTab } from './lib/walkthrough'
+import { detectPlatform, isStandalone, shouldAutoStartTour, type TourTab } from './lib/walkthrough'
 import Plan from './pages/Plan'
 import Team from './pages/Team'
 import Strength from './pages/Strength'
@@ -46,6 +48,8 @@ export default function App() {
   // La lingua si sceglie per prima, prima dell'accesso e prima di tutto il resto (una volta sola, tranne quando si entra da «?regalo»)
   const [langOpen, setLangOpen] = useState(() => !giftOpen && !isLangChosen())
   const [installOpen, setInstallOpen] = useState(false)
+  // Guida «salva l'app sulla Home»: dopo lingua e dedica, prima dell'accesso, solo su telefono/tablet e una volta sola
+  const [guideOpen, setGuideOpen] = useState(() => shouldShowInstallGuide({ platform: detectPlatform(), standalone: isStandalone(), done: installGuideDone() }))
   useState(() => { startVisitCount() }) // conta questa apertura (serve a proporre l'installazione dalla seconda)
   const [tourOpen, setTourOpen] = useState(() => shouldAutoStartTour())
   // «Novità»: una volta dopo ogni aggiornamento (mai alla prima apertura, c'è il tutorial); riapribile da Impostazioni
@@ -64,11 +68,12 @@ export default function App() {
   const gate = e.gateMode()
   // Ordine delle schermate a tutto campo: lingua → dedica → accesso → tour → Novità. Gli avvisi (aggiornamento, installazione) solo quando nessuna è aperta.
   const showGift = !langOpen && giftOpen
-  const showGate = !langOpen && !giftOpen && !!gate
+  const showGuide = !langOpen && !giftOpen && guideOpen
+  const showGate = !langOpen && !giftOpen && !guideOpen && !!gate
   const waitingInvite = e.needsInvite() // atleta senza invito: solo la schermata d'attesa
-  const showTour = !langOpen && !giftOpen && !gate && e.ready && tourOpen && !waitingInvite
-  const showNews = !langOpen && !giftOpen && !gate && !tourOpen && e.ready && news.length > 0 && !waitingInvite
-  const calm = !(langOpen || giftOpen || gate || tourOpen || showNews || settingsOpen || installOpen)
+  const showTour = !langOpen && !giftOpen && !guideOpen && !gate && e.ready && tourOpen && !waitingInvite
+  const showNews = !langOpen && !giftOpen && !guideOpen && !gate && !tourOpen && e.ready && news.length > 0 && !waitingInvite
+  const calm = !(langOpen || giftOpen || guideOpen || gate || tourOpen || showNews || settingsOpen || installOpen)
   // il ruolo decide quali schede esistono: coach = Gruppi + Atleti, atleta = Progressi (cambiando ruolo la scheda si adegua)
   const tabNow: Tab = e.role === 'coach' ? (tab === 'team' ? 'groups' : tab) : tab === 'groups' || tab === 'athletes' ? 'team' : tab
   const goPlan = (date?: string) => {
@@ -82,6 +87,7 @@ export default function App() {
       <ToastHost />
       {langOpen && <LanguageGate onDone={() => setLangOpen(false)} />}
       {showGift && <GiftScreen onDone={() => { markGiftSeen(); setGiftOpen(false) }} />}
+      {showGuide && <InstallGuide onDone={() => { markInstallGuideDone(); setGuideOpen(false) }} />}
       {showGate && gate && <Gate mode={gate} initialRole={fromGift ? 'coach' : undefined} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
       {!e.ready ? (
         <div className="flex h-full items-center justify-center text-sm text-muted">…</div>
