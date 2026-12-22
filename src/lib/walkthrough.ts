@@ -42,7 +42,7 @@ export const installStep = (platform: Platform = detectPlatform()): TourStep => 
   tabs: [
     { id: 'ios', label: t('iPhone e iPad'), steps: [
       t('Apri questa pagina in Safari (da altri browser la voce potrebbe non comparire).'),
-      t('Tocca Condividi, il quadrato con la freccia verso l’alto.'),
+      t('In Safari tocca l’icona a righe ≡ accanto all’indirizzo (o i tre puntini ⋯) e scegli «Condividi». In Chrome, Condividi è l’icona in alto a sinistra.'),
       t('Scorri e scegli «Aggiungi alla schermata Home».'),
       t('Tocca «Aggiungi»: l’icona di FM Coach compare nella Home.'),
     ] },

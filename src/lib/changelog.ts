@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.91',
+    date: '2026-12-22',
+    title: { it: 'Guida Home corretta per Safari e Chrome', en: 'Home Screen guide fixed for Safari and Chrome' },
+    items: [
+      { it: 'La guida per aggiungere l’app alla Home riconosce il browser: in Safari indica il menu ≡ accanto all’indirizzo e poi «Condividi» (il tasto non è sempre visibile), in Chrome una freccia mostra Condividi in alto a sinistra.', en: 'The Home Screen guide now detects your browser: in Safari it points to the ≡ menu next to the address and then “Share” (the button isn’t always visible); in Chrome an arrow shows Share at the top left.' },
+    ],
+  },
+  {
     version: '1.1.90',
     date: '2026-12-22',
     title: { it: 'Importazione solo con il tuo AI', en: 'Import only with your own AI' },

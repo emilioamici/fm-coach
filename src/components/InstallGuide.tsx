@@ -1,12 +1,40 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Download, Globe, MoreVertical, PlusSquare, Share } from 'lucide-react'
+import { AlignJustify, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, Check, Copy, Download, Globe, MoreVertical, PlusSquare, Share } from 'lucide-react'
 import { t } from '../i18n'
-import { guideSteps, type GuideIcon, type GuidePlatform } from '../lib/installGuide'
+import { detectBrowser, guideSteps, type GuideHint, type GuideIcon, type GuidePlatform } from '../lib/installGuide'
 import { promptInstall, useInstallState } from '../lib/install'
 import { Mascot } from './Mascot'
 import { Background, Segmented } from './ui'
 
-const ICONS: Record<GuideIcon, typeof Share> = { browser: Globe, share: Share, 'add-square': PlusSquare, menu: MoreVertical, install: Download, check: Check }
+const ICONS: Record<GuideIcon, typeof Share> = { browser: Globe, share: Share, 'add-square': PlusSquare, menu: MoreVertical, 'page-menu': AlignJustify, install: Download, check: Check }
+
+/** Mini illustrazione della barra del browser con una freccia sul punto da toccare. */
+function BarHint({ hint }: { hint: GuideHint }) {
+  const arrow = 'animate-bounce text-brand'
+  if (hint === 'chrome-share') return (
+    <div className="rounded-2xl bg-bg p-3" role="img" aria-label={t('Barra di Chrome: Condividi è in alto a sinistra')}>
+      <div className="flex items-center gap-2 rounded-xl bg-black/10 px-2 py-1.5 dark:bg-white/10">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/20 text-brand ring-2 ring-brand"><Share size={16} /></span>
+        <span className="flex-1 rounded-full bg-black/10 py-1.5 text-center text-xs text-muted dark:bg-white/10">fm-coach.it</span>
+        <span className="px-1 text-muted">•••</span>
+      </div>
+      <div className="mt-0.5 flex pl-3"><ArrowUp size={22} className={arrow} /></div>
+    </div>
+  )
+  return (
+    <div className="rounded-2xl bg-bg p-3" role="img" aria-label={t('Barra di Safari: il menu è a sinistra dell’indirizzo')}>
+      <div className="flex pl-[4.5rem]"><ArrowDown size={22} className={arrow} /></div>
+      <div className="flex items-center gap-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 text-muted dark:bg-white/10"><ChevronLeft size={16} /></span>
+        <span className="flex flex-1 items-center gap-2 rounded-full bg-black/10 px-3 py-1.5 text-xs text-muted dark:bg-white/10">
+          <span className="rounded-md bg-brand/20 p-1 text-brand ring-2 ring-brand"><AlignJustify size={14} /></span>
+          <span className="flex-1 text-center">fm-coach.it</span>
+        </span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 text-muted dark:bg-white/10"><Copy size={14} /></span>
+      </div>
+    </div>
+  )
+}
 
 /**
  * Guida a tutto campo, tra la dedica e l'accesso: come salvare l'app sulla Home (PWA).
@@ -17,7 +45,7 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
   const st = useInstallState()
   const [platform, setPlatform] = useState<GuidePlatform>(st.platform === 'android' ? 'android' : 'ios')
   const [i, setI] = useState(-1) // -1 = introduzione
-  const steps = guideSteps(platform)
+  const steps = guideSteps(platform, platform === st.platform ? detectBrowser(undefined, platform) : undefined)
   const last = i === steps.length - 1
   const cur = i >= 0 ? steps[i] : null
   const Icon = cur ? ICONS[cur.icon] : null
@@ -45,6 +73,7 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
                   <p className="mt-1 text-sm text-muted">{cur.body}</p>
                 </div>
               </div>
+              {cur.hint && <BarHint hint={cur.hint} />}
               <div className="flex justify-center gap-1.5 pt-1" aria-hidden="true">
                 {steps.map((s, k) => <span key={s.title} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-brand' : 'w-1.5 bg-brand/25'}`} />)}
               </div>
