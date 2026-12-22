@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.74',
+    date: '2026-12-22',
+    title: { it: 'Storico dei carichi', en: 'Load history' },
+    items: [
+      { it: 'Sotto ogni esercizio compare «Ultima volta: 10 kg», ricavata dagli allenamenti già svolti.', en: 'Under each exercise you now see “Last time: 10 kg”, taken from workouts you already did.' },
+      { it: 'Toccala per vedere il grafico dei carichi di quell’esercizio, con l’ultimo valore, la variazione e il record.', en: 'Tap it to see that exercise’s load chart, with the latest value, the change and the best.' },
+    ],
+  },
+  {
     version: '1.0.71',
     date: '2026-12-22',
     title: { it: 'Aggiornamento automatico dell’app', en: 'Automatic app updates' },

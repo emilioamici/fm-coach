@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BookmarkPlus, BookMarked, Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Share2, Timer, Trash2, Users, X, Loader2, Download } from 'lucide-react'
+import { BookmarkPlus, BookMarked, Check, CirclePlus, Copy, Dumbbell, FileText, Link2, Link2Off, MessageCircle, MessageSquare, Pencil, Share2, Timer, Trash2, TrendingUp, Users, X, Loader2, Download } from 'lucide-react'
 import { t } from '../i18n'
 import { DISCIPLINES, DISCIPLINE_ORDER, FEELS, PHASES, PHASE_ORDER, STATUS_BADGE, STATUS_LABEL, sheetOf, sheetSlotOf, timerBlocksOf } from '../lib/disciplines'
-import { fmtLong } from '../lib/dates'
+import { fmtDay, fmtLong } from '../lib/dates'
 import { parseNum } from '../lib/files'
 import { uid } from '../lib/ids'
 import { applyTemplate, SHEET_SLOTS, sheetFromTemplate } from '../lib/db'
 import { groupBlocks } from '../lib/timer'
 import { EXERCISE_CATEGORIES, searchExercises, type ExerciseCategory, type ExerciseItem } from '../lib/exercises'
 import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession, WorkoutTemplate, SheetSlot, StrengthSheet, Makeup } from '../types'
+import { MeasurementChart } from './MeasurementChart'
+import { lastLoad, loadSeries, type LoadHistory } from '../lib/loadHistory'
+import { fmtNumber } from '../lib/measurements'
 import { TemplatePickerSheet } from './TemplateSheets'
 import { MakeupBox } from './MakeupBox'
 import { Badge, Confirm, Field, Segmented, Sheet } from './ui'
@@ -25,7 +28,41 @@ const detailPills = (b: WorkoutBlock): string[] => {
   return out
 }
 
-function BlockItem({ b, tag, onTimer }: { b: WorkoutBlock; tag?: string; onTimer?: () => void }) {
+/** «Ultima volta: 10 kg» (tocca per il grafico), ricavato dagli allenamenti già svolti. */
+function LastLoad({ b, history, date, onOpen }: { b: WorkoutBlock; history?: LoadHistory; date?: string; onOpen: (title: string) => void }) {
+  if (!history || !date || !b.title.trim()) return null
+  const last = lastLoad(history, b.title, date)
+  if (!last) return null
+  return (
+    <button type="button" className="mt-1 flex items-center gap-1 text-xs font-semibold text-brand" onClick={() => onOpen(b.title)} aria-label={`${t('Storico dei carichi')}: ${b.title}`}>
+      <TrendingUp size={13} />{t('Ultima volta: {v} kg', { v: fmtNumber(last.kg, 2) })} · {fmtDay(last.date, { day: 'numeric', month: 'short' })}
+    </button>
+  )
+}
+
+function LoadHistorySheet({ title, history, onClose }: { title: string | null; history?: LoadHistory; onClose: () => void }) {
+  const series = title && history ? loadSeries(history, title) : null
+  return (
+    <Sheet open={!!title} onClose={onClose} title={title ?? ''}>
+      {series && (
+        <div className="space-y-3 pb-2" data-testid="load-history">
+          <p className="text-sm text-muted">{t('Storico dei carichi')}</p>
+          {series.points.length > 1 && <MeasurementChart series={series} />}
+          <p className="text-sm">
+            <span className="font-extrabold">{fmtNumber(series.latest.value, 2)} kg</span>
+            {series.delta !== null && series.delta !== 0 && <span className="ml-2 text-muted">{series.delta > 0 ? '+' : ''}{fmtNumber(series.delta, 2)} kg</span>}
+            <span className="ml-2 text-muted">{t('Record')}: {fmtNumber(series.best.value, 2)} kg</span>
+          </p>
+          <ul className="divide-y divide-line text-sm">
+            {[...series.points].reverse().map((p) => <li key={p.id} className="flex justify-between py-1.5"><span>{fmtDay(p.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span><span className="font-semibold">{fmtNumber(p.value, 2)} kg</span></li>)}
+          </ul>
+        </div>
+      )}
+    </Sheet>
+  )
+}
+
+function BlockItem({ b, tag, onTimer, history, date, onOpenHistory }: { b: WorkoutBlock; tag?: string; onTimer?: () => void; history?: LoadHistory; date?: string; onOpenHistory?: (title: string) => void }) {
   return (
     <div className="rounded-xl bg-bg px-2.5 py-2">
       <div className="flex items-center justify-between gap-2">
@@ -53,15 +90,19 @@ function BlockItem({ b, tag, onTimer }: { b: WorkoutBlock; tag?: string; onTimer
           ))}
         </div>
       )}
+      {onOpenHistory && <LastLoad b={b} history={history} date={date} onOpen={onOpenHistory} />}
       {b.notes && <p className="mt-1 text-xs text-muted whitespace-pre-wrap">{b.notes}</p>}
     </div>
   )
 }
 
 /** `onTimer` (facoltativo): mostra un timer per ogni esercizio e per ogni superset; riceve gli id dei blocchi da cronometrare. */
-export function BlockList({ blocks, onTimer }: { blocks: WorkoutBlock[]; onTimer?: (blockIds: string[]) => void }) {
+export function BlockList({ blocks, onTimer, history, date }: { blocks: WorkoutBlock[]; onTimer?: (blockIds: string[]) => void; history?: LoadHistory; date?: string }) {
+  const [histTitle, setHistTitle] = useState<string | null>(null)
+  const hp = { history, date, onOpenHistory: history && date ? setHistTitle : undefined }
   return (
     <div className="space-y-2">
+      <LoadHistorySheet title={histTitle} history={history} onClose={() => setHistTitle(null)} />
       {PHASE_ORDER.map((ph) => {
         const list = blocks.filter((b) => b.phase === ph)
         if (!list.length) return null
@@ -71,7 +112,7 @@ export function BlockList({ blocks, onTimer }: { blocks: WorkoutBlock[]; onTimer
             <ul className="space-y-1.5">
               {groupBlocks(list).map((g, gi) =>
                 g.length === 1 ? (
-                  <li key={g[0].id}><BlockItem b={g[0]} onTimer={onTimer && (() => onTimer([g[0].id]))} /></li>
+                  <li key={g[0].id}><BlockItem b={g[0]} onTimer={onTimer && (() => onTimer([g[0].id]))} {...hp} /></li>
                 ) : (
                   <li key={g[0].id} data-testid="superset" className="space-y-1.5 rounded-2xl border border-brand/40 p-1.5">
                     <p className="flex items-center gap-1 px-1.5 pt-0.5 text-[11px] font-bold uppercase tracking-wide text-brand">
@@ -82,7 +123,7 @@ export function BlockList({ blocks, onTimer }: { blocks: WorkoutBlock[]; onTimer
                         </button>
                       )}
                     </p>
-                    {g.map((b, i) => <BlockItem key={b.id} b={b} tag={`${String.fromCharCode(65 + (gi % 26))}${i + 1}`} onTimer={onTimer && (() => onTimer([b.id]))} />)}
+                    {g.map((b, i) => <BlockItem key={b.id} b={b} tag={`${String.fromCharCode(65 + (gi % 26))}${i + 1}`} onTimer={onTimer && (() => onTimer([b.id]))} {...hp} />)}
                   </li>
                 ),
               )}
@@ -108,14 +149,14 @@ export function SheetChooser({ s, sheets, onChoose }: { s: WorkoutSession; sheet
 }
 
 /** Scheda collegata alla sessione: nome e, se richiesto, gli esercizi. */
-export function SheetRef({ s, sheets, onTimer }: { s: WorkoutSession; sheets: StrengthSheet[] | undefined; onTimer?: (ids: string[]) => void }) {
+export function SheetRef({ s, sheets, onTimer, history }: { s: WorkoutSession; sheets: StrengthSheet[] | undefined; onTimer?: (ids: string[]) => void; history?: LoadHistory }) {
   const slot = sheetSlotOf(s)
   if (!slot) return null
   const sh = sheetOf(s, sheets)
   return (
     <div className="rounded-2xl glass-inset p-3" data-testid="sheet-ref">
       <p className="flex items-center gap-1.5 text-sm font-semibold"><Dumbbell size={14} className="text-warn" />{t('Scheda {n}', { n: slot })}{sh ? ` · ${sh.name}` : ''}</p>
-      {sh && <div className="mt-2"><BlockList blocks={sh.blocks} onTimer={onTimer} /></div>}
+      {sh && <div className="mt-2"><BlockList blocks={sh.blocks} onTimer={onTimer} history={history} date={s.date} /></div>}
     </div>
   )
 }
@@ -293,6 +334,7 @@ interface DetailProps {
   /** schede di forza condivise nel piano e scelta dell'atleta */
   sheets?: StrengthSheet[]
   onChooseSheet?: (s: WorkoutSession, slot: SheetSlot | undefined) => void
+  history?: LoadHistory
   /** coach: salva l'allenamento come modello riutilizzabile */
   onSaveTemplate?: (s: WorkoutSession) => void
   /** condivisione dell'allenamento: testo per WhatsApp, copia del testo, PDF da stampare */
@@ -339,6 +381,7 @@ export function WorkoutDetail({
   share,
   sheets,
   onChooseSheet,
+  history,
 }: DetailProps) {
   const [ask, setAsk] = useState(false)
   const d = s ? DISCIPLINES[s.discipline] : null
@@ -400,13 +443,13 @@ export function WorkoutDetail({
             )}
 
             {s.blocks.length ? (
-              <BlockList blocks={s.blocks} onTimer={onStartTimer && ((ids) => onStartTimer(s, ids))} />
+              <BlockList blocks={s.blocks} onTimer={onStartTimer && ((ids) => onStartTimer(s, ids))} history={history} date={s.date} />
             ) : (
               <p className="text-sm text-muted">{t('Nessun blocco: aggiungili con Modifica.')}</p>
             )}
 
             {s.discipline === 'strength' && !s.sheet && canLog && onChooseSheet && (sheets?.length ?? 0) > 0 && <SheetChooser s={s} sheets={sheets!} onChoose={onChooseSheet} />}
-            <SheetRef s={s} sheets={sheets} onTimer={onStartTimer && ((ids) => onStartTimer(s, ids))} />
+            <SheetRef s={s} sheets={sheets} onTimer={onStartTimer && ((ids) => onStartTimer(s, ids))} history={history} />
 
             <FeedbackSummary fb={s.feedback} status={s.status} sheets={sheets} />
 
