@@ -217,6 +217,11 @@ export function AttendanceBox({
     onChange([...members])
   }
 
+  const invertAll = () => {
+    if (!onChange || !canEdit) return
+    onChange(members.filter((m) => !presentSet.has(m)))
+  }
+
   const resetAll = () => {
     if (!onChange || !canEdit) return
     onChange([])
@@ -234,10 +239,13 @@ export function AttendanceBox({
         </div>
         {canEdit && onChange && (
           <div className="flex items-center gap-1">
-            <button type="button" className="btn btn-soft !px-2 !py-0.5 !text-xs" onClick={markAll}>
+            <button type="button" className="btn btn-soft !px-2.5 !py-1 !text-xs" disabled={count === members.length} onClick={markAll}>
               {t('Tutti')}
             </button>
-            <button type="button" className="btn btn-soft !px-2 !py-0.5 !text-xs" onClick={resetAll}>
+            <button type="button" className="btn btn-soft !px-2.5 !py-1 !text-xs" onClick={invertAll}>
+              {t('Inverti')}
+            </button>
+            <button type="button" className="btn btn-soft !px-2.5 !py-1 !text-xs" disabled={count === 0} onClick={resetAll}>
               {t('Azzera')}
             </button>
           </div>
@@ -251,8 +259,9 @@ export function AttendanceBox({
               key={m}
               type="button"
               disabled={!canEdit || !onChange}
+              aria-pressed={isPresent}
               onClick={() => toggle(m)}
-              className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-colors ${
                 isPresent
                   ? 'border border-brand/40 bg-brand/15 font-semibold text-brand'
                   : 'border border-line bg-bg text-muted'

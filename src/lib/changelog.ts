@@ -18,6 +18,30 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    version: '1.0.74',
+    date: '2026-12-22',
+    title: { it: 'Ripristino rapido dopo eliminazione', en: 'Quick undo after deleting' },
+    items: [
+      { it: 'Dopo aver eliminato un allenamento o un torneo compare un avviso con il tasto «Ripristina» per annullare subito l’operazione.', en: 'After deleting a workout or tournament, a toast with an “Undo” button appears to restore it right away.' },
+    ],
+  },
+  {
+    version: '1.0.73',
+    date: '2026-12-22',
+    title: { it: 'Appello presenze più rapido', en: 'Faster attendance roll call' },
+    items: [
+      { it: 'Nel registro presenze ora trovi anche il tasto «Inverti» e pulsanti più comodi da toccare su telefono.', en: 'The attendance sheet now includes an “Invert” button and larger touch targets on mobile.' },
+    ],
+  },
+  {
+    version: '1.0.72',
+    date: '2026-12-22',
+    title: { it: 'Ritorno rapido a oggi nel Piano', en: 'Quick return to today in Plan' },
+    items: [
+      { it: 'Quando esplori una settimana o un mese diverso da quello attuale, compare il pulsante «Torna a oggi».', en: 'When browsing a different week or month, a “Back to today” button appears.' },
+    ],
+  },
+  {
     version: '1.0.71',
     date: '2026-12-22',
     title: { it: 'Aggiornamento automatico dell’app', en: 'Automatic app updates' },

@@ -971,4 +971,9 @@ export const en: Record<string, string> = {
   "Stile vetro": "Glass style",
   "Vetro": "Glass",
   "Solido": "Solid",
+  "Allenamento eliminato": "Workout deleted",
+  "Torneo eliminato": "Tournament deleted",
+  "Ripristina": "Undo",
+  "Inverti": "Invert",
+  "Torna a oggi": "Back to today",
 }
