@@ -10,6 +10,7 @@ import { visibleMembers } from './common'
 import { FeedbackSheet, WorkoutDetail, WorkoutEditor } from './Workout'
 import { TemplateNameSheet } from './TemplateSheets'
 import { QuickTimer, WorkoutTimer } from './WorkoutTimer'
+import { buildLoadHistory } from '../lib/loadHistory'
 import { buildSteps } from '../lib/timer'
 import { clearTimerSnapshot, loadTimerSnapshot, type TimerSnapshot } from '../lib/timerResume'
 import { copyText } from '../lib/files'
@@ -34,6 +35,7 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
   const [quick, setQuick] = useState(false)
   const [snap, setSnap] = useState<TimerSnapshot | null>(loadTimerSnapshot) // allenamento interrotto
   const [resume, setResume] = useState<TimerSnapshot | null>(null) // stato con cui riparte il timer aperto
+  const history = useMemo(() => (db ? buildLoadHistory(db.sessions, db.strengthSheets) : undefined), [db])
   const [tplFor, setTplFor] = useState<WorkoutSession | null>(null) // allenamento da salvare come modello
   const [fbMin, setFbMin] = useState<number | undefined>(undefined)
   const by: UserRole = src?.kind === 'linked' ? 'athlete' : e.role
@@ -101,11 +103,24 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           onFeedback={(s) => { setDetailId(null); setFbMin(undefined); setFbId(s.id) }}
           share={share}
           sheets={db?.strengthSheets}
+          history={history}
           onChooseSheet={(x, slot) => { if (src) e.mutate(src.id, (d) => setChosenSheet(d, x.id, slot, e.by())) }}
           onSaveTemplate={canEdit ? (s) => setTplFor(s) : undefined}
           onStartTimer={canLog || canEdit ? (s, ids) => { setDetailId(null); setTimerBlocks(ids ?? null); setTimerId(s.id) } : undefined}
           onDuplicate={(s) => { if (src) { e.mutate(src.id, (d) => upsertSession(d, duplicateSession(s, addDays(s.date, 7)), e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Duplicato alla settimana successiva')) } setDetailId(null) }}
-          onDelete={(s) => { if (src) { e.mutate(src.id, (d) => removeSession(d, s.id, e.by())); e.announce(src.id, { type: 'plan' }) } setDetailId(null) }}
+          onDelete={(s) => {
+            if (src) {
+              const srcId = src.id
+              const deleted = { ...s }
+              e.mutate(srcId, (d) => removeSession(d, s.id, e.by()))
+              e.announce(srcId, { type: 'plan' })
+              e.notify(t('Allenamento eliminato'), 'info', {
+                label: t('Ripristina'),
+                onClick: () => { e.mutate(srcId, (d) => upsertSession(d, deleted, e.by())); e.announce(srcId, { type: 'plan', title: deleted.title }) },
+              })
+            }
+            setDetailId(null)
+          }}
         />
         <WorkoutEditor
           open={!!editing}
