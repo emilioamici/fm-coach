@@ -46,7 +46,16 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
   const newGoal = (d: string) => setGoalEdit(blankGoal(d, by))
   const add = (d: string) => (canEdit ? setChoiceFor(d) : newGoal(d))
   const saveGoal = (g: Goal) => { e.mutate(src.id, (x) => putGoal(x, g, e.by())); e.announce(src.id, { type: 'plan', title: g.title }); e.notify(t('Torneo salvato')) }
-  const delGoal = (g: Goal) => { e.mutate(src.id, (x) => dropGoal(x, g.id, e.by())); e.announce(src.id, { type: 'plan' }) }
+  const delGoal = (g: Goal) => {
+    const srcId = src.id
+    const deleted = { ...g }
+    e.mutate(srcId, (x) => dropGoal(x, g.id, e.by()))
+    e.announce(srcId, { type: 'plan' })
+    e.notify(t('Torneo eliminato'), 'info', {
+      label: t('Ripristina'),
+      onClick: () => { e.mutate(srcId, (x) => putGoal(x, deleted, e.by())); e.announce(srcId, { type: 'plan', title: deleted.title }) },
+    })
+  }
   const move = (dir: -1 | 1) => setCursor(view === 'week' ? addDays(cursor, 7 * dir) : addMonths(cursor, dir))
   /** copia gli allenamenti di [from, from+6] spostandoli di `days` giorni, nel piano `to` */
   const copyWeek = (from: string, days: number, toId: string) => {

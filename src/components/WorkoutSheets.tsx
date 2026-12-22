@@ -82,7 +82,19 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           onSaveTemplate={canEdit ? (s) => setTplFor(s) : undefined}
           onStartTimer={canLog || canEdit ? (s, ids) => { setDetailId(null); setTimerBlocks(ids ?? null); setTimerId(s.id) } : undefined}
           onDuplicate={(s) => { if (src) { e.mutate(src.id, (d) => upsertSession(d, duplicateSession(s, addDays(s.date, 7)), e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Duplicato alla settimana successiva')) } setDetailId(null) }}
-          onDelete={(s) => { if (src) { e.mutate(src.id, (d) => removeSession(d, s.id, e.by())); e.announce(src.id, { type: 'plan' }) } setDetailId(null) }}
+          onDelete={(s) => {
+            if (src) {
+              const srcId = src.id
+              const deleted = { ...s }
+              e.mutate(srcId, (d) => removeSession(d, s.id, e.by()))
+              e.announce(srcId, { type: 'plan' })
+              e.notify(t('Allenamento eliminato'), 'info', {
+                label: t('Ripristina'),
+                onClick: () => { e.mutate(srcId, (d) => upsertSession(d, deleted, e.by())); e.announce(srcId, { type: 'plan', title: deleted.title }) },
+              })
+            }
+            setDetailId(null)
+          }}
         />
         <WorkoutEditor
           open={!!editing}
