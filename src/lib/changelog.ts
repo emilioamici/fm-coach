@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.93',
+    date: '2026-12-22',
+    title: { it: 'Guida Home corretta e notifiche all’accesso', en: 'Fixed Home Screen guide and notifications at sign-in' },
+    items: [
+      { it: 'La guida per aggiungere l’app alla Home riconosce il browser: in Safari indica il menu ≡ accanto all’indirizzo e poi «Condividi» (il tasto non è sempre visibile), in Chrome una freccia mostra Condividi in alto a sinistra.', en: 'The Home Screen guide now detects your browser: in Safari it points to the ≡ menu next to the address and then “Share” (the button isn’t always visible); in Chrome an arrow shows Share at the top left.' },
+      { it: 'L’ultimo passo della guida è «Chiudi questa guida e vai nella tua Schermata Home».', en: 'The last step of the guide is “Close this guide and go to your Home Screen”.' },
+      { it: 'Dopo l’accesso, come prima cosa, l’app chiede di attivare le notifiche (se non sono già attive); su iPhone succede nell’app aggiunta alla Home.', en: 'After sign-in, the app first asks to turn on notifications (if not already on); on iPhone this happens in the app added to the Home Screen.' },
+    ],
+  },
+  {
     version: '1.1.92',
     date: '2026-12-22',
     title: { it: 'Tour guidato aggiornato e più veloce', en: 'Updated, faster guided tour' },
