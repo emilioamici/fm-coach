@@ -98,7 +98,7 @@ export const signIn = async (interactive: boolean): Promise<string> => {
 }
 
 export const signOut = () => {
-  folderIds.clear()
+  dbFolder = null
   const stored = readToken()
   try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CONNECTED_KEY) } catch { /* ignora */ }
   if (stored && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(stored.token, () => undefined)
@@ -187,42 +187,45 @@ const multipart = (metadata: unknown, content: string) => {
 
 const FOLDER_MIME = 'application/vnd.google-apps.folder'
 
-/** Trova (tra le cartelle visibili all'app) la cartella `name` dentro `parent`, oppure la crea. */
-const ensureFolder = async (name: string, parent: string): Promise<string> => {
+/** Cartelle `name` dentro `parent` visibili all'app, dalla più vecchia. */
+const listFolders = async (name: string, parent: string): Promise<string[]> => {
   const q = encodeURIComponent(`name='${name.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}' and mimeType='${FOLDER_MIME}' and '${parent}' in parents and trashed=false`)
-  const j = await (await call(`${API}/files?q=${q}&orderBy=createdTime&pageSize=1&fields=files(id)`)).json()
-  if (j.files?.[0]?.id) return j.files[0].id as string
+  const j = await (await call(`${API}/files?q=${q}&orderBy=createdTime&pageSize=10&fields=files(id)`)).json()
+  return ((j.files ?? []) as { id: string }[]).map((f) => f.id)
+}
+
+/**
+ * Trova la cartella `name` dentro `parent` oppure la crea. Anti-duplicati: dopo la creazione si rilegge l'elenco e vince sempre la
+ * cartella più vecchia (anche con due creazioni ravvicinate o da due dispositivi); la propria, se perde, va nel cestino.
+ */
+const ensureFolder = async (name: string, parent: string): Promise<string> => {
+  const found = (await listFolders(name, parent))[0]
+  if (found) return found
   const res = await call(`${API}/files?fields=id`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parent] }),
   })
-  return (await res.json()).id as string
+  const mine = (await res.json()).id as string
+  const winner = (await listFolders(name, parent))[0]
+  if (winner && winner !== mine) {
+    try { await call(`${API}/files/${encodeURIComponent(mine)}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) }) } catch { /* ignora */ }
+    return winner
+  }
+  return mine
 }
 
-/** Radice dei database dell'app sul Drive dell'utente: «Il mio Drive» > _fmcoachDB (creata se manca). */
-export const ROOT_FOLDER = '_fmcoachDB'
-/** Sottocartella del file principale (registro del coach). */
-export const MAIN_FOLDER = '_main'
+/** Cartella unica dei database dell'app sul Drive dell'utente: «Il mio Drive» > _fmcoach-DB (creata se manca). Tutti i file, registro compreso, stanno qui, senza sottocartelle. */
+export const DB_FOLDER = '_fmcoach-DB'
 
-/** Nome di cartella sicuro: niente `/`, spazi ai bordi, mai vuoto. */
-export const folderNameFor = (name: string) => name.replace(/[\\/]/g, '-').trim().slice(0, 80) || 'senza-nome'
-
-const folderIds = new Map<string, string>()
-/** Cartella `_fmcoachDB/<sub>`: `_main` per il registro, il nome dell'atleta/gruppo per ogni piano (create se mancano). */
-export const ensureDbFolder = async (sub: string): Promise<string> => {
-  const hit = folderIds.get(sub)
-  if (hit) return hit
-  const root = folderIds.get('') ?? await ensureFolder(ROOT_FOLDER, 'root')
-  folderIds.set('', root)
-  const id = await ensureFolder(folderNameFor(sub), root)
-  folderIds.set(sub, id)
-  return id
+let dbFolder: Promise<string> | null = null
+/** Una sola creazione alla volta per sessione: le chiamate ravvicinate condividono la stessa promessa. */
+export const ensureDbFolder = (): Promise<string> => {
+  if (!dbFolder) dbFolder = ensureFolder(DB_FOLDER, 'root').catch((e) => { dbFolder = null; throw e })
+  return dbFolder
 }
 
-/** `folder`: sottocartella di _fmcoachDB. Il registro va in `_main`, ogni atleta/gruppo nella cartella col suo nome. */
-export const createFile = async (name: string, json: unknown, kind: 'athlete' | 'registry', folder?: string): Promise<FileMeta> => {
-  const sub = kind === 'registry' ? MAIN_FOLDER : (folder || 'senza-nome')
+export const createFile = async (name: string, json: unknown, kind: 'athlete' | 'registry'): Promise<FileMeta> => {
   const make = async () => {
-    const parent = await ensureDbFolder(sub)
+    const parent = await ensureDbFolder()
     const { type, body } = multipart({ name, mimeType: 'application/json', parents: [parent], appProperties: { trainerteam: kind }, writersCanShare: false }, JSON.stringify(json))
     return call(`${UPLOAD}/files?uploadType=multipart&fields=${META_FIELDS}`, { method: 'POST', headers: { 'Content-Type': type }, body })
   }
@@ -230,7 +233,7 @@ export const createFile = async (name: string, json: unknown, kind: 'athlete' | 
   try { res = await make() }
   catch (e) {
     // cartella messa nel cestino o eliminata nel frattempo: si ricrea e si riprova una volta
-    if (e instanceof DriveError && e.status === 404) { folderIds.clear(); res = await make() } else throw e
+    if (e instanceof DriveError && e.status === 404) { dbFolder = null; res = await make() } else throw e
   }
   return toMeta(await res.json())
 }
@@ -249,9 +252,10 @@ export const updateFile = async (fileId: string, json: unknown): Promise<FileMet
   return toMeta(await res.json())
 }
 
-/** Ritrova (tra i file creati da questa app) quello del registro del coach. */
+/** Ritrova il registro del coach nella cartella _fmcoach-DB (i registri delle vecchie cartelle non si riusano: si riparte da qui). */
 export const findRegistryFile = async (): Promise<FileMeta | null> => {
-  const q = encodeURIComponent("appProperties has { key='trainerteam' and value='registry' } and trashed=false")
+  const parent = await ensureDbFolder()
+  const q = encodeURIComponent(`appProperties has { key='trainerteam' and value='registry' } and '${parent}' in parents and trashed=false`)
   const j = await (await call(`${API}/files?q=${q}&orderBy=modifiedTime desc&pageSize=1&fields=files(${META_FIELDS})`)).json()
   return j.files?.[0] ? toMeta(j.files[0]) : null
 }

@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.89',
+    date: '2026-12-22',
+    title: { it: 'Tutti i database in una sola cartella di Drive', en: 'All databases in a single Drive folder' },
+    items: [
+      { it: 'I file dei piani e il registro del coach stanno tutti in «Il mio Drive» > _fmcoach-DB, senza sottocartelle: aggiungere un atleta o un gruppo non crea nuove cartelle.', en: 'Plan files and the coach registry all live in “My Drive” > _fmcoach-DB, with no subfolders: adding an athlete or group creates no new folders.' },
+      { it: 'I file creati nelle vecchie cartelle non vengono toccati.', en: 'Files created in the old folders are left untouched.' },
+    ],
+  },
+  {
     version: '1.1.87',
     date: '2026-12-22',
     title: { it: 'Più veloce da usare: carichi, Piano, Oggi e calendario', en: 'Faster to use: weights, Plan, Today and calendar' },
