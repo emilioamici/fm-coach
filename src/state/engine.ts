@@ -596,7 +596,14 @@ export class Engine {
     return src
   }
 
-  removeAthlete(id: string) {
+  /**
+   * Toglie un atleta o un gruppo dalla lista. Prima chiude il codice d'invito sul server e toglie le condivisioni su Drive
+   * (annulla la condivisione): altrimenti chi è stato rimosso potrebbe rientrare col vecchio codice. Se il server non risponde
+   * si ferma con un errore e non toglie nulla. Il file su Drive non viene cancellato.
+   */
+  async removeAthlete(id: string) {
+    const entry = this.registry.athletes.find((x) => x.athleteId === id)
+    if (entry?.fileId) await this.unshare(id)
     this.registry = removeEntry(this.registry, id)
     this.rt.delete('athlete:' + id); void idbDel('db:athlete:' + id)
     if (this.storedActive === 'athlete:' + id) { this.storedActive = null; LS.set('active', null) }
@@ -604,10 +611,13 @@ export class Engine {
   }
 
   /** Condivisione del file (ruolo scrittore) + email di Drive; restituisce link e codice da copiare. */
-  async inviteAthlete(athleteId: string): Promise<{ link: string; code: string; emailed: boolean; bridge: boolean }> {
+  /** `email`: l'indirizzo appena scritto dal coach; se manca si usa quello del registro. Il piano si condivide con QUELLO, non con uno vecchio. */
+  async inviteAthlete(athleteId: string, email?: string): Promise<{ link: string; code: string; emailed: boolean; bridge: boolean }> {
     const sid = 'athlete:' + athleteId
     let entry = this.registry.athletes.find((x) => x.athleteId === athleteId)
     if (!entry) throw new Error(t('Atleta non trovato'))
+    const to = (email ?? entry.email ?? '').trim().toLowerCase()
+    if (to !== (entry.email ?? '')) { entry = { ...entry, email: to || null }; this.registry = upsertEntry(this.registry, entry) }
     if (!entry.fileId) {
       if (!(await this.ensureToken())) throw new Error(t('Collega prima Google (Profilo → Sincronizzazione) per generare l’invito.'))
       await this.syncSource(sid)
@@ -622,11 +632,11 @@ export class Engine {
     // senza ponte il link porta l'ID del file: funziona solo per chi è invitato per email (non concede accessi nuovi)
     const link = inviteLink(code ?? fileId)
     let emailed = false
-    if (entry.email) {
+    if (to) {
       const msg = code
         ? t('Il tuo coach ti ha condiviso il piano di allenamento. Apri FM Coach, scegli "Collegati a un Coach" e incolla questo link: {link} — oppure il codice: {code}', { link, code })
         : t('Il tuo coach ti ha condiviso il piano di allenamento. Apri FM Coach, scegli "Collegati a un Coach" e incolla questo link: {link}', { link })
-      await drive.shareFile(fileId, entry.email, msg)
+      await drive.shareFile(fileId, to, msg)
       emailed = true
     }
     // si registra di nuovo DOPO la condivisione, così l'atleta invitato risulta tra gli inviti del ponte
@@ -807,14 +817,18 @@ export class Engine {
   /** Il ponte è utilizzabile da questo coach (server con ponte + accesso persistente)? Serve a far funzionare il codice senza email. */
   bridgeReady = () => !!this.workerHealth?.bridge && !!getSession()
 
-  /** Dopo l'accesso: se c'era un codice d'invito in attesa, si prova a collegarsi da soli (senza Picker: non c'è un tocco dell'utente). */
+  /**
+   * Dopo l'accesso: se c'era un codice d'invito in attesa NON ci si collega da soli. Un link `#join=` può arrivare da chiunque e
+   * collegarsi significa dare il proprio account Google come scrittore sul file di un altro e usarlo come piano principale:
+   * l'atleta deve prima vedere a chi si collega e toccare «Collega» (Impostazioni → Collegati a un coach, o la schermata
+   * d'attesa dell'invito), dove il codice è già compilato. Qui si avvisa soltanto.
+   */
   async autoJoinPending() {
     const code = pendingJoin()
     if (!code || this.role !== 'athlete') return
     const id = parseInviteCode(code)
     if (id && this.linked.some((l) => l.fileId === id)) { clearPendingJoin(); return }
-    try { await this.linkCoach(code, { picker: false }); this.notify(t('Collegato con successo al piano del coach!')) }
-    catch (e) { this.notify(errMsg(e), 'err') } // il codice resta salvato: si può riprovare da Impostazioni
+    this.notify(t('Hai un invito in sospeso: apri Impostazioni → Collegati a un coach e tocca «Collega» per confermare.'))
   }
 
   unlinkCoach(id: string) {

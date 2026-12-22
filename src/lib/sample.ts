@@ -1,5 +1,5 @@
 import type { Discipline, SessionStatus, TrainingPlanDatabase, WorkoutBlock, WorkoutFeedback, WorkoutSession } from '../types'
-import { addDays, todayISO, weekStart } from './dates'
+import { addDays, nowISO, todayISO, weekStart } from './dates'
 import { newAthlete, newDb, newMeasurement } from './db'
 
 const b = (phase: WorkoutBlock['phase'], title: string, extra: Partial<WorkoutBlock> = {}): WorkoutBlock => ({
@@ -173,7 +173,8 @@ const weekTemplatePro = (): Tpl[] => [
 ]
 
 const toSession = (t: Tpl, date: string, status: SessionStatus): WorkoutSession => {
-  const stamp = `${date}T08:00:00.000Z`
+  const planned = `${date}T08:00:00.000Z`
+  const stamp = planned > nowISO() ? nowISO() : planned // le marche nel futuro non sono credibili (vedi stamp() in db.ts)
   return {
     id: `demo-${date}-${t.day}`,
     date,

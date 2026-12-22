@@ -367,6 +367,10 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         <a className="font-semibold text-brand underline" href={`${import.meta.env.BASE_URL}privacy.html`}>
           {t('Privacy')}
         </a>
+        {' · '}
+        <a className="font-semibold text-brand underline" href={`${import.meta.env.BASE_URL}termini.html`}>
+          {t('Condizioni d’uso')}
+        </a>
       </p>
     </div>
   )

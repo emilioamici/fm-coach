@@ -11,6 +11,19 @@ export const SCHEMA_VERSION = 1
 export const REGISTRY_VERSION = 1
 
 const str = (v: unknown, d = ''): string => (typeof v === 'string' ? v : d)
+/** Margine di tolleranza tra gli orologi dei dispositivi: oltre questo, una data «nel futuro» non è credibile. */
+const SKEW_MS = 5 * 60_000
+/**
+ * Marca temporale letta da un file. Chi ha accesso in scrittura al file può scrivere qualsiasi stringa: una data lontana nel
+ * futuro vincerebbe per sempre l'unione «vince l'ultimo» e le modifiche del coach perderebbero sempre. Per questo una marca
+ * mancante, non valida o più avanti di qualche minuto rispetto a ora vale «ora».
+ */
+export const stamp = (v: unknown, fallback = nowISO()): string => {
+  if (typeof v !== 'string' || !v) return fallback
+  const ms = Date.parse(v)
+  if (Number.isNaN(ms)) return fallback
+  return ms > Date.now() + SKEW_MS ? nowISO() : v
+}
 const opt = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v : undefined)
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -102,7 +115,7 @@ export const parseMeasurement = (raw: unknown): Measurement | null => {
   return {
     id: str(raw.id), date: raw.date, metric, value,
     ...(metric === CUSTOM_METRIC ? { label, ...(unit ? { unit } : {}) } : {}),
-    ...(note ? { note } : {}), updatedAt: str(raw.updatedAt) || nowISO(),
+    ...(note ? { note } : {}), updatedAt: stamp(raw.updatedAt),
   }
 }
 /** Tiene al massimo MAX_MEASUREMENTS misurazioni (le più recenti). */
@@ -129,7 +142,7 @@ export const parseSheet = (raw: unknown): StrengthSheet | null => {
   const slot = parseSlot(raw.slot)
   if (!slot) return null
   const blocks = Array.isArray(raw.blocks) ? raw.blocks.slice(0, MAX_TEMPLATE_BLOCKS).map(parseBlock).filter((b): b is WorkoutBlock => !!b) : []
-  return { id: `sheet-${slot}`, slot, name: str(raw.name).trim().slice(0, 80) || `Scheda ${slot}`, notes: str(raw.notes), blocks, updatedAt: str(raw.updatedAt) || nowISO() }
+  return { id: `sheet-${slot}`, slot, name: str(raw.name).trim().slice(0, 80) || `Scheda ${slot}`, notes: str(raw.notes), blocks, updatedAt: stamp(raw.updatedAt) }
 }
 
 export const SURFACES: Surface[] = ['clay', 'hard', 'grass', 'carpet', 'indoor']
@@ -153,13 +166,13 @@ export const parseGoal = (raw: unknown): Goal | null => {
     ...(opt(raw.place) ? { place: str(raw.place).slice(0, 80) } : {}),
     ...(result ? { result } : {}),
     ...(raw.taper === true ? { taper: true } : {}),
-    notes: str(raw.notes), createdBy: raw.createdBy === 'athlete' ? 'athlete' : 'coach', updatedAt: str(raw.updatedAt) || nowISO(),
+    notes: str(raw.notes), createdBy: raw.createdBy === 'athlete' ? 'athlete' : 'coach', updatedAt: stamp(raw.updatedAt),
   }
 }
 
 export const parseSession = (raw: unknown): WorkoutSession | null => {
   if (!isObj(raw) || !/^\d{4}-\d{2}-\d{2}$/.test(str(raw.date))) return null
-  const base = str(raw.updatedAt) || nowISO()
+  const base = stamp(raw.updatedAt)
   const blocks = Array.isArray(raw.blocks) ? raw.blocks.map(parseBlock).filter((b): b is WorkoutBlock => !!b) : []
   const sheet = parseSlot(raw.sheet)
   const chosenSheet = parseSlot(raw.chosenSheet)
@@ -173,10 +186,10 @@ export const parseSession = (raw: unknown): WorkoutSession | null => {
     blocks,
     coachNotes: str(raw.coachNotes),
     createdBy: raw.createdBy === 'athlete' ? 'athlete' : 'coach',
-    planUpdatedAt: str(raw.planUpdatedAt) || base,
+    planUpdatedAt: stamp(raw.planUpdatedAt, base),
     status: STATUSES.includes(raw.status as SessionStatus) ? (raw.status as SessionStatus) : 'planned',
     feedback: parseFeedback(raw.feedback),
-    logUpdatedAt: str(raw.logUpdatedAt) || base,
+    logUpdatedAt: stamp(raw.logUpdatedAt, base),
     updatedAt: base,
     ...(attendance && attendance.length > 0 ? { attendance } : {}),
     ...(makeups.length ? { makeups } : {}),
@@ -187,7 +200,7 @@ export const parseSession = (raw: unknown): WorkoutSession | null => {
 
 const parseDeleted = (raw: unknown): Record<string, string> => {
   const out: Record<string, string> = {}
-  if (isObj(raw)) for (const [k, v] of Object.entries(raw)) if (typeof v === 'string') out[k] = v
+  if (isObj(raw)) for (const [k, v] of Object.entries(raw)) if (typeof v === 'string') out[k] = stamp(v)
   return out
 }
 
@@ -216,7 +229,7 @@ export const parseAthlete = (raw: unknown): AthleteProfile => {
     email: typeof r.email === 'string' && r.email ? r.email.toLowerCase() : null,
     athleteCanEdit: r.athleteCanEdit === true,
     coachName: typeof r.coachName === 'string' && r.coachName ? r.coachName : null,
-    updatedAt: str(r.updatedAt) || nowISO(),
+    updatedAt: stamp(r.updatedAt),
     targetKind: r.targetKind === 'group' ? 'group' : 'individual',
     ...(members && members.length > 0 ? { members } : {}),
     schedule: opt(r.schedule),
@@ -235,7 +248,7 @@ export const parseDb = (raw: unknown): TrainingPlanDatabase => {
   const m = isObj(raw.meta) ? raw.meta : {}
   const now = nowISO()
   const meta: DbMeta = {
-    dbId: str(m.dbId) || uid('db-'), createdAt: str(m.createdAt) || now, updatedAt: str(m.updatedAt) || now,
+    dbId: str(m.dbId) || uid('db-'), createdAt: stamp(m.createdAt, now), updatedAt: stamp(m.updatedAt, now),
     updatedBy: str(m.updatedBy), revision: num(m.revision) ?? 0,
   }
   const sessions = (Array.isArray(raw.sessions) ? raw.sessions : []).map(parseSession).filter((s): s is WorkoutSession => !!s)
@@ -260,7 +273,7 @@ export const parseRegistry = (raw: unknown): CoachRegistry => {
       email: typeof a.email === 'string' && a.email ? a.email.toLowerCase() : null,
       fileId: typeof a.fileId === 'string' && a.fileId ? a.fileId : null,
       addedAt: str(a.addedAt) || nowISO(), invitedAt: typeof a.invitedAt === 'string' ? a.invitedAt : null,
-      updatedAt: str(a.updatedAt) || nowISO(),
+      updatedAt: stamp(a.updatedAt),
       targetKind: a.targetKind === 'group' ? 'group' : 'individual',
       ...(a.shareClosed === true ? { shareClosed: true } : {}),
       ...(members && members.length > 0 ? { members } : {}),
@@ -273,7 +286,7 @@ export const parseRegistry = (raw: unknown): CoachRegistry => {
     }]
   })
   const templates = (Array.isArray(r.templates) ? r.templates : []).map(parseTemplate).filter((x): x is WorkoutTemplate => !!x).slice(0, MAX_TEMPLATES)
-  return { schemaVersion: REGISTRY_VERSION, coachName: str(r.coachName), athletes, templates, deleted: parseDeleted(r.deleted), updatedAt: str(r.updatedAt) || nowISO() }
+  return { schemaVersion: REGISTRY_VERSION, coachName: str(r.coachName), athletes, templates, deleted: parseDeleted(r.deleted), updatedAt: stamp(r.updatedAt) }
 }
 
 // ---------- unione (merge) ----------
@@ -482,7 +495,7 @@ export const parseTemplate = (raw: unknown): WorkoutTemplate | null => {
   return {
     id: str(raw.id), name,
     discipline: (DISCIPLINES_LIST as readonly string[]).includes(raw.discipline as string) ? (raw.discipline as WorkoutTemplate['discipline']) : 'strength',
-    coachNotes: str(raw.coachNotes), blocks, updatedAt: str(raw.updatedAt) || nowISO(),
+    coachNotes: str(raw.coachNotes), blocks, updatedAt: stamp(raw.updatedAt),
   }
 }
 

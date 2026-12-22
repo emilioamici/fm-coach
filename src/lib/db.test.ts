@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blankSession, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet, parseGoal, putGoal, dropGoal, blankGoal, goalsIn, taperFor, nextGoal, copySessions } from './db'
+import { blankSession, stamp, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet, parseGoal, putGoal, dropGoal, blankGoal, goalsIn, taperFor, nextGoal, copySessions } from './db'
 import { sampleDb } from './sample'
 import { athleteMascotOf, parseMascot } from './mascots'
 
@@ -297,5 +297,24 @@ describe('copia settimana', () => {
     const [same] = copySessions([s], 7, true); const [other] = copySessions([s], 0, false)
     expect(same.date).toBe('2027-01-11'); expect(same.sheet).toBe(2); expect(same.status).toBe('planned'); expect(same.attendance).toBeUndefined()
     expect(other.date).toBe('2027-01-04'); expect(other.sheet).toBeUndefined(); expect(other.id).not.toBe(s.id)
+  })
+})
+
+describe('stamp: marche temporali lette dai file', () => {
+  it('una data lontana nel futuro vale «ora», così non vince per sempre', () => {
+    const now = Date.now()
+    expect(Date.parse(stamp('2099-01-01T00:00:00.000Z'))).toBeGreaterThanOrEqual(now)
+    expect(Date.parse(stamp('2099-01-01T00:00:00.000Z'))).toBeLessThan(now + 60_000)
+  })
+  it('date valide del passato, vuote e non valide', () => {
+    expect(stamp('2026-01-02T03:04:05.000Z')).toBe('2026-01-02T03:04:05.000Z')
+    expect(stamp('', '2000-01-01T00:00:00.000Z')).toBe('2000-01-01T00:00:00.000Z')
+    expect(stamp('non è una data', '2000-01-01T00:00:00.000Z')).toBe('2000-01-01T00:00:00.000Z')
+  })
+  it('parseDb limita anche le lapidi e le marche delle sessioni', () => {
+    const db = parseDb({ schemaVersion: 1, meta: { dbId: 'd', createdAt: '2099-01-01T00:00:00.000Z', updatedAt: '2099-01-01T00:00:00.000Z', updatedBy: 'x', revision: 1 }, athlete: {}, sessions: [{ id: 's1', date: '2026-12-01', updatedAt: '2099-01-01T00:00:00.000Z', planUpdatedAt: '2099-01-01T00:00:00.000Z' }], deleted: { s2: '2099-01-01T00:00:00.000Z' } })
+    const limit = new Date(Date.now() + 10 * 60_000).toISOString()
+    expect(db.deleted.s2 < limit).toBe(true)
+    expect(db.sessions[0].updatedAt < limit && db.sessions[0].planUpdatedAt < limit && db.meta.updatedAt < limit).toBe(true)
   })
 })
