@@ -98,7 +98,7 @@ export const signIn = async (interactive: boolean): Promise<string> => {
 }
 
 export const signOut = () => {
-  dbFolderId = null
+  folderIds.clear()
   const stored = readToken()
   try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CONNECTED_KEY) } catch { /* ignora */ }
   if (stored && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(stored.token, () => undefined)
@@ -186,11 +186,10 @@ const multipart = (metadata: unknown, content: string) => {
 }
 
 const FOLDER_MIME = 'application/vnd.google-apps.folder'
-let dbFolderId: string | null = null
 
 /** Trova (tra le cartelle visibili all'app) la cartella `name` dentro `parent`, oppure la crea. */
 const ensureFolder = async (name: string, parent: string): Promise<string> => {
-  const q = encodeURIComponent(`name='${name}' and mimeType='${FOLDER_MIME}' and '${parent}' in parents and trashed=false`)
+  const q = encodeURIComponent(`name='${name.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}' and mimeType='${FOLDER_MIME}' and '${parent}' in parents and trashed=false`)
   const j = await (await call(`${API}/files?q=${q}&orderBy=createdTime&pageSize=1&fields=files(id)`)).json()
   if (j.files?.[0]?.id) return j.files[0].id as string
   const res = await call(`${API}/files?fields=id`, {
@@ -199,17 +198,31 @@ const ensureFolder = async (name: string, parent: string): Promise<string> => {
   return (await res.json()).id as string
 }
 
-/** Cartella dei database dell'app sul Drive dell'utente: _duoDB/fmcoach (creata se manca). */
-export const ensureDbFolder = async (): Promise<string> => {
-  if (dbFolderId) return dbFolderId
-  const root = await ensureFolder('_duoDB', 'root')
-  dbFolderId = await ensureFolder('fmcoach', root)
-  return dbFolderId
+/** Radice dei database dell'app sul Drive dell'utente: «Il mio Drive» > _fmcoachDB (creata se manca). */
+export const ROOT_FOLDER = '_fmcoachDB'
+/** Sottocartella del file principale (registro del coach). */
+export const MAIN_FOLDER = '_main'
+
+/** Nome di cartella sicuro: niente `/`, spazi ai bordi, mai vuoto. */
+export const folderNameFor = (name: string) => name.replace(/[\\/]/g, '-').trim().slice(0, 80) || 'senza-nome'
+
+const folderIds = new Map<string, string>()
+/** Cartella `_fmcoachDB/<sub>`: `_main` per il registro, il nome dell'atleta/gruppo per ogni piano (create se mancano). */
+export const ensureDbFolder = async (sub: string): Promise<string> => {
+  const hit = folderIds.get(sub)
+  if (hit) return hit
+  const root = folderIds.get('') ?? await ensureFolder(ROOT_FOLDER, 'root')
+  folderIds.set('', root)
+  const id = await ensureFolder(folderNameFor(sub), root)
+  folderIds.set(sub, id)
+  return id
 }
 
-export const createFile = async (name: string, json: unknown, kind: 'athlete' | 'registry'): Promise<FileMeta> => {
+/** `folder`: sottocartella di _fmcoachDB. Il registro va in `_main`, ogni atleta/gruppo nella cartella col suo nome. */
+export const createFile = async (name: string, json: unknown, kind: 'athlete' | 'registry', folder?: string): Promise<FileMeta> => {
+  const sub = kind === 'registry' ? MAIN_FOLDER : (folder || 'senza-nome')
   const make = async () => {
-    const parent = await ensureDbFolder()
+    const parent = await ensureDbFolder(sub)
     const { type, body } = multipart({ name, mimeType: 'application/json', parents: [parent], appProperties: { trainerteam: kind }, writersCanShare: false }, JSON.stringify(json))
     return call(`${UPLOAD}/files?uploadType=multipart&fields=${META_FIELDS}`, { method: 'POST', headers: { 'Content-Type': type }, body })
   }
@@ -217,7 +230,7 @@ export const createFile = async (name: string, json: unknown, kind: 'athlete' | 
   try { res = await make() }
   catch (e) {
     // cartella messa nel cestino o eliminata nel frattempo: si ricrea e si riprova una volta
-    if (e instanceof DriveError && e.status === 404) { dbFolderId = null; res = await make() } else throw e
+    if (e instanceof DriveError && e.status === 404) { folderIds.clear(); res = await make() } else throw e
   }
   return toMeta(await res.json())
 }
