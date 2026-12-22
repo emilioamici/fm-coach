@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.74',
+    date: '2026-12-22',
+    title: { it: 'Ripristino rapido dopo eliminazione', en: 'Quick undo after deleting' },
+    items: [
+      { it: 'Dopo aver eliminato un allenamento o un torneo compare un avviso con il tasto «Ripristina» per annullare subito l’operazione.', en: 'After deleting a workout or tournament, a toast with an “Undo” button appears to restore it right away.' },
+    ],
+  },
+  {
     version: '1.0.70',
     date: '2026-12-22',
     title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },
