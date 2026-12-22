@@ -18,6 +18,15 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    version: '1.0.81',
+    date: '2026-12-22',
+    title: { it: 'Stato sincronizzazione più chiaro', en: 'Clearer sync status' },
+    items: [
+      { it: 'Il pulsante «Sincronizza» mostra un pallino ambra quando ci sono modifiche locali ancora da caricare su Drive.', en: 'The “Sync” button shows an amber dot when local changes are waiting to be uploaded to Drive.' },
+      { it: 'Prima di uscire dall’account Google l’app avvisa se ci sono modifiche non ancora sincronizzate.', en: 'Before signing out of Google, the app warns you if there are unsynced local changes.' },
+    ],
+  },
+  {
     version: '1.0.80',
     date: '2026-12-22',
     title: { it: 'Schermata iniziale più semplice', en: 'Simpler start screen' },
