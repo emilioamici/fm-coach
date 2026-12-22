@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.96',
+    date: '2026-12-22',
+    title: { it: 'Notifiche: niente più schermata bloccata', en: 'Notifications: no more stuck screen' },
+    items: [
+      { it: 'Se l’attivazione delle notifiche non risponde, dopo qualche secondo compare un messaggio e puoi riprovare o toccare «Non ora», invece di restare bloccato.', en: 'If turning on notifications gets no response, after a few seconds a message appears and you can retry or tap “Not now” instead of staying stuck.' },
+    ],
+  },
+  {
     version: '1.1.95',
     date: '2026-12-22',
     title: { it: 'Piccole rifiniture', en: 'Small refinements' },

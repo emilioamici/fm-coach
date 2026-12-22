@@ -17,12 +17,20 @@ const keyBytes = (s: string) => {
   return Uint8Array.from(bin, (c) => c.charCodeAt(0))
 }
 
+/** Senza questo, un service worker non pronto o un servizio push che non risponde lasciano il pulsante in attesa per sempre. */
+export const withTimeout = <T>(p: Promise<T>, ms: number, msg: string): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const id = setTimeout(() => reject(new Error(msg)), ms)
+    p.then((v) => { clearTimeout(id); resolve(v) }, (e) => { clearTimeout(id); reject(e) })
+  })
+const SLOW = () => t('Il dispositivo non risponde: riprova tra poco, oppure tocca «Non ora» e attiva le notifiche da Impostazioni.')
+
 const subscription = async (create: boolean): Promise<PushSubscription | null> => {
-  const reg = await navigator.serviceWorker.ready
+  const reg = await withTimeout(navigator.serviceWorker.ready, 10000, SLOW())
   const cur = await reg.pushManager.getSubscription()
   if (cur || !create) return cur
   if (!vapidKey()) throw new Error(t('Manca la chiave VAPID pubblica.'))
-  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(vapidKey()) as BufferSource })
+  return withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(vapidKey()) as BufferSource }), 20000, SLOW())
 }
 
 /** Da chiamare in risposta a un tocco (iOS lo richiede). */
