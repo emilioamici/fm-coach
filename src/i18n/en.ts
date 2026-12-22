@@ -985,8 +985,6 @@ export const en: Record<string, string> = {
   "Elenco dei tornei, aggiungi o modifica": "Tournament list, add or edit",
   "JSON, PDF, file Excel o AI, condivisione": "JSON, PDF, Excel or AI import, sharing",
   "Segnato come completato": "Marked as done",
-  "Completato come da piano": "Done as planned",
-  "Come da piano": "As planned",
   "Tutti presenti": "All present",
   "Cambia piano": "Switch plan",
   "Cerca atleta o gruppo": "Search athlete or group",
@@ -1008,4 +1006,5 @@ export const en: Record<string, string> = {
   "Nel file: 1 sessione": "In the file: 1 session",
   "Nel file: {n} sessioni": "In the file: {n} sessions",
   "Nessun problema trovato.": "No problems found.",
+  "Segna come completato": "Mark as done",
 }

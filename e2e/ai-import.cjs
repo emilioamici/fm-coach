@@ -28,7 +28,7 @@ const W = 'https://worker.test'
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
   await p.goto('http://localhost:4173/'); await p.waitForSelector('text=Oggi')
   await p.getByRole('navigation').getByRole('button', { name: 'Gruppi', exact: true }).click()
-  await p.getByRole('button', { name: 'Importa / Esporta' }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Importa \/ Esporta/ }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
   const fold = p.getByRole('button', { name: /Hai già un piano in un file/ })
   if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click()
   const btn = p.getByRole('button', { name: 'Converti un file con l’AI' })
@@ -49,7 +49,7 @@ const W = 'https://worker.test'
   ok(true, 'il risultato si importa come un normale JSON')
   // limite mensile
   mode = 'limit'
-  await p.getByRole('button', { name: 'Importa / Esporta' }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Importa \/ Esporta/ }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
   if ((await p.getByRole('button', { name: /Hai già un piano in un file/ }).getAttribute('aria-expanded')) === 'false') await p.getByRole('button', { name: /Hai già un piano in un file/ }).click()
   const c3 = p.waitForEvent('filechooser'); await p.getByRole('button', { name: 'Converti un file con l’AI' }).click(); await (await c3).setFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') })
   await p.waitForSelector('text=Hai usato tutte le 10 importazioni AI')

@@ -43,7 +43,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   ok(await q.getByTestId('timer-label').count() === 1, 'Oggi: il tasto Timer avvia il timer guidato della sessione')
   await q.getByRole('button', { name: 'Chiudi timer' }).click(); await q.waitForTimeout(400)
   await q.getByRole('navigation').getByRole('button', { name: 'Piano', exact: true }).click(); await q.waitForSelector('[data-tour="plan-add"]')
-  await q.locator('[data-tour=\"plan-add\"]').click(); await q.getByRole('button', { name: /^Allenamento/ }).click(); await q.waitForTimeout(600)
+  await q.locator('[data-tour=\"plan-add\"]').click(); await q.waitForTimeout(600)
   const dlg = q.getByRole('dialog')
   await dlg.getByRole('button', { name: 'Aggiungi superset' }).nth(1).click()
   const names = dlg.getByLabel('Nome esercizio')

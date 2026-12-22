@@ -33,7 +33,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   ok((await theme()) === 'dark', 'tornando coach la modalità si riattiva')
   // spegni
   await p.getByRole('switch', { name: 'Modalità Nostalgia' }).click(); await p.waitForTimeout(500)
-  ok((await theme()) === 'light' && /mascot-coach-bust/.test(await mascot()), 'spenta: tema e mascotte tornano normali')
+  ok((await theme()) === 'light' && await p.getByRole('img', { name: 'FM Coach' }).count() === 1, 'spenta: tema e logo tornano normali')
   await p.keyboard.press('Escape'); await p.waitForTimeout(600)
   ok(await p.getByRole('img', { name: 'FM Coach' }).count() === 1, 'spenta: torna il logo FM')
   ok(errs.length === 0, 'nessun errore in console ' + errs.join(' | '))

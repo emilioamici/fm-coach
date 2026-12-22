@@ -9,7 +9,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
   await p.goto('http://localhost:4173/'); await p.waitForSelector('text=Oggi')
   await p.getByRole('navigation').getByRole('button', { name: 'Gruppi', exact: true }).click()
-  await p.getByRole('button', { name: 'Importa / Esporta' }).click()
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Importa \/ Esporta/ }).click()
   await p.getByRole('tab', { name: 'Importa' }).click()
   const fold = p.getByRole('button', { name: /Hai già un piano in un file/ })
   ok((await fold.getAttribute('aria-expanded')) === 'false', 'la sezione del prompt è collassata di default')
@@ -30,7 +30,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   await p.waitForSelector('text=Importate 2 sessioni')
   ok(true, 'la risposta dell’AI (con ``` e testo attorno) si importa: 2 sessioni')
   // allineamento del campo data: dentro il contenitore, non oltre
-  await p.getByRole('button', { name: 'Importa / Esporta' }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Importa \/ Esporta/ }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
   const geo = await p.evaluate(() => { const d = document.querySelector('input[type=date]'); const r = d.getBoundingClientRect(); const ta = document.querySelector('textarea:not([readonly])').getBoundingClientRect(); return { dl: r.left, dr: r.right, tl: ta.left, tr: ta.right, vw: innerWidth } })
   ok(Math.abs(geo.dl - geo.tl) < 1.5 && Math.abs(geo.dr - geo.tr) < 1.5 && geo.dr <= geo.vw, `il campo data è allineato alla textarea (${Math.round(geo.dl)}–${Math.round(geo.dr)} vs ${Math.round(geo.tl)}–${Math.round(geo.tr)})`)
   if (process.argv[2]) { await p.getByRole('button', { name: /Hai già un piano in un file/ }).scrollIntoViewIfNeeded(); await p.screenshot({ path: process.argv[2] + '/import-ai.png' }) }

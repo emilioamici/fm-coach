@@ -63,7 +63,7 @@ const download = async (p, click) => { const [dl] = await Promise.all([p.waitFor
   // ---- atleta individuale: niente registro presenze ----
   ;({ ctx, p, errs } = await open(b, { viewport: { width: 1280, height: 900 } }))
   await p.getByRole('button', { name: 'Atleti' }).first().click(); await p.waitForSelector('[data-tour="team-card"]'); await p.waitForTimeout(800)
-  await p.getByRole('button', { name: 'Importa / Esporta' }).click(); sheet = p.getByRole('dialog').last()
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Importa \/ Esporta/ }).click(); sheet = p.getByRole('dialog').last()
   await p.waitForTimeout(600) // il pannello passa un istante dal piano precedente all'atleta scelto
   ok(await sheet.getByRole('button', { name: 'Crea il registro presenze' }).count() === 0, 'atleta individuale: nessun registro presenze (è solo per i gruppi)')
   await ctx.close()

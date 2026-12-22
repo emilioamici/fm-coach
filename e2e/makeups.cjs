@@ -22,7 +22,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   const d0 = new Date(); const today = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`
   await p.getByRole('navigation').getByRole('button', { name: 'Piano', exact: true }).click(); await p.waitForTimeout(400)
   await p.getByRole('tab', { name: /Agonistica U16 - Gruppo A/ }).first().click(); await p.waitForTimeout(400)
-  await p.locator('[data-tour="plan-add"]').click(); await p.getByRole('button', { name: /^Allenamento/ }).click(); await p.waitForTimeout(400)
+  await p.locator('[data-tour="plan-add"]').click(); await p.waitForTimeout(400)
   const w = p.getByRole('dialog', { name: 'Nuovo allenamento' })
   await w.getByPlaceholder('es. Forza funzionale & Core').fill('Lezione con recupero')
   await w.getByLabel('Data', { exact: true }).fill(today)

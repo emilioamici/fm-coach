@@ -27,9 +27,9 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
   // Piano: editor allenamento e import
   await nav('Piano'); await p.waitForSelector('[data-tour="plan-add"]')
-  await p.locator('[data-tour=\"plan-add\"]').click(); await p.getByRole('button', { name: /^Allenamento/ }).click(); await p.waitForTimeout(800); await check('editor allenamento')
+  await p.locator('[data-tour=\"plan-add\"]').click(); await p.waitForTimeout(800); await check('editor allenamento')
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
-  await p.getByRole('button', { name: 'Importa / Esporta' }).click(); await p.getByRole('tab', { name: 'Importa' }).click(); await p.waitForTimeout(500); await check('importa')
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Importa \/ Esporta/ }).click(); await p.getByRole('tab', { name: 'Importa' }).click(); await p.waitForTimeout(500); await check('importa')
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
   // campi con utility di testo piccolo (come l'email dell'invito): vincono comunque i 16px
   await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<input id="t1" class="input !py-1.5 !text-xs" type="email"><textarea id="t2" class="input !text-xs"></textarea><input id="t3" class="input font-mono text-[11px]"><select id="t4" class="input text-xs"><option>a</option></select>') })
