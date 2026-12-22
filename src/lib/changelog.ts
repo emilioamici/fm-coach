@@ -17,6 +17,16 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    version: '1.0.69',
+    date: '2026-12-22',
+    title: { it: 'Liquid Glass aggiornato allo stile iOS 27', en: 'Liquid Glass refreshed for iOS 27' },
+    items: [
+      { it: 'Card più leggibili e pulite, con vetro riservato a navigazione, fogli e avvisi e bordi superiori più definiti nel tema scuro.', en: 'Cleaner, more readable cards, keeping glass on navigation, sheets, and alerts with crisper top edges in dark mode.' },
+      { it: 'Nuova sfumatura morbida sotto il contenuto che scorre dietro la barra inferiore su telefono.', en: 'New soft scroll edge fade behind the floating bottom bar on mobile.' },
+      { it: 'Nuova scelta «Stile vetro» (Vetro / Solido) in Impostazioni → Aspetto e pieno supporto all’alto contrasto di sistema.', en: 'New “Glass style” option (Glass / Solid) in Settings → Appearance plus full support for system high contrast.' },
+    ],
+  },
+  {
     version: '1.0.68',
     date: '2026-12-22',
     title: { it: 'Guida per salvare l’app sulla Home', en: 'Guide to save the app on your Home Screen' },
