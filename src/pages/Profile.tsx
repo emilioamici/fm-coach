@@ -105,7 +105,17 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         <p className="text-xs text-muted">{e.account?.email ?? t('Non collegato a Google')}</p>
         {e.isAuthed() && <button className="btn btn-soft mt-2.5 w-full" onClick={() => setLogoutAsk(true)}><LogOut size={16} />{t('Esci')}</button>}
       </div>
-      <Confirm open={logoutAsk} zIndex={70} title={t('Uscire dall’account?')} text={t('Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.')} confirmLabel={t('Esci')} onConfirm={() => void e.disconnect()} onClose={() => setLogoutAsk(false)} />
+      <Confirm
+        open={logoutAsk}
+        zIndex={70}
+        title={t('Uscire dall’account?')}
+        text={e.sources().some((s) => e.statusOf(s.id).dirty)
+          ? `${t('Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.')} ${t('Attenzione: hai modifiche locali non ancora sincronizzate su Drive.')}`
+          : t('Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.')}
+        confirmLabel={t('Esci')}
+        onConfirm={() => void e.disconnect()}
+        onClose={() => setLogoutAsk(false)}
+      />
 
       {onOpenInstall && inst.offer && (
         <div className="flex items-center justify-between gap-3 rounded-inset glass-inset p-3">

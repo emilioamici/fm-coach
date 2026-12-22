@@ -980,4 +980,6 @@ export const en: Record<string, string> = {
   "Ripristina": "Undo",
   "Inverti": "Invert",
   "Torna a oggi": "Back to today",
+  "Modifiche locali da sincronizzare": "Local changes waiting to sync",
+  "Attenzione: hai modifiche locali non ancora sincronizzate su Drive.": "Warning: you have local changes not yet synced to Drive.",
 }
