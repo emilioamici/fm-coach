@@ -22,7 +22,8 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   ok(await dlg.count() === 0, 'dopo il completamento non riparte')
   await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click()
   ok(await p.getByText('Tutorial iniziale').count() === 0, 'Impostazioni: la voce «Tutorial iniziale» non c’è più')
-  ok(await p.getByRole('button', { name: 'Avvia', exact: true }).count() === 1, 'Impostazioni: il «Tour guidato» si rivede da lì')
+  await p.getByRole('button', { name: /Info sull’app/ }).click()
+  ok(await p.getByRole('button', { name: /Tour guidato/ }).count() === 1, 'Impostazioni: il «Tour guidato» si rivede da lì')
   ok(errs.length === 0, 'nessun errore in console ' + errs.join(' | '))
   await ctx.close()
   // percorso reale dalla schermata di accesso: «Prova senza account» con il ruolo scelto, il tour è quello giusto
