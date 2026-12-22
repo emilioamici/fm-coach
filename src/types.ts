@@ -45,6 +45,8 @@ export interface WorkoutFeedback {
   rpe?: number // 1-10
   feel?: Feel
   comment?: string
+  /** carichi effettivamente usati (kg), per esercizio (chiave = titolo normalizzato): lo storico usa questi, non quelli della scheda */
+  loads?: Record<string, number>
   loggedAt: string
 }
 

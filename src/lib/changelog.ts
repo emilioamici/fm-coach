@@ -1,6 +1,6 @@
 /**
  * Novità mostrate nello sheet «Novità» quando l'app si aggiorna (come negli aggiornamenti delle app dello store).
- * REGOLA: a ogni PR la versione diventa 1.0.<numero PR> (controllata dalla CI «Controllo versione»): aggiungi QUI una voce in cima
+ * REGOLA: a ogni PR la versione diventa 1.1.<numero PR> (controllata dalla CI «Controllo versione»): aggiungi QUI una voce in cima
  * (la più nuova per prima) e aggiorna "version" in package.json e package-lock.json con lo stesso numero.
  * Testi bilingui scritti qui, senza t(): non toccano il dizionario inglese.
  */
@@ -8,6 +8,19 @@ export type Bilingual = { it: string; en: string }
 export type ChangelogEntry = { version: string; date: string; title: Bilingual; items: Bilingual[] }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.1.87',
+    date: '2026-12-22',
+    title: { it: 'Più veloce da usare: carichi, Piano, Oggi e calendario', en: 'Faster to use: weights, Plan, Today and calendar' },
+    items: [
+      { it: 'Nel feedback scrivi il carico che hai usato davvero per ogni esercizio: «Ultima volta» e il grafico usano quello, non quello della scheda.', en: 'In the feedback you enter the weight you actually used for each exercise: “Last time” and the chart use it, not the sheet’s.' },
+      { it: 'Piano: il «+» crea subito un allenamento (il trofeo sopra crea un torneo), c’è la barra di avanzamento della settimana e il menu «Azioni» con Tornei e Importa / Esporta.', en: 'Plan: “+” creates a workout right away (the trophy above creates a tournament), with a weekly progress bar and an “Actions” menu with Tournaments and Import / Export.' },
+      { it: 'Oggi: «Fatto» segna l’allenamento come completato in un tocco (con Ripristina); nell’appello c’è «Tutti presenti»; le card chiuse mostrano presenze e RPE.', en: 'Today: “Done” marks the workout as completed in one tap (with Restore); the attendance sheet has “All present”; collapsed cards show attendance and RPE.' },
+      { it: 'Con molti atleti e gruppi: selettore compatto con ricerca e recenti, e ricerca nella lista di Atleti e Gruppi.', en: 'With many athletes and groups: a compact picker with search and recents, and search in the Athletes and Groups lists.' },
+      { it: 'Importa / Esporta: prima di importare vedi un riepilogo con gli avvisi (sessioni vuote, esercizi senza parametri, doppioni, date lontane); nuovo calendario .ics con promemoria alle 08:00.', en: 'Import / Export: before importing you see a summary with warnings (empty sessions, exercises without parameters, duplicates, far dates); new .ics calendar with a reminder at 08:00.' },
+      { it: 'In alto a destra ora c’è l’ingranaggio delle impostazioni; i tasti del timer sono più grandi; l’app si apre più in fretta perché le altre schede si caricano solo quando servono.', en: 'The top right now shows a settings gear; timer buttons are larger; the app opens faster because other tabs load only when needed.' },
+    ],
+  },
   {
     version: '1.0.86',
     date: '2026-12-22',

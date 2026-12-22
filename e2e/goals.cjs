@@ -10,11 +10,9 @@ const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await p.goto('http://localhost:4173/'); await p.waitForSelector('text=Oggi')
   await p.getByRole('navigation').getByRole('button', { name: 'Piano', exact: true }).click(); await p.waitForTimeout(500)
 
-  // il «+» chiede cosa aggiungere
-  await p.locator('[data-tour="plan-add"]').click()
-  const ch = p.getByRole('dialog', { name: 'Cosa vuoi aggiungere?' }); await ch.waitFor()
-  ok(await ch.getByRole('button', { name: /^Allenamento/ }).count() === 1 && await ch.getByRole('button', { name: /^Obiettivo: torneo/ }).count() === 1, 'il + offre Allenamento e Obiettivo: torneo')
-  await ch.getByRole('button', { name: /^Obiettivo: torneo/ }).click()
+  // il «+» crea subito un allenamento; il torneo ha il suo tasto (trofeo) sopra il «+»
+  ok(await p.getByRole('button', { name: 'Nuovo allenamento', exact: true }).count() === 1 && await p.getByRole('button', { name: 'Nuovo torneo', exact: true }).count() === 1, 'il + crea un allenamento e il trofeo un torneo')
+  await p.getByRole('button', { name: 'Nuovo torneo', exact: true }).click()
 
   // torneo tra 3 giorni, lungo 3 giorni
   const now = new Date(); const s = new Date(now); s.setDate(now.getDate() + 3); const e = new Date(now); e.setDate(now.getDate() + 5)
@@ -32,7 +30,7 @@ const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   ok(await p.getByTestId('plan-taper').count() >= 1, 'nei giorni prima compare il suggerimento di scarico')
 
   // elenco Tornei
-  await p.getByRole('button', { name: 'Tornei', exact: true }).click()
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Tornei/ }).click()
   const gl = p.getByRole('dialog', { name: 'Tornei' }); await gl.waitFor()
   ok(await gl.getByTestId('goal-row').filter({ hasText: 'Open di Natale' }).count() === 1, 'l’elenco Tornei lo mostra')
   ok(await gl.getByText(/Under 14 · Terra battuta/).count() === 1, 'con categoria e superficie')

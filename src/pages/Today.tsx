@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Share2, Timer, Trophy } from 'lucide-react'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
@@ -28,6 +28,20 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
     return next
   })
   const history = useMemo(() => (db ? buildLoadHistory(db.sessions, db.strengthSheets) : undefined), [db])
+  // toglie dall'elenco delle card chiuse gli id di allenamenti che non esistono più (altrimenti cresce all'infinito)
+  const sourcesKey = e.sources().map((x) => e.dbOf(x.id)).map((d) => (d ? d.sessions.length : -1)).join(',')
+  useEffect(() => {
+    const dbs = e.sources().map((x) => e.dbOf(x.id))
+    if (dbs.some((d) => !d)) return // piani non ancora caricati: non si può sapere cosa esiste
+    const alive = new Set(dbs.flatMap((d) => d!.sessions.map((x) => x.id)))
+    setClosed((c) => {
+      const next = c.filter((id) => alive.has(id))
+      if (next.length === c.length) return c
+      try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch { /* ignora */ }
+      return next
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourcesKey])
   const today = todayISO()
   if (!src || !db) return <PageHeader title={t('Oggi')} />
 
@@ -59,7 +73,12 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
             </button>
           </div>
         </div>
-        {!open && <p className="text-xs text-muted">{s.blocks.length === 1 ? t('1 esercizio') : t('{n} esercizi', { n: s.blocks.length })}</p>}
+        {!open && <p className="text-xs text-muted">{[
+          s.blocks.length === 1 ? t('1 esercizio') : t('{n} esercizi', { n: s.blocks.length }),
+          groupMembers.length > 0 && (s.attendance?.length ?? 0) > 0 ? t('{c}/{n} presenti', { c: (s.attendance ?? []).filter((m) => groupMembers.includes(m)).length, n: groupMembers.length }) : '',
+          s.feedback?.rpe ? `RPE ${s.feedback.rpe}/10` : '',
+          s.coachNotes ? t('con note del coach') : '',
+        ].filter(Boolean).join(' · ')}</p>}
         {open && <>
         {groupMembers.length > 0 && (
           <AttendanceBox
@@ -81,6 +100,7 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
         <FeedbackSummary fb={s.feedback} status={s.status} sheets={db.strengthSheets} />
         <div className="flex gap-2">
           {(canLog || canEdit) && timerBlocksOf(s, db.strengthSheets).length > 0 && <button data-tour="today-timer" className="btn btn-soft !py-2.5" aria-label={t('Avvia timer')} onClick={() => sheets.openTimer(s)}><Timer size={18} />{t('Timer')}</button>}
+          {canLog && s.status === 'planned' && <button className="btn btn-soft !py-2.5" aria-label={t('Segna come completato')} onClick={() => sheets.quickDone(s)}><Check size={18} />{t('Fatto')}</button>}
           {canLog && <button data-tour="today-feedback" className={`btn flex-1 !py-2.5 ${s.status === 'planned' ? 'btn-primary' : 'btn-soft'}`} onClick={() => sheets.openFeedback(s)}><Check size={18} />{s.status === 'planned' ? t('Completa') : t('Feedback')}</button>}
           {canEdit && <button className="btn btn-soft" onClick={() => sheets.openDetail(s)}>{t('Dettagli')}</button>}
         </div>

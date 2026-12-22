@@ -22,6 +22,8 @@ import { usePdfExport } from '../lib/usePdfExport'
 /** Gestisce dettaglio / editor / feedback di una sessione del piano attivo. */
 export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | null, canEdit: boolean, canLog: boolean): {
   node: ReactNode; openDetail: (s: WorkoutSession) => void; openNew: (date: string) => void; openFeedback: (s: WorkoutSession) => void
+  /** «Fatto»: completato come da piano, in un tocco, senza aprire il foglio del feedback (con «Ripristina») */
+  quickDone: (s: WorkoutSession) => void
   openTimer: (s: WorkoutSession, blockIds?: string[]) => void; openQuickTimer: () => void; shareSession: (s: WorkoutSession) => void
   /** avviso «Riprendi allenamento» se l'app è stata chiusa durante un timer (da mostrare nella pagina Oggi) */
   resumeBar: ReactNode
@@ -90,6 +92,14 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
     openDetail: (s) => setDetailId(s.id),
     openNew,
     openFeedback: (s) => { setFbMin(undefined); setFbId(s.id) },
+    quickDone: (s) => {
+      if (!src) return
+      const srcId = src.id
+      const prev = { status: s.status, feedback: s.feedback ?? null }
+      e.mutate(srcId, (d) => setLog(d, s.id, 'done', { loggedAt: '' }, e.by()))
+      e.announce(srcId, { type: 'log', session: { ...s, feedback: { loggedAt: '' } }, status: 'done' })
+      e.notify(t('Segnato come completato'), 'ok', { label: t('Ripristina'), onClick: () => { e.mutate(srcId, (d) => setLog(d, s.id, prev.status, prev.feedback, e.by())) } })
+    },
     openTimer: (s, ids) => { setTimerBlocks(ids ?? null); setTimerId(s.id) },
     openQuickTimer: () => setQuick(true),
     shareSession,

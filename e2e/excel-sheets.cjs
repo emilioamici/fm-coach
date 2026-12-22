@@ -37,7 +37,7 @@ const xlsx = Buffer.from(zipSync({
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
   await p.goto('http://localhost:4173/'); await p.waitForSelector('text=Oggi')
   await p.getByRole('navigation').getByRole('button', { name: 'Atleti', exact: true }).click()
-  await p.getByRole('button', { name: 'Importa / Esporta' }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
+  await (async () => { const a = p.getByRole('button', { name: 'Azioni', exact: true }); if (await a.count()) await a.click() })(); await p.getByRole('button', { name: /^Importa \/ Esporta/ }).click(); await p.getByRole('tab', { name: 'Importa' }).click()
   const fold = p.getByRole('button', { name: /Hai già un piano in un file/ })
   if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click()
   const pick = async () => { const c = p.waitForEvent('filechooser'); await p.getByRole('button', { name: 'Converti un file con l’AI' }).click(); await (await c).setFiles({ name: 'piano.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: xlsx }) }
