@@ -478,6 +478,7 @@ export function NewAthleteSheet({
   const [icon, setIcon] = useState('users')
   const [selectedMembers, setSelectedMembers] = useState<string[]>([])
   const [email, setEmail] = useState('')
+  const [mascot, setMascot] = useState<AthleteMascotId>('atleta')
   const [busy, setBusy] = useState(false)
 
   const isGroup = kind === 'group'
@@ -542,6 +543,7 @@ export function NewAthleteSheet({
       color,
       icon,
       scheduleSlots: slots,
+      ...(isGroup ? {} : { mascot }),
     })
     setBusy(false)
     setName('')
@@ -551,6 +553,7 @@ export function NewAthleteSheet({
     setIcon('users')
     setSelectedMembers([])
     setEmail('')
+    setMascot('atleta')
     onClose()
     onCreated(s.id)
   }
@@ -656,6 +659,11 @@ export function NewAthleteSheet({
               onIconChange={setIcon}
               isGroup={false}
             />
+
+            <div>
+              <span className="label">{t('Mascotte')}</span>
+              <MascotPicker value={mascot} onChange={setMascot} />
+            </div>
 
             <Field label={t('Email Google dell’atleta (facoltativa per invito)')}>
               <input

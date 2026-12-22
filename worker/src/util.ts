@@ -5,6 +5,7 @@ export interface Env {
   SESSION_KEY?: string // secret: 32 byte base64url, cifra i token di rinnovo a riposo
   VAPID_PUBLIC_KEY?: string // base64url, 65 byte (punto non compresso)
   VAPID_PRIVATE_KEY?: string // secret: base64url, 32 byte
+  COACH_EMAILS?: string // facoltativo ma consigliato: email dei coach che possono collegare piani al ponte (separate da virgola)
   VAPID_SUBJECT?: string // "mailto:…" o "https://…" (richiesto dai servizi push)
   ALLOWED_ORIGINS: string // origini dell'app, separate da virgola (schema+dominio, senza percorso)
 }

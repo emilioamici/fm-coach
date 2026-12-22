@@ -15,7 +15,7 @@ import * as push from '../services/pushService'
 import * as bridge from '../services/bridgeService'
 import { coachRestricted, isCoachEmail } from '../lib/coachAccess'
 import { captureSession, getSession, health, logoutSession, workerUrl, WorkerError, type Health } from '../services/workerService'
-import type { CoachRegistry, RegistryEntry, ScheduleSlot, SessionStatus, Source, SyncStatus, TargetKind, TrainingPlanDatabase, UserRole, WorkoutSession, WorkoutTemplate } from '../types'
+import type { AthleteMascotId, CoachRegistry, RegistryEntry, ScheduleSlot, SessionStatus, Source, SyncStatus, TargetKind, TrainingPlanDatabase, UserRole, WorkoutSession, WorkoutTemplate } from '../types'
 
 export const SYNC_EVERY_MS = 120_000
 export const DEBOUNCE_MS = 2_000
@@ -552,6 +552,7 @@ export class Engine {
     color?: string
     icon?: string
     scheduleSlots?: ScheduleSlot[]
+    mascot?: AthleteMascotId
   }): Promise<Source> {
     const kind = input.targetKind ?? 'individual'
     const a = newAthlete(
@@ -564,7 +565,8 @@ export class Engine {
       input.schedule?.trim() ?? '',
       input.color,
       input.icon,
-      input.scheduleSlots
+      input.scheduleSlots,
+      input.mascot
     )
     const entry: RegistryEntry = {
       athleteId: a.id,
