@@ -186,7 +186,6 @@ input[type='date'], input[type='time'], input[type='datetime-local'] { line-heig
   }
   .hdr-circle:hover { background: rgb(var(--ink) / 0.16); }
   .hdr-circle:active { transform: scale(0.95); }
-  .hdr-circle-warn { border-color: rgb(var(--warn) / 0.5); }
 
   /* ===== Campi ===== */
   .input {

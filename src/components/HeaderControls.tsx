@@ -4,12 +4,11 @@ import {
   BellRing,
   Check,
   CheckCheck,
-  Cloud,
-  CloudOff,
+  CircleAlert,
+  CircleCheck,
   Dumbbell,
-  Loader2,
+  RefreshCw,
   Settings,
-  TriangleAlert,
   Users,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -48,17 +47,15 @@ export function SyncPill() {
       data-tour="sync"
       aria-label={anyDirty ? `${t('Sincronizza')} · ${t('Modifiche locali da sincronizzare')}` : t('Sincronizza')}
       title={anyDirty ? t('Modifiche locali da sincronizzare') : undefined}
-      className={`hdr-circle ${isAuthErr || anyDirty ? 'hdr-circle-warn' : ''}`}
+      className={`hdr-circle`}
     >
       <span className="relative inline-flex shrink-0">
         {isSyncing ? (
-          <Loader2 size={19} strokeWidth={1.5} className="animate-spin" />
-        ) : isAuthErr ? (
-          <TriangleAlert size={19} strokeWidth={1.5} className="text-warn" />
-        ) : isOffline ? (
-          <CloudOff size={19} strokeWidth={1.5} className="opacity-60" />
+          <RefreshCw size={19} strokeWidth={2} className="animate-spin text-warn" />
+        ) : isAuthErr || isOffline ? (
+          <CircleAlert size={19} strokeWidth={2} className="text-exp" />
         ) : (
-          <Cloud size={19} strokeWidth={1.5} />
+          <CircleCheck size={19} strokeWidth={2} className="text-inc" />
         )}
         {anyDirty && !isSyncing && !isAuthErr && (
           <span aria-hidden="true" data-testid="sync-dirty-dot" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-warn ring-1 ring-surface" />
