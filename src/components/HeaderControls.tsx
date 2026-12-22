@@ -4,13 +4,11 @@ import {
   BellRing,
   Check,
   CheckCheck,
+  CircleAlert,
   Cloud,
-  CloudOff,
   Dumbbell,
-  Loader2,
   RefreshCw,
   Settings,
-  TriangleAlert,
   Users,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -49,43 +47,23 @@ export function SyncPill() {
       data-tour="sync"
       aria-label={anyDirty ? `${t('Sincronizza')} · ${t('Modifiche locali da sincronizzare')}` : t('Sincronizza')}
       title={anyDirty ? t('Modifiche locali da sincronizzare') : undefined}
-      className={`group flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
-        isAuthErr
-          ? 'border-warn/40 bg-warn/10 text-warn'
-          : isOffline
-            ? 'border-line/60 bg-bg text-muted'
-            : anyDirty
-              ? 'border-warn/40 bg-warn/10 text-ink hover:border-warn/60'
-              : 'border-line/50 bg-bg/80 text-ink hover:border-brand/40 hover:bg-bg'
-      }`}
+      className={`hdr-circle`}
     >
       <span className="relative inline-flex shrink-0">
         {isSyncing ? (
-          <Loader2 size={13} className="animate-spin text-brand" />
-        ) : isAuthErr ? (
-          <TriangleAlert size={13} className="text-warn" />
-        ) : isOffline ? (
-          <CloudOff size={13} className="text-muted" />
+          <RefreshCw size={19} strokeWidth={2} className="animate-spin text-warn" />
+        ) : isAuthErr || isOffline ? (
+          <CircleAlert size={19} strokeWidth={2} className="text-exp" />
         ) : (
-          <Cloud size={13} className="text-brand" />
+          <span className="relative inline-flex text-inc">
+            <Cloud size={21} strokeWidth={1.75} />
+            <Check size={10} strokeWidth={3.5} className="absolute left-[6.5px] top-[6.5px]" />
+          </span>
         )}
         {anyDirty && !isSyncing && !isAuthErr && (
           <span aria-hidden="true" data-testid="sync-dirty-dot" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-warn ring-1 ring-surface" />
         )}
       </span>
-      <span className="hidden text-[11px] font-bold min-[420px]:inline">
-        {isSyncing
-          ? t('Sync…')
-          : isAuthErr
-            ? t('Riconnetti')
-            : isOffline
-              ? t('Offline')
-              : t('Sincronizza')}
-      </span>
-      <RefreshCw
-        size={11}
-        className={`opacity-60 transition group-hover:opacity-100 ${isSyncing ? 'animate-spin' : ''}`}
-      />
     </button>
   )
 }
@@ -100,9 +78,9 @@ export function NotificationBell({ onClick }: { onClick: () => void }) {
         onClick={onClick}
         data-tour="notifications"
         aria-label={unread ? t('Notifiche ({n} non lette)', { n: unread }) : t('Notifiche')}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-line/50 bg-bg/80 text-muted transition hover:border-brand/40 hover:bg-bg hover:text-ink active:scale-95"
+        className="hdr-circle"
       >
-        <Bell size={16} />
+        <Bell size={19} strokeWidth={1.5} />
       </button>
       {unread > 0 && (
         <span
@@ -124,9 +102,9 @@ export function SettingsButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       data-tour="settings"
       aria-label={t('Impostazioni')}
-      className="icon-btn !min-h-9 !min-w-9"
+      className="hdr-circle"
     >
-      <Settings size={19} aria-hidden />
+      <Settings size={19} strokeWidth={1.5} aria-hidden />
     </button>
   )
 }
@@ -139,7 +117,7 @@ export function TopHeader({
   onOpenSettings: () => void
 }) {
   return (
-    <div className="glass flex shrink-0 items-center gap-1.5 rounded-full p-1">
+    <div className="flex shrink-0 items-center gap-2">
       <SyncPill />
       <NotificationBell onClick={onOpenNotifications} />
       <SettingsButton onClick={onOpenSettings} />

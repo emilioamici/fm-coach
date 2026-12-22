@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.98',
+    date: '2026-12-22',
+    title: { it: 'Pulsanti in alto ridisegnati', en: 'Redesigned top buttons' },
+    items: [
+      { it: 'Impostazioni, sincronizza e notifiche sono ora tre cerchi separati e uguali, con fondo traslucido e bordo sottile. Il tasto di sincronizzazione non ha più la scritta: nuvola verde con check se è tutto ok, frecce gialle che girano durante la sincronizzazione, punto esclamativo rosso se c’è un problema.', en: 'Settings, sync and notifications are now three separate, identical circles with a translucent fill and thin border. The sync button has no label anymore: green cloud with a check when all is well, spinning yellow arrows while syncing, red exclamation mark on a problem.' },
+    ],
+  },
+  {
     version: '1.1.97',
     date: '2026-12-22',
     title: { it: 'GitHub tra i collegamenti dell’autore', en: 'GitHub among the author’s links' },
