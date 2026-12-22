@@ -4,6 +4,7 @@ import { t } from '../i18n'
 import { Fixed, Sheet } from './ui'
 import { Mascot } from './Mascot'
 import { fmtClock, intervalSteps, totalSeconds, type TimerStep } from '../lib/timer'
+import { useUpdateBusy } from '../lib/updateGuard'
 
 const SOUND_KEY = 'trainer:timerSound'
 const loadSound = () => {
@@ -21,6 +22,7 @@ interface Props {
 
 /** Player a schermo intero: guida serie, recuperi e superset. Il tempo è calcolato su orologio reale (non perde colpi in background). */
 export function WorkoutTimer({ open, title, steps, onClose, onFinish }: Props) {
+  useUpdateBusy(open) // con il timer aperto l'app non si aggiorna da sola
   const [started, setStarted] = useState(false)
   const [idx, setIdx] = useState(0)
   const [remaining, setRemaining] = useState(0) // ms
