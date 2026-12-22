@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.71',
+    date: '2026-12-22',
+    title: { it: 'Aggiornamento automatico dell’app', en: 'Automatic app updates' },
+    items: [
+      { it: 'Non serve più toccare «Aggiorna»: l’app si aggiorna da sola quando la apri o quando la metti in background.', en: 'No more tapping “Update”: the app updates itself when you open it or when you send it to the background.' },
+      { it: 'Mai durante un timer di allenamento o mentre stai scrivendo un testo, così non perdi nulla.', en: 'Never during a workout timer or while you are typing, so you never lose anything.' },
+    ],
+  },
+  {
     version: '1.0.68',
     date: '2026-12-22',
     title: { it: 'Guida per salvare l’app sulla Home', en: 'Guide to save the app on your Home Screen' },

@@ -129,7 +129,7 @@ export default function App() {
       />
       <InstallSheet open={installOpen} onClose={() => setInstallOpen(false)} />
       <WhatsNew open={showNews} entries={news} onClose={closeNews} />
-      <UpdatePrompt calm={calm} />
+      <UpdatePrompt />
       <Walkthrough open={showTour} role={e.role} tab={tabNow as TourTab} onTab={(x) => { setPlanDate(null); setTab(x) }} onClose={() => setTourOpen(false)} />
     </>
   )
