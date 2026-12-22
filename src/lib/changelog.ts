@@ -18,6 +18,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    version: '1.0.70',
+    date: '2026-12-22',
+    title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },
+    items: [
+      { it: 'Piccole correzioni ad alcuni testi dell’app.', en: 'Small fixes to some of the app’s texts.' },
+    ],
+  },
+  {
     version: '1.0.69',
     date: '2026-12-22',
     title: { it: 'Liquid Glass aggiornato allo stile iOS 27', en: 'Liquid Glass refreshed for iOS 27' },
