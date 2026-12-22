@@ -107,23 +107,6 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
       </div>
       <Confirm open={logoutAsk} zIndex={70} title={t('Uscire dall’account?')} text={t('Verrai scollegato da Google su questo dispositivo. Potrai rientrare quando vuoi.')} confirmLabel={t('Esci')} onConfirm={() => void e.disconnect()} onClose={() => setLogoutAsk(false)} />
 
-      {onOpenTour && (
-        <div className="flex items-center justify-between gap-3 rounded-inset glass-inset p-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand">
-              <Compass size={17} />
-            </span>
-            <div>
-              <p className="text-sm font-bold text-ink">{t('Tour guidato')}</p>
-              <p className="text-xs text-muted">{t('Ti accompagno tra le funzioni dell’app, schermata per schermata')}</p>
-            </div>
-          </div>
-          <button type="button" className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold" onClick={onOpenTour}>
-            {t('Avvia')}
-          </button>
-        </div>
-      )}
-
       {onOpenInstall && inst.offer && (
         <div className="flex items-center justify-between gap-3 rounded-inset glass-inset p-3">
           <div className="flex items-center gap-2.5">
@@ -337,6 +320,18 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
               </span>
             </span>
             <span className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold">{t('Apri')}</span>
+          </button>
+        )}
+        {onOpenTour && (
+          <button type="button" className="flex w-full items-center justify-between gap-3 rounded-2xl bg-bg p-3 text-left active:bg-line/30" onClick={onOpenTour}>
+            <span className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 text-brand"><Compass size={17} /></span>
+              <span>
+                <span className="block text-sm font-bold text-ink">{t('Tour guidato')}</span>
+                <span className="block text-xs text-muted">{t('Ti accompagno tra le funzioni dell’app, schermata per schermata')}</span>
+              </span>
+            </span>
+            <span className="btn btn-soft !py-1.5 !px-3 !text-xs font-bold">{t('Avvia')}</span>
           </button>
         )}
         <div className="space-y-2.5 rounded-2xl bg-bg p-3">
