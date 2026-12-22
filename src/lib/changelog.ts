@@ -9,7 +9,7 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.1.88',
+    version: '1.1.90',
     date: '2026-12-22',
     title: { it: 'Importazione solo con il tuo AI', en: 'Import only with your own AI' },
     items: [
@@ -17,6 +17,15 @@ export const CHANGELOG: ChangelogEntry[] = [
       { it: 'Niente più codici d’invito: il coach scrive l’email Google dell’atleta (o dei componenti del gruppo) e l’atleta, accedendo con quell’account, trova da solo il suo piano.', en: 'No more invite codes: the coach writes the athlete’s (or group members’) Google email and the athlete, signing in with that account, finds their plan on their own.' },
       { it: 'Alla creazione di un atleta individuale si sceglie la mascotte.', en: 'When creating an individual athlete you choose the mascot.' },
       { it: 'Informativa e Condizioni d’uso aggiornate: l’app non invia più file a nessun servizio AI.', en: 'Privacy policy and Terms of use updated: the app no longer sends files to any AI service.' },
+    ],
+  },
+  {
+    version: '1.1.89',
+    date: '2026-12-22',
+    title: { it: 'Tutti i database in una sola cartella di Drive', en: 'All databases in a single Drive folder' },
+    items: [
+      { it: 'I file dei piani e il registro del coach stanno tutti in «Il mio Drive» > _fmcoach-DB, senza sottocartelle: aggiungere un atleta o un gruppo non crea nuove cartelle.', en: 'Plan files and the coach registry all live in “My Drive” > _fmcoach-DB, with no subfolders: adding an athlete or group creates no new folders.' },
+      { it: 'I file creati nelle vecchie cartelle non vengono toccati.', en: 'Files created in the old folders are left untouched.' },
     ],
   },
   {
