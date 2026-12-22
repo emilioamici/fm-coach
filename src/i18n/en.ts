@@ -353,6 +353,8 @@ export const en: Record<string, string> = {
   "Programma svolto ({n} esercizi):": "Program completed ({n} exercises):",
   "Progressi": "Progress",
   "Prossimo: {title} · {date}": "Next: {title} · {date}",
+  "Stai vedendo dati demo": "You are viewing demo data",
+  "Togli i dati demo": "Remove demo data",
   "Prova senza account (dati demo)": "Try without an account (demo data)",
   "Push Press esplosivo con manubri": "Dumbbell Push Press",
   "Quando segni una sessione come completata la trovi qui.": "When you mark a session as completed you'll find it here.",

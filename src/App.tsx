@@ -9,6 +9,7 @@ import { isLangChosen, setLangPref, useLangPref } from './i18n'
 import { Gate } from './components/Gate'
 import { LanguageGate } from './components/LanguageGate'
 import { GiftScreen } from './components/GiftScreen'
+import { DemoBanner } from './components/DemoBanner'
 import { InstallBanner, startVisitCount } from './components/InstallBanner'
 import { InstallSheet } from './components/InstallSheet'
 import { InstallGuide } from './components/InstallGuide'
@@ -111,6 +112,7 @@ export default function App() {
               onOpenSettings={() => setSettingsOpen(true)}
             />
           </div>
+          {!waitingInvite && <DemoBanner />}
           {waitingInvite && <InviteWall />}
           {!waitingInvite && tab === 'today' && <InstallBanner calm={calm} onHowTo={() => setInstallOpen(true)} />}
           {!waitingInvite && <AnimatePresence mode="wait" initial={false}>
