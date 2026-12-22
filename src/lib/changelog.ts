@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.83',
+    date: '2026-12-22',
+    title: { it: 'Testata di Gruppi e Atleti più ordinata', en: 'Cleaner Groups & Athletes header' },
+    items: [
+      { it: 'I pulsanti Aggiungi, Importa/Esporta e Riepilogo ora stanno su una riga dedicata sotto al titolo, come in Schede.', en: 'Add, Import/Export, and Monthly Recap now sit in a dedicated row below the title, matching Sheets.' },
+    ],
+  },
+  {
     version: '1.0.80',
     date: '2026-12-22',
     title: { it: 'Schermata iniziale più semplice', en: 'Simpler start screen' },
