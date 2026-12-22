@@ -75,7 +75,7 @@ export function GoalsSheet({ open, goals, today, canAdd, onAdd, onOpen, onClose 
   const past = goals.filter((g) => g.endDate < today).reverse()
   const row = (g: Goal) => (
     <li key={g.id}>
-      <button className="flex w-full items-center gap-3 rounded-2xl glass-inset p-3 text-left active:bg-line/30" onClick={() => onOpen(g)} data-testid="goal-row">
+      <button className="flex w-full items-center gap-3 rounded-inset glass-inset p-3 text-left active:bg-line/30" onClick={() => onOpen(g)} data-testid="goal-row">
         <Trophy size={18} className="shrink-0 text-warn" />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{g.title}</span>

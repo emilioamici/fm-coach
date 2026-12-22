@@ -9,6 +9,32 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.85',
+    date: '2026-12-22',
+    title: { it: 'Rifiniture di coerenza visiva e pulizia locale', en: 'Visual consistency and local storage cleanup' },
+    items: [
+      { it: 'Uniformati gli angoli concentrici su tutte le righe e card incassate.', en: 'Unified concentric corners across all inset rows and cards.' },
+      { it: 'La memoria locale delle card chiuse in «Oggi» elimina ora automaticamente gli ID di allenamenti non più presenti.', en: 'Collapsed card state on Today now automatically prunes IDs of deleted workouts.' },
+    ],
+  },
+  {
+    version: '1.0.84',
+    date: '2026-12-22',
+    title: { it: 'Schede forza più sicure da gestire', en: 'Safer strength sheet actions' },
+    items: [
+      { it: 'Il tasto Elimina nelle schede forza è ora separato da Modifica per evitare tocchi accidentali su telefono.', en: 'The Delete button on strength sheets is now separated from Edit to prevent accidental taps on mobile.' },
+      { it: 'Resa più affidabile la riapertura dell’editor tra schede diverse.', en: 'Made reopening the sheet editor more reliable across different sheets.' },
+    ],
+  },
+  {
+    version: '1.0.83',
+    date: '2026-12-22',
+    title: { it: 'Testata di Gruppi e Atleti più ordinata', en: 'Cleaner Groups & Athletes header' },
+    items: [
+      { it: 'I pulsanti Aggiungi, Importa/Esporta e Riepilogo ora stanno su una riga dedicata sotto al titolo, come in Schede.', en: 'Add, Import/Export, and Monthly Recap now sit in a dedicated row below the title, matching Sheets.' },
+    ],
+  },
+  {
     version: '1.0.82',
     date: '2026-12-22',
     title: { it: 'Navigazione più chiara su telefono e iPad', en: 'Clearer navigation on phone and iPad' },

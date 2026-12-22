@@ -259,7 +259,7 @@ export function ImportExportSheet({
     })
   }
   const pdfCard = currentDb ? (
-    <div className="space-y-2.5 rounded-2xl glass-inset p-3">
+    <div className="space-y-2.5 rounded-inset glass-inset p-3">
       <p className="label !mb-0 flex items-center gap-1.5"><FileText size={14} />{t('PDF da stampare')}</p>
       <Segmented id="pdfscope" value={pdfScope} onChange={setPdfScope} options={[{ value: 'all', label: t('Tutto il piano') }, { value: 'week', label: t('Questa settimana') }]} />
       <div className="flex items-center justify-between gap-3 rounded-xl bg-bg p-2.5">

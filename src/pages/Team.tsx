@@ -100,16 +100,26 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
         title={kind === 'groups' ? t('Gruppi') : t('Atleti')}
         sub={kind === 'groups' ? (groups.length === 1 ? t('1 gruppo') : t('{n} gruppi', { n: groups.length })) : pros.length === 1 ? t('1 atleta individuale') : t('{n} atleti individuali', { n: pros.length })}
       />
-      {/* i pulsanti principali sotto il titolo (come in Schede): l'intestazione su iPhone resta leggibile */}
-      <div className="mb-3 grid grid-cols-[1fr_auto_auto] gap-2">
+      <div className="mb-4 grid grid-cols-[1fr_auto_auto] gap-2">
         <button data-tour="team-add" className="btn btn-primary !py-3" onClick={() => setNewOpen(true)}>
           <Plus size={18} />
           {t('Aggiungi')}
         </button>
-        <button data-tour="team-import" className="btn btn-soft !py-3" onClick={() => setIeSourceId(filteredList[0]?.id ?? list[0]?.id ?? 'personal')}>
-          <ArrowUpDown size={18} />{t('Importa / Esporta')}
+        <button
+          data-tour="team-import"
+          className="btn btn-soft !px-3.5 !py-3"
+          onClick={() => setIeSourceId(filteredList[0]?.id ?? list[0]?.id ?? 'personal')}
+          aria-label={t('Importa / Esporta')}
+          title={t('Importa / Esporta')}
+        >
+          <ArrowUpDown size={18} />
         </button>
-        <button className="btn btn-soft !py-3" onClick={() => setRecapOpen(true)} aria-label={t('Riepilogo mensile')}>
+        <button
+          className="btn btn-soft !px-3.5 !py-3"
+          onClick={() => setRecapOpen(true)}
+          aria-label={t('Riepilogo mensile')}
+          title={t('Riepilogo mensile')}
+        >
           <ReceiptText size={18} />
         </button>
       </div>
