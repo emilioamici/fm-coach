@@ -167,9 +167,9 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish, persist, r
     <Fixed>
       <div role="dialog" aria-label={t('Timer allenamento')} className="fixed inset-0 z-[70] flex flex-col bg-bg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2">
-          <button className="icon-btn" aria-label={t('Chiudi timer')} onClick={onClose}><X size={20} /></button>
+          <button className="icon-btn !min-h-12 !min-w-12" aria-label={t('Chiudi timer')} onClick={onClose}><X size={20} /></button>
           <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold">{title}</p>
-          <button className="icon-btn" aria-label={sound ? t('Disattiva suoni') : t('Attiva suoni')} onClick={toggleSound}>
+          <button className="icon-btn !min-h-12 !min-w-12" aria-label={sound ? t('Disattiva suoni') : t('Attiva suoni')} onClick={toggleSound}>
             {sound ? <Volume2 size={20} /> : <VolumeX size={20} />}
           </button>
         </div>
@@ -221,7 +221,7 @@ export function WorkoutTimer({ open, title, steps, onClose, onFinish, persist, r
                 </button>
               )}
               {s.kind === 'rest' && (
-                <button className="btn btn-soft !py-2 !text-xs" onClick={() => setRemaining((r) => r + 15000)}>
+                <button className="btn btn-soft !min-h-12 !py-2.5 !text-sm" onClick={() => setRemaining((r) => r + 15000)}>
                   <Plus size={14} />{t('15 secondi')}
                 </button>
               )}
