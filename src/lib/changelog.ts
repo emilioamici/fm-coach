@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.98',
+    date: '2026-12-22',
+    title: { it: 'Pulsanti in alto ridisegnati', en: 'Redesigned top buttons' },
+    items: [
+      { it: 'Impostazioni, sincronizza e notifiche sono ora tre cerchi separati e uguali, con fondo traslucido, bordo sottile e icona a tratto fine.', en: 'Settings, sync and notifications are now three separate, identical circles with a translucent fill, thin border and fine-line icon.' },
+    ],
+  },
+  {
     version: '1.1.96',
     date: '2026-12-22',
     title: { it: 'Notifiche: niente più schermata bloccata', en: 'Notifications: no more stuck screen' },

@@ -174,6 +174,20 @@ input[type='date'], input[type='time'], input[type='datetime-local'] { line-heig
     transition: transform var(--dur-press) var(--ease-glass), background-color var(--dur-press) var(--ease-glass);
   }
 
+  /* pulsanti tondi della testata (impostazioni, sincronizza, notifiche): cerchi separati, velo traslucido, bordo sottile, icona a tratto fine */
+  .hdr-circle {
+    @apply inline-flex shrink-0 select-none items-center justify-center rounded-full text-ink;
+    width: 40px; height: 40px;
+    background: rgb(var(--ink) / 0.10);
+    -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgb(var(--ink) / 0.14);
+    box-shadow: 0 1px 2px rgb(var(--glass-shade));
+    transition: transform var(--dur-press) var(--ease-glass), background-color var(--dur-press) var(--ease-glass);
+  }
+  .hdr-circle:hover { background: rgb(var(--ink) / 0.16); }
+  .hdr-circle:active { transform: scale(0.95); }
+  .hdr-circle-warn { border-color: rgb(var(--warn) / 0.5); }
+
   /* ===== Campi ===== */
   .input {
     @apply w-full min-w-0 max-w-full px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/80 focus:outline-none;
