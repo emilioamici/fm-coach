@@ -2,7 +2,7 @@ import { t } from '../i18n'
 import { idbDel, idbGet, idbSet } from '../lib/idb'
 import {
   emptyRegistry, mergeDb, placeholderDb, mergeRegistry, newAthlete, newDb, parseDb, parseRegistry, removeEntry, sameContent, updateAthlete, upsertEntry, removeTemplate, templateFromSession, upsertTemplate } from '../lib/db'
-import { clearPendingJoin, inviteLink, parseInviteCode, pendingJoin, setPendingJoin } from '../lib/invite'
+import { parseFileId } from '../lib/invite'
 import { slug, uid } from '../lib/ids'
 import { nowISO } from '../lib/dates'
 import { addNotification } from '../lib/notifications'
@@ -110,7 +110,6 @@ export class Engine {
       await this.loadAccount()
       if (this.sessionReturn === 'ok' && this.account) this.notify(t('Collegato a Google come {email}', { email: this.account.email }))
       this.finishOnboarding()
-      void this.autoJoinPending()
     }
     this.authChecked = true
     this.emit()
@@ -364,7 +363,6 @@ export class Engine {
       this.setAuth('in')
       this.notify(t('Collegato a Google come {email}', { email: this.account.email }))
       this.finishOnboarding()
-      void this.autoJoinPending()
       await this.syncAll()
     } catch (e) { this.notify(errMsg(e), 'err') }
   }
@@ -387,11 +385,9 @@ export class Engine {
     LS.set('gate', 'skip'); this.emit()
   }
   dismissRelogin() { this.gateDismissed = true; this.emit() }
-  /** Accesso dalla schermata iniziale: ruolo scelto, eventuale codice d'invito da usare dopo l'accesso. */
-  async beginLogin(role: UserRole, inviteCode?: string) {
+  /** Accesso dalla schermata iniziale: ruolo scelto. Un atleta trova da solo il piano a cui il coach lo ha invitato con l'email. */
+  async beginLogin(role: UserRole) {
     this.role = role; LS.set('role', role)
-    const code = inviteCode ? parseInviteCode(inviteCode) : null
-    if (code) setPendingJoin(code)
     if (LS.get('gate') !== 'skip' && !LS.get('onboarded')) LS.set('onboard', '1')
     this.emit()
     await this.connect()
@@ -612,14 +608,19 @@ export class Engine {
     this.touchRegistry()
   }
 
-  /** Condivisione del file (ruolo scrittore) + email di Drive; restituisce link e codice da copiare. */
-  /** `email`: l'indirizzo appena scritto dal coach; se manca si usa quello del registro. Il piano si condivide con QUELLO, non con uno vecchio. */
-  async inviteAthlete(athleteId: string, email?: string): Promise<{ link: string; code: string; emailed: boolean; bridge: boolean }> {
+  /**
+   * Invita con l'email: condivide il file su Drive (ruolo scrittore) con quell'indirizzo Google e lo registra sul ponte, così
+   * l'atleta (o il componente del gruppo), accedendo con quell'account, trova da solo il piano. `email`: l'indirizzo appena
+   * scritto dal coach; per un atleta individuale si salva anche nel registro (per i gruppi no: ogni componente ha la sua email).
+   */
+  async inviteAthlete(athleteId: string, email?: string): Promise<{ emailed: boolean; bridge: boolean }> {
     const sid = 'athlete:' + athleteId
     let entry = this.registry.athletes.find((x) => x.athleteId === athleteId)
     if (!entry) throw new Error(t('Atleta non trovato'))
     const to = (email ?? entry.email ?? '').trim().toLowerCase()
-    if (to !== (entry.email ?? '')) { entry = { ...entry, email: to || null }; this.registry = upsertEntry(this.registry, entry) }
+    if (!to) throw new Error(t('Scrivi l’email Google della persona da invitare.'))
+    const isGroup = entry.targetKind === 'group' || (entry.members?.length ?? 0) > 0
+    if (!isGroup && to !== (entry.email ?? '')) { entry = { ...entry, email: to }; this.registry = upsertEntry(this.registry, entry) }
     if (!entry.fileId) {
       if (!(await this.ensureToken())) throw new Error(t('Collega prima Google (Profilo → Sincronizzazione) per generare l’invito.'))
       await this.syncSource(sid)
@@ -628,25 +629,13 @@ export class Engine {
     if (!entry?.fileId) throw new Error(t('Non riesco a creare il file su Drive.'))
     const fileId = entry.fileId
     if (entry.shareClosed) { entry = { ...entry, shareClosed: false }; this.registry = upsertEntry(this.registry, entry) } // un nuovo invito riattiva la condivisione
-    // il codice d'invito lo crea il Worker alla registrazione sul ponte (serve l'accesso persistente del coach)
-    if (!this.inviteCodeOf(fileId)) await this.registerHouses(true, fileId)
-    const code = this.inviteCodeOf(fileId)
-    // senza ponte il link porta l'ID del file: funziona solo per chi è invitato per email (non concede accessi nuovi)
-    const link = inviteLink(code ?? fileId)
-    let emailed = false
-    if (to) {
-      const msg = code
-        ? t('Il tuo coach ti ha condiviso il piano di allenamento. Apri FM Coach, scegli "Collegati a un Coach" e incolla questo link: {link} — oppure il codice: {code}', { link, code })
-        : t('Il tuo coach ti ha condiviso il piano di allenamento. Apri FM Coach, scegli "Collegati a un Coach" e incolla questo link: {link}', { link })
-      await drive.shareFile(fileId, to, msg)
-      emailed = true
-    }
-    // si registra di nuovo DOPO la condivisione, così l'atleta invitato risulta tra gli inviti del ponte
+    await drive.shareFile(fileId, to, t('Il tuo coach ti ha condiviso il piano di allenamento. Apri FM Coach ({url}) e accedi con questo account Google: il piano compare da solo.', { url: location.origin + import.meta.env.BASE_URL }))
+    // si registra DOPO la condivisione, così l'invitato risulta tra gli inviti del ponte
     await this.registerHouses(true, fileId)
-    const bridged = !!getSession() && !!this.inviteCodeOf(fileId)
+    const bridged = !!getSession() && !!LS.get(`houseReg:${fileId}`)
     this.registry = upsertEntry(this.registry, { ...entry, shareClosed: false, invitedAt: nowISO() })
     this.touchRegistry()
-    return { link, code: code ?? '', emailed, bridge: bridged }
+    return { emailed: true, bridge: bridged }
   }
   /** Account con cui il file dell'atleta è condiviso (esclusi il proprietario). */
   async sharedWith(athleteId: string): Promise<{ id: string; email: string; role: string }[]> {
@@ -657,19 +646,17 @@ export class Engine {
   }
 
   /**
-   * Annulla la condivisione di un atleta o di un gruppo: PRIMA scollega il file dal ponte (il codice si cancella, così nessuno
-   * può riaggiungersi mentre si tolgono i permessi), POI toglie le condivisioni su Drive (si perde subito l'accesso, anche dal
+   * Annulla la condivisione di un atleta o di un gruppo: PRIMA scollega il file dal ponte (nessuno lo trova più tra gli inviti), POI toglie le condivisioni su Drive (si perde subito l'accesso, anche dal
    * ponte). Se il server non conferma lo scollegamento si ferma con un errore e non dichiara chiusa la condivisione.
-   * Un nuovo invito la riattiva (con un codice nuovo).
+   * Un nuovo invito con l'email la riattiva.
    */
   async unshare(athleteId: string): Promise<number> {
     const entry = this.registry.athletes.find((x) => x.athleteId === athleteId)
     if (!entry?.fileId) return 0
     if (!(await this.ensureToken())) throw new Error(t('Collega prima Google.'))
     try { await bridge.unregisterHouse(entry.fileId, drive.getToken() ?? '') }
-    catch { throw new Error(t('Il server non ha confermato la chiusura del codice: controlla la connessione e riprova.')) }
+    catch { throw new Error(t('Il server non ha confermato la chiusura dell’accesso: controlla la connessione e riprova.')) }
     LS.set(`houseReg:${entry.fileId}`, null)
-    LS.set(`houseCode:${entry.fileId}`, null)
     const list = await this.sharedWith(athleteId)
     for (const p of list) await drive.removePermission(entry.fileId, p.id)
     this.registry = upsertEntry(this.registry, { ...entry, shareClosed: true, invitedAt: null })
@@ -677,49 +664,17 @@ export class Engine {
     return list.length
   }
 
-  /** Riattiva il codice di un atleta con la condivisione annullata (senza ancora invitare nessuno). */
-  async reopenShare(athleteId: string) {
-    const entry = this.registry.athletes.find((x) => x.athleteId === athleteId)
-    if (!entry?.fileId) return
-    this.registry = upsertEntry(this.registry, { ...entry, shareClosed: false })
-    this.touchRegistry()
-    await this.registerHouses(true, entry.fileId)
-  }
-
-  /** Rinnova il codice d'invito: il vecchio smette subito di funzionare (chi è già tra le condivisioni resta). */
-  async rotateInvite(athleteId: string): Promise<string> {
-    const entry = this.registry.athletes.find((x) => x.athleteId === athleteId)
-    if (!entry?.fileId) throw new Error(t('Atleta non trovato'))
-    const tok = drive.getToken()
-    const r = tok ? await bridge.registerHouse(entry.fileId, tok, true) : null
-    if (!r?.code) throw new Error(t('Non riesco a rinnovare il codice: serve il server con il tuo accesso persistente.'))
-    LS.set(`houseCode:${entry.fileId}`, r.code)
-    LS.set(`houseReg:${entry.fileId}`, String(Date.now()))
-    this.emit()
-    return r.code
-  }
-
-  /** Codice d'invito del piano (dato dal Worker), se il piano è collegato al ponte. */
-  inviteCodeOf = (fileId: string): string | null => LS.get(`houseCode:${fileId}`) || null
-
-  /** Link e codice d'invito; null se il codice non c'è ancora (piano non collegato al ponte). */
-  inviteInfo = (athleteId: string) => {
-    const e = this.registry.athletes.find((x) => x.athleteId === athleteId)
-    const code = e?.fileId && !e.shareClosed ? this.inviteCodeOf(e.fileId) : null
-    return code ? { link: inviteLink(code), code } : null
-  }
-
   // ---------- atleta: collegarsi al piano di un coach ----------
   /**
    * Collegamento al piano di un coach. Ordine: 1) accesso diretto al file; 2) ponte del Worker (nessun Picker, nessuna chiave API:
-   * il file viene condiviso con questo account dal Worker, con l'accesso del coach); 3) Google Picker (serve una chiave API valida).
+   * vale per chi il coach ha invitato con l'email); 3) Google Picker (serve una chiave API valida).
    * `picker: false` salta il passo 3 (per i tentativi automatici, che non hanno un tocco dell'utente).
    */
   async linkCoach(input: string, opts: { picker?: boolean } = {}): Promise<void> {
-    const fileId = parseInviteCode(input)
-    if (!fileId) throw new Error(t('Codice o link non valido'))
+    const fileId = parseFileId(input)
+    if (!fileId) throw new Error(t('Piano non valido'))
     const existing = this.linked.find((l) => l.fileId === fileId)
-    if (existing) { this.role = 'athlete'; LS.set('role', 'athlete'); clearPendingJoin(); this.setActive(existing.id); return }
+    if (existing) { this.role = 'athlete'; LS.set('role', 'athlete'); this.setActive(existing.id); return }
     if (!(await this.ensureToken())) throw new Error(t('Collega prima Google (Profilo → Sincronizzazione).'))
     const noAccess = (e: unknown) => e instanceof drive.DriveError && (e.status === 404 || e.status === 403)
     let meta: drive.FileMeta | null = null
@@ -728,7 +683,7 @@ export class Engine {
     try { meta = await drive.getMeta(fileId) } catch (e) { if (!noAccess(e)) throw e }
     // 2) ponte del Worker
     if (!meta && (await bridge.bridgeAvailable())) {
-      let joinedId = fileId // il codice d'invito non è l'ID del file: lo restituisce il Worker
+      let joinedId = fileId
       try {
         const j = await bridge.joinHouse(fileId, drive.getToken()!)
         if (typeof j.fileId === 'string' && j.fileId) joinedId = j.fileId
@@ -747,15 +702,15 @@ export class Engine {
     if (!meta && opts.picker !== false && drive.pickerAvailable()) {
       const picked = await drive.pickSharedFile(fileId)
       if (!picked) throw new Error(t('Operazione annullata. Se il selettore mostrava «API key invalid», controlla la chiave API (vedi README).'))
-      try { meta = await drive.getMeta(picked) } catch { throw new Error(t('Controlla il codice e che il coach ti abbia invitato con questo account Google.')) }
+      try { meta = await drive.getMeta(picked) } catch { throw new Error(t('Controlla che il coach ti abbia invitato con questo account Google.')) }
     }
     if (!meta) {
       throw new Error(why || (drive.pickerAvailable()
-        ? t('Non riesco ad aprire il piano: controlla il codice e che il coach ti abbia invitato con questo account Google.')
+        ? t('Non riesco ad aprire il piano: controlla che il coach ti abbia invitato con questo account Google.')
         : t('Non riesco ad aprire il piano. Il coach deve inserire la tua email Google nell’invito (o servono il server e le chiavi del Picker: vedi README).')))
     }
     const already = this.linked.find((l) => l.fileId === meta!.id) // es. collegato prima con l'ID e ora con il codice
-    if (already) { this.role = 'athlete'; LS.set('role', 'athlete'); clearPendingJoin(); this.setActive(already.id); return }
+    if (already) { this.role = 'athlete'; LS.set('role', 'athlete'); this.setActive(already.id); return }
     const db = parseDb(await drive.download(meta.id))
     const id = 'linked:' + meta.id
     this.linked = [...this.linked, { id, fileId: meta.id, name: db.athlete.name }]
@@ -764,7 +719,6 @@ export class Engine {
     r.db = db; r.rev = meta.version; r.reconciled = true; r.dirty = false; r.status = 'synced'; r.lastSync = nowISO(); r.canEdit = meta.canEdit
     await this.persist(id)
     this.role = 'athlete'; LS.set('role', 'athlete')
-    clearPendingJoin() // collegato: il codice non serve più (altrimenti Impostazioni si riaprirebbe a ogni avvio)
     this.setPlanOrder(withMainFirst(this.sources().map((s) => s.id), id)) // il piano del coach diventa il principale
     this.invites = this.invites.filter((h) => h.id !== meta!.id)
     this.setActive(id)
@@ -787,20 +741,22 @@ export class Engine {
     const houses = (await bridge.myHouses(tok)).filter((h) => !this.linked.some((l) => l.fileId === h.id))
     const changed = JSON.stringify(houses.map((h) => h.id)) !== JSON.stringify(this.invites.map((h) => h.id))
     this.invites = houses
-    if (houses.length === 1 && this.linked.length === 0) {
-      try { await this.linkCoach(houses[0].id, { picker: false }); this.notify(t('Collegato al piano di {name}', { name: bridge.prettyPlanName(houses[0].name) })); return } catch { /* resta tra gli inviti */ }
+    // gli inviti arrivano solo da chi il coach ha invitato con l'email (e da coach ammessi dal server): si collegano da soli
+    for (const h of houses) {
+      try { await this.linkCoach(h.id, { picker: false }); this.notify(t('Collegato al piano di {name}', { name: bridge.prettyPlanName(h.name) })) } catch { /* resta tra gli inviti */ }
     }
+    const remaining = houses.filter((h) => !this.linked.some((l) => l.fileId === h.id)) // quelli che non si sono collegati da soli
     let seen: string[] = []
     try { seen = JSON.parse(LS.get('seenInvites') || '[]') as string[] } catch { seen = [] }
-    const fresh = houses.filter((h) => !seen.includes(h.id))
+    const fresh = remaining.filter((h) => !seen.includes(h.id))
     if (fresh.length) {
       LS.set('seenInvites', JSON.stringify([...seen, ...fresh.map((h) => h.id)].slice(-50)))
-      for (const h of fresh) addNotification({ title: t('Invito dal tuo coach'), body: t('«{name}» ti ha invitato: apri Impostazioni → Collegati a un Coach.', { name: bridge.prettyPlanName(h.name) }), kind: 'info' })
+      for (const h of fresh) addNotification({ title: t('Invito dal tuo coach'), body: t('«{name}» ti ha invitato ma non riesco ad aprirlo: apri Impostazioni → Collegati a un Coach e riprova.', { name: bridge.prettyPlanName(h.name) }), kind: 'info' })
     }
     if (changed) this.emit()
   }
 
-  /** Coach: registra sul ponte i file dei suoi atleti (serve l'accesso persistente), così l'atleta entra con il codice o con l'email. Ripete ogni 3 giorni. */
+  /** Coach: registra sul ponte i file dei suoi atleti (serve l'accesso persistente), così chi ha invitato con l'email trova il piano. Ripete ogni 3 giorni. */
   async registerHouses(force = false, only?: string) {
     const tok = drive.getToken()
     if (!getSession() || !tok || !workerUrl() || !this.registry.athletes.length || !(await bridge.bridgeAvailable())) return
@@ -808,30 +764,12 @@ export class Engine {
       if (!e.fileId || e.shareClosed || (only && e.fileId !== only)) continue
       const key = `houseReg:${e.fileId}`
       const last = Number(LS.get(key)) || 0
-      if (!force && Date.now() - last < 3 * 86_400_000 && LS.get(`houseCode:${e.fileId}`)) continue
-      const r = await bridge.registerHouse(e.fileId, tok)
-      if (r) {
-        LS.set(key, String(Date.now()))
-        if (r.code && r.code !== LS.get(`houseCode:${e.fileId}`)) { LS.set(`houseCode:${e.fileId}`, r.code); this.emit() } // il codice compare nella scheda
-      }
+      if (!force && Date.now() - last < 3 * 86_400_000) continue
+      if (await bridge.registerHouse(e.fileId, tok)) LS.set(key, String(Date.now()))
     }
   }
-  /** Il ponte è utilizzabile da questo coach (server con ponte + accesso persistente)? Serve a far funzionare il codice senza email. */
+  /** Il ponte è utilizzabile da questo coach (server con ponte + accesso persistente)? Serve perché l'atleta trovi da solo il piano. */
   bridgeReady = () => !!this.workerHealth?.bridge && !!getSession()
-
-  /**
-   * Dopo l'accesso: se c'era un codice d'invito in attesa NON ci si collega da soli. Un link `#join=` può arrivare da chiunque e
-   * collegarsi significa dare il proprio account Google come scrittore sul file di un altro e usarlo come piano principale:
-   * l'atleta deve prima vedere a chi si collega e toccare «Collega» (Impostazioni → Collegati a un coach, o la schermata
-   * d'attesa dell'invito), dove il codice è già compilato. Qui si avvisa soltanto.
-   */
-  async autoJoinPending() {
-    const code = pendingJoin()
-    if (!code || this.role !== 'athlete') return
-    const id = parseInviteCode(code)
-    if (id && this.linked.some((l) => l.fileId === id)) { clearPendingJoin(); return }
-    this.notify(t('Hai un invito in sospeso: apri Impostazioni → Collegati a un coach e tocca «Collega» per confermare.'))
-  }
 
   unlinkCoach(id: string) {
     this.linked = this.linked.filter((l) => l.id !== id)

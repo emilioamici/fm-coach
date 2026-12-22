@@ -5,7 +5,6 @@ import {
   CalendarClock,
   ChartLine,
   Check,
-  Copy,
   Mail,
   Palette,
   Plus,
@@ -17,8 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { t } from '../i18n'
-import { copyText } from '../lib/files'
-import { slug, uid } from '../lib/ids'
+import { uid } from '../lib/ids'
 import { newMeasurement, removeMeasurement, updateAthlete, upsertMeasurement } from '../lib/db'
 import { focusText } from '../lib/labels'
 import { athleteMascotOf, ATHLETE_MASCOTS } from '../lib/mascots'
@@ -702,14 +700,12 @@ export function ManageAthleteSheet({
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [emailInput, setEmailInput] = useState('')
-  const [copiedCode, setCopiedCode] = useState(false)
-  const [copiedLink, setCopiedLink] = useState(false)
+  const [inviteKey, setInviteKey] = useState(0)
 
   const src = sourceId ? e.sources().find((s) => s.id === sourceId) : null
   const db = sourceId ? e.dbOf(sourceId) : null
   const real = src?.kind === 'coach-athlete'
   const athleteId = src?.id.replace('athlete:', '') ?? ''
-  const info = real ? e.inviteInfo(athleteId) : null
   const entry = real ? e.registry.athletes.find((x) => x.athleteId === athleteId) : null
   useEffect(() => { if (entry?.fileId) void e.registerHouses(false, entry.fileId) }, [entry?.fileId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -717,7 +713,7 @@ export function ManageAthleteSheet({
     db?.athlete.targetKind === 'group' || (db?.athlete.members && db.athlete.members.length > 0)
   const members = db?.athlete.members ?? []
 
-  // Piano già condiviso: si offre «Annulla condivisione» (atleta singolo: il codice si nasconde; gruppo: resta, per i nuovi componenti)
+  // Piano già condiviso: si offre «Annulla condivisione» (gruppo: resta anche l'invito, per i nuovi componenti)
   const [shares, setShares] = useState<{ id: string; email: string; role: string }[] | null>(null)
   const [askUnshare, setAskUnshare] = useState(false)
   const checkShares = !!real && !!entry?.fileId && e.isAuthed()
@@ -775,44 +771,20 @@ export function ManageAthleteSheet({
     })
   }
 
-  // il codice lo crea il server (casuale, non è l'ID del file): finché il piano non è collegato al ponte non c'è
-  const inviteCode =
-    info?.code || (real ? '' : `DEMO-${slug(db?.athlete.name ?? 'atleta')}`)
-  const inviteUrl = info?.link || (real ? '' : `${location.origin}${location.pathname}#join=${inviteCode}`)
-  const [askRotate, setAskRotate] = useState(false)
-
   const inviteByEmail = async () => {
-    const targetEmail = emailInput.trim() || db?.athlete.email || ''
+    const targetEmail = (emailInput || (isGroup ? '' : db?.athlete.email) || '').trim().toLowerCase()
     if (!targetEmail) return
     setBusy(true)
     setErr('')
     try {
-      if (targetEmail !== db?.athlete.email) {
-        patch({ email: targetEmail.toLowerCase() })
-      }
-      const r = await e.inviteAthlete(athleteId, targetEmail)
-      e.notify(
-        r.emailed
-          ? t('Invito inviato: il file è stato condiviso con l’atleta')
-          : t('Invito pronto: copia il link o il codice')
-      )
+      if (!isGroup && targetEmail !== db?.athlete.email) patch({ email: targetEmail })
+      await e.inviteAthlete(athleteId, targetEmail)
+      e.notify(isGroup ? t('Invito inviato a {email}', { email: targetEmail }) : t('Invito inviato: il file è stato condiviso con l’atleta'))
+      if (isGroup) { setEmailInput(''); setInviteKey((k) => k + 1) } // si può invitare il componente successivo
     } catch (x) {
       setErr(x instanceof Error ? x.message : String(x))
     }
     setBusy(false)
-  }
-
-  const copy = async (s: string) =>
-    e.notify((await copyText(s)) ? t('Copiato') : t('Copia non riuscita'), 'info')
-
-  const share = (link: string) => {
-    if (navigator.share) {
-      void navigator
-        .share({ title: 'FM Coach', text: t('Ecco il tuo piano di allenamento'), url: link })
-        .catch(() => undefined)
-    } else {
-      void copy(link)
-    }
   }
 
   return (
@@ -902,7 +874,7 @@ export function ManageAthleteSheet({
               </Fold>
             )}
 
-            {/* Atleta singolo già condiviso: niente codice, solo «Annulla condivisione» */}
+            {/* Piano già condiviso: «Annulla condivisione» (per i gruppi si possono invitare altri componenti) */}
             {checking && <p className="px-1 text-xs text-muted">{t('Controllo della condivisione…')}</p>}
             {sharedNow && (
               <section className="space-y-3 rounded-inset glass-inset p-3.5">
@@ -913,129 +885,59 @@ export function ManageAthleteSheet({
                 </div>
                 <p className="break-all text-xs text-muted">{t('Condiviso con {list}', { list: (shares ?? []).map((x) => x.email).join(', ') })}</p>
                 <p className="text-xs text-muted">{isGroup
-                  ? t('Se annulli la condivisione tutti i componenti perdono subito l’accesso e il codice smette di funzionare. Per togliere una sola persona, toglila da Google Drive e rinnova il codice.')
-                  : t('Il codice non serve più. Se annulli la condivisione l’atleta perde subito l’accesso al piano; potrai invitarlo di nuovo.')}</p>
+                  ? t('Se annulli la condivisione tutti i componenti perdono subito l’accesso al piano. Per togliere una sola persona, toglila da Google Drive.')
+                  : t('Se annulli la condivisione l’atleta perde subito l’accesso al piano; potrai invitarlo di nuovo.')}</p>
                 <button type="button" className="btn btn-danger w-full" disabled={busy} onClick={() => setAskUnshare(true)}>{t('Annulla condivisione')}</button>
               </section>
             )}
-            {/* Condivisione codice invito (come in clean-duo, meal-duo e money-duo) */}
+            {/* Invito con l'email: niente codici, il piano compare da solo quando l'invitato accede con quell'account */}
             {(!sharedNow || isGroup) && !checking && (
-            <Fold id="ath-invite" defaultOpen icon={<Share2 size={18} />} title={isGroup ? t('Codice invito gruppo') : t('Codice invito per l’atleta')}
-              summary={entry?.invitedAt ? <span className="inline-flex items-center gap-1 font-semibold text-inc"><Check size={12} />{t('Invitato')}</span> : t('Codice, link ed email')}>
+            <Fold id="ath-invite" defaultOpen icon={<Mail size={18} />} title={isGroup ? t('Invita i componenti del gruppo') : t('Invita l’atleta')}
+              summary={entry?.invitedAt ? <span className="inline-flex items-center gap-1 font-semibold text-inc"><Check size={12} />{t('Invitato')}</span> : t('Con la sua email Google')}>
               {entry?.invitedAt && (
                 <Badge className="bg-inc/15 text-[10px] font-bold text-inc">
                   <Check size={10} />
                   {t('Invitato')}
                 </Badge>
               )}
-              <div>
-                <label className="label !mt-0 !text-[11px]">{t('Codice invito')}</label>
+              {real && entry?.shareClosed && <Notice kind="warn">{t('La condivisione è stata annullata: invita di nuovo con l’email qui sotto.')}</Notice>}
+              <p className="text-xs text-muted">
+                {isGroup
+                  ? t('Scrivi l’email Google di ogni componente e tocca «Invia»: quando accede all’app con quell’account trova da solo il piano del gruppo.')
+                  : t('Scrivi l’email Google dell’atleta e tocca «Invia»: quando accede all’app con quell’account trova da solo il suo piano.')}
+              </p>
+              <div className="space-y-2">
+                <label className="label !mt-0 !text-[11px]">{t('Email Google')}</label>
                 <div className="flex gap-2">
                   <input
-                    readOnly
-                    className="input flex-1 select-all font-mono !py-1.5 !text-xs"
-                    value={inviteCode}
-                    placeholder={t('Il codice appare quando il piano è collegato al server')}
-                    onFocus={(e) => e.currentTarget.select()}
+                    key={inviteKey}
+                    className="input flex-1 !py-1.5 !text-xs"
+                    type="email"
+                    placeholder={t('Email Google dell’atleta')}
+                    defaultValue={isGroup ? '' : db.athlete.email ?? ''}
+                    onChange={(ev) => setEmailInput(ev.target.value.trim().toLowerCase())}
                   />
                   <button
                     type="button"
-                    className="btn btn-soft !px-3 !py-1.5"
-                    aria-label={t('Copia codice')}
-                    disabled={!inviteCode}
-                    onClick={async () => {
-                      const ok = await copyText(inviteCode)
-                      if (ok) {
-                        setCopiedCode(true)
-                        setTimeout(() => setCopiedCode(false), 1500)
-                        e.notify(t('Codice copiato negli appunti'))
-                      }
-                    }}
+                    className="btn btn-soft whitespace-nowrap !px-3 !py-1.5 !text-xs"
+                    disabled={busy || !real || !e.isAuthed()}
+                    onClick={inviteByEmail}
                   >
-                    {copiedCode ? <Check size={15} className="text-inc" /> : <Copy size={15} />}
+                    <Mail size={14} />
+                    {t('Invia')}
                   </button>
                 </div>
-                <p className="mt-1 px-1 text-xs text-muted">
-                  {t(
-                    'Il codice da dare all’atleta: dopo l’accesso lo incolla in «Collegati a un Coach».'
-                  )}
-                </p>
-                {real && entry?.shareClosed && (
-                  <div className="mt-1 space-y-2">
-                    <Notice kind="warn">{t('La condivisione è stata annullata: il codice non è attivo. Invita di nuovo l’atleta con l’email qui sotto, oppure riattiva il codice.')}</Notice>
-                    <button type="button" className="btn btn-soft w-full" disabled={busy} onClick={async () => { await e.reopenShare(athleteId); e.notify(t('Codice riattivato')) }}>{t('Riattiva il codice')}</button>
-                  </div>
+                {!e.isAuthed() ? (
+                  <p className="text-xs text-warn">
+                    {t('Collega prima Google nelle Impostazioni per inviare inviti automatici via Drive.')}
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted">
+                    {t('L’invito condivide il file su Google Drive con quell’indirizzo.')}
+                  </p>
                 )}
-                {real && !entry?.shareClosed && (e.bridgeReady()
-                  ? <div className="mt-1 space-y-2">
-                      <p className="px-1 text-xs text-inc">{t('Il codice basta: il file viene condiviso in automatico con l’account Google di chi lo inserisce. Chi ha il codice può entrare: non pubblicarlo.')}</p>
-                      {inviteCode && <button type="button" className="btn btn-soft w-full !py-1.5 !text-xs" disabled={busy} onClick={() => setAskRotate(true)}>{t('Rinnova il codice')}</button>}
-                    </div>
-                  : <Notice kind="warn">{t('Il solo codice non basta: serve il server (Worker) con il ponte e il tuo accesso persistente. Altrimenti inserisci l’email Google dell’atleta qui sotto e tocca «Invia».')}</Notice>)}
+                {real && !e.bridgeReady() && <Notice kind="warn">{t('Senza il server (Worker) e il tuo accesso persistente l’invitato riceve il file su Drive ma non lo trova da solo nell’app. Controlla il server nelle Impostazioni.')}</Notice>}
               </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  className="btn btn-soft flex-1 !py-2 !text-xs"
-                  disabled={!inviteUrl}
-                  onClick={async () => {
-                    const ok = await copyText(inviteUrl)
-                    if (ok) {
-                      setCopiedLink(true)
-                      setTimeout(() => setCopiedLink(false), 1500)
-                      e.notify(t('Link invito copiato'))
-                    }
-                  }}
-                >
-                  {copiedLink ? <Check size={14} className="text-inc" /> : <Copy size={14} />}
-                  {t('Copia link')}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary flex-1 !py-2 !text-xs"
-                  disabled={!inviteUrl}
-                  onClick={() => share(inviteUrl)}
-                >
-                  <Share2 size={14} />
-                  {t('Condividi')}
-                </button>
-              </div>
-
-              {real && (
-                <div className="space-y-2 border-t border-line/60 pt-2.5">
-                  <label className="label !mt-0 !text-[11px]">
-                    {t('Invia invito via email (Google Drive)')}
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      className="input flex-1 !py-1.5 !text-xs"
-                      type="email"
-                      placeholder={t('Email Google dell’atleta')}
-                      defaultValue={db.athlete.email ?? ''}
-                      onChange={(ev) => setEmailInput(ev.target.value.trim().toLowerCase())}
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-soft whitespace-nowrap !px-3 !py-1.5 !text-xs"
-                      disabled={busy || !e.isAuthed()}
-                      onClick={inviteByEmail}
-                    >
-                      <Mail size={14} />
-                      {t('Invia')}
-                    </button>
-                  </div>
-                  {!e.isAuthed() ? (
-                    <p className="text-xs text-warn">
-                      {t('Collega prima Google nelle Impostazioni per inviare inviti automatici via Drive.')}
-                    </p>
-                  ) : (
-                    <p className="text-xs text-muted">
-                      {t('L’invito via email condivide direttamente il file su Google Drive dell’atleta.')}
-                    </p>
-                  )}
-                </div>
-              )}
             </Fold>
             )}
 
@@ -1099,22 +1001,10 @@ export function ManageAthleteSheet({
         onClose={() => setAskUnshare(false)}
       />
       <Confirm
-        open={askRotate}
-        title={t('Rinnovare il codice?')}
-        text={t('Il codice e il link attuali smettono subito di funzionare. Chi ha già accesso al piano lo mantiene: per togliere qualcuno, toglilo da Google Drive.')}
-        confirmLabel={t('Rinnova il codice')}
-        onConfirm={async () => {
-          setBusy(true)
-          try { await e.rotateInvite(athleteId); e.notify(t('Nuovo codice pronto')) } catch (x) { setErr(x instanceof Error ? x.message : String(x)) }
-          setBusy(false)
-        }}
-        onClose={() => setAskRotate(false)}
-      />
-      <Confirm
         open={ask}
         title={isGroup ? t('Rimuovere il gruppo?') : t('Rimuovere l’atleta?')}
         text={t(
-          'L’elemento sparirà dalla tua lista e perderà subito l’accesso al piano (codice d’invito chiuso e condivisioni su Drive tolte). Il file su Drive non viene cancellato.'
+          'L’elemento sparirà dalla tua lista e perderà subito l’accesso al piano (accesso chiuso sul server e condivisioni su Drive tolte). Il file su Drive non viene cancellato.'
         )}
         confirmLabel={t('Rimuovi')}
         onConfirm={() => {

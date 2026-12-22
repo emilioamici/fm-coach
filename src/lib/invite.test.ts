@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { parseInviteCode } from './invite'
+import { parseFileId } from './invite'
 
-describe('parseInviteCode', () => {
+describe('parseFileId', () => {
   const id = '1AbC_dEf-GhIjKlMnOpQrStUv'
-  it('accetta codice, link d’invito e link di Drive', () => {
-    expect(parseInviteCode(id)).toBe(id)
-    expect(parseInviteCode(`  https://utente.github.io/fm-coach/#join=${id} `)).toBe(id)
-    expect(parseInviteCode(`https://drive.google.com/file/d/${id}/view?usp=sharing`)).toBe(id)
-    expect(parseInviteCode(`https://drive.google.com/open?id=${id}`)).toBe(id)
+  it('accetta l’ID e i link di Drive', () => {
+    expect(parseFileId(id)).toBe(id)
+    expect(parseFileId(`https://drive.google.com/file/d/${id}/view?usp=sharing`)).toBe(id)
+    expect(parseFileId(`https://drive.google.com/open?id=${id}`)).toBe(id)
   })
   it('rifiuta testo non valido', () => {
-    expect(parseInviteCode('')).toBeNull()
-    expect(parseInviteCode('ciao')).toBeNull()
-    expect(parseInviteCode('due parole')).toBeNull()
+    expect(parseFileId('')).toBeNull()
+    expect(parseFileId('ciao')).toBeNull()
+    expect(parseFileId('due parole')).toBeNull()
   })
 })

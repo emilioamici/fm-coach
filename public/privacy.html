@@ -59,7 +59,7 @@
 <p>L'app usa un Worker Cloudflare che fa da tramite per queste funzioni.</p>
 <ul>
   <li><strong>Accesso persistente</strong>: il Worker conserva il token di rinnovo di Google <em>cifrato</em> (fino a 180 giorni, cancellato al logout); all'app arriva solo un identificativo di sessione casuale.</li>
-  <li><strong>Collegamento coach–atleta</strong>: quando il coach registra il file di un atleta, il Worker conserva, cifrato, l'accesso del coach a quel file, per leggerlo e scriverlo per conto degli account che il coach ha condiviso su Drive; conserva anche gli inviti in attesa (email dell'atleta e codice del file, fino a 180 giorni). Il contenuto del piano <strong>passa</strong> dal Worker ma non viene salvato. Togliere l'atleta dalla condivisione su Drive chiude subito l'accesso; il collegamento si cancella quando il coach scollega l'account o revoca il permesso.</li>
+  <li><strong>Collegamento coach–atleta</strong>: quando il coach registra il file di un atleta, il Worker conserva, cifrato, l'accesso del coach a quel file, per leggerlo e scriverlo per conto degli account che il coach ha condiviso su Drive; conserva anche l'elenco dei piani a cui un'email è stata invitata (email e identificativo del file, fino a 180 giorni). Il contenuto del piano <strong>passa</strong> dal Worker ma non viene salvato. Togliere l'atleta dalla condivisione su Drive chiude subito l'accesso; il collegamento si cancella quando il coach scollega l'account o revoca il permesso.</li>
   <li><strong>Notifiche</strong>: il Worker conserva l'iscrizione push del dispositivo e, per ogni file condiviso, l'elenco delle email iscritte. Il testo delle notifiche (es. "Completato: Test 10 km") lo attraversa cifrato e non viene salvato.</li>
 </ul>
 
@@ -144,7 +144,7 @@
 <p>The app uses a Cloudflare Worker as an intermediary for these features.</p>
 <ul>
   <li><strong>Persistent sign-in</strong>: the Worker stores Google's refresh token <em>encrypted</em> (up to 180 days, deleted on logout); the app only receives a random session identifier.</li>
-  <li><strong>Coach–athlete link</strong>: when the coach registers an athlete's file, the Worker keeps the coach's access to that file, encrypted, to read and write it on behalf of the accounts the coach has shared it with on Drive; it also keeps pending invitations (athlete email and file code, up to 180 days). Plan content <strong>passes through</strong> the Worker but is not stored. Removing the athlete from the Drive sharing closes access immediately; the link is deleted when the coach disconnects the account or revokes the permission.</li>
+  <li><strong>Coach–athlete link</strong>: when the coach registers an athlete's file, the Worker keeps the coach's access to that file, encrypted, to read and write it on behalf of the accounts the coach has shared it with on Drive; it also keeps the list of plans an email has been invited to (email and file identifier, up to 180 days). Plan content <strong>passes through</strong> the Worker but is not stored. Removing the athlete from the Drive sharing closes access immediately; the link is deleted when the coach disconnects the account or revokes the permission.</li>
   <li><strong>Notifications</strong>: the Worker stores the device's push subscription and, for each shared file, the list of subscribed emails. Notification text (e.g. "Completed: Test 10 km") passes through it encrypted and is not stored.</li>
 </ul>
 

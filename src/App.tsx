@@ -15,7 +15,7 @@ import { InstallGuide } from './components/InstallGuide'
 import { installGuideDone, markInstallGuideDone, shouldShowInstallGuide } from './lib/installGuide'
 import { captureGiftFromUrl, giftPending, markGiftSeen } from './lib/gift'
 import { UpdatePrompt } from './components/UpdatePrompt'
-import { captureJoinFromUrl, pendingJoin } from './lib/invite'
+import { forgetLegacyInvite } from './lib/invite'
 import { Walkthrough } from './components/Walkthrough'
 import { detectPlatform, isStandalone, shouldAutoStartTour, type TourTab } from './lib/walkthrough'
 const Plan = lazy(() => import('./pages/Plan'))
@@ -34,7 +34,8 @@ export default function App() {
   const lang = useLangPref()
   const [tab, setTab] = useState<Tab>('today')
   const [planDate, setPlanDate] = useState<string | null>(null)
-  const [settingsOpen, setSettingsOpen] = useState(() => !!captureJoinFromUrl())
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  useEffect(() => { forgetLegacyInvite() }, [])
   const [notifOpen, setNotifOpen] = useState(false)
   // Il tour guidato è la guida iniziale: parte da solo alla prima apertura e si rivede da Impostazioni
   // La dedica di Natale (solo dal QR «?regalo», ogni volta che lo si apre) imposta la lingua su italiano se non è già stata scelta e salta la scelta della lingua
@@ -88,7 +89,7 @@ export default function App() {
       {langOpen && <LanguageGate onDone={() => setLangOpen(false)} />}
       {showGift && <GiftScreen onDone={() => { markGiftSeen(); setGiftOpen(false) }} />}
       {showGuide && <InstallGuide onDone={() => { markInstallGuideDone(); setGuideOpen(false) }} />}
-      {showGate && gate && <Gate mode={gate} initialRole={fromGift ? 'coach' : undefined} onLoggedIn={() => { if (pendingJoin()) setSettingsOpen(true) }} />}
+      {showGate && gate && <Gate mode={gate} initialRole={fromGift ? 'coach' : undefined} onLoggedIn={() => undefined} />}
       {!e.ready ? (
         <div className="flex h-full flex-col items-center justify-center gap-3" role="status" aria-label="FM Coach">
           <div className="animate-pulse motion-reduce:animate-none">
