@@ -41,12 +41,19 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
       setBox({ top: r.top, left: r.left, width: r.width, height: r.height })
     }
     const run = async () => {
-      if (step.tab && tabRef.current !== step.tab) onTab(step.tab)
-      let el: HTMLElement | null = null
-      for (let k = 0; k < 40 && !dead; k++) { // fino a ~2 s: il cambio scheda è animato
+      const switching = !!step.tab && tabRef.current !== step.tab
+      if (switching) onTab(step.tab!)
+      // niente attese lunghe: se l'elemento non c'è subito, il suggerimento passa al centro e si continua a cercare in background
+      const limit = switching ? 900 : 250
+      const t0 = performance.now()
+      let el: HTMLElement | null = find(step.target)
+      let shownCentered = false
+      while (step.target && !dead && !visible(el)) {
+        const dt = performance.now() - t0
+        if (dt > limit) break
+        if (!shownCentered && dt > 120) { shownCentered = true; setBox(null) }
+        await new Promise<void>((r) => requestAnimationFrame(() => r()))
         el = find(step.target)
-        if (!step.target || visible(el)) break
-        await new Promise((r) => setTimeout(r, 50))
       }
       if (dead) return
       if (step.target && !visible(el)) {
@@ -57,7 +64,7 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
       const r = el.getBoundingClientRect()
       if (r.top < 70 || r.bottom > window.innerHeight - 110) {
         el.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior })
-        await new Promise((res) => setTimeout(res, 60))
+        await new Promise<void>((res) => requestAnimationFrame(() => res()))
       }
       if (dead) return
       measure(el)
@@ -100,11 +107,11 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
     <div className="fixed inset-0 z-[75]" role="dialog" aria-modal="true" aria-label={t('Tour guidato')}>
       <div className="absolute inset-0" />{/* intercetta i tocchi: durante il tour l'app sotto non reagisce */}
       {box ? (
-        <div aria-hidden className="pointer-events-none absolute rounded-2xl ring-2 ring-brand transition-all duration-300 motion-reduce:transition-none"
+        <div aria-hidden className="pointer-events-none absolute rounded-2xl ring-2 ring-brand transition-all duration-200 motion-reduce:transition-none"
           style={{ top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2, boxShadow: '0 0 0 9999px rgb(var(--scrim))' }} />
       ) : <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgb(var(--scrim))' }} />}
 
-      <div ref={cardRef} className="card absolute w-[min(22rem,calc(100vw-2rem))] space-y-3 overflow-hidden p-4 transition-[top,left] duration-300 motion-reduce:transition-none" style={{ top: pos.top, left: pos.left }} aria-live="polite">
+      <div ref={cardRef} className="card absolute w-[min(22rem,calc(100vw-2rem))] space-y-3 overflow-hidden p-4 transition-[top,left] duration-200 motion-reduce:transition-none" style={{ top: pos.top, left: pos.left }} aria-live="polite">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="label !mb-0.5">{t('Passo {n} di {total}', { n: i + 1, total: steps.length })}</p>

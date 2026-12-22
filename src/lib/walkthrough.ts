@@ -86,8 +86,8 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
       { id: 'welcome', mascot: true, title: t('Benvenuto Coach su FM Coach'), body: t('FM Coach è l’app progettata appositamente per Francesco Marziali: gestisci i gruppi della scuola tennis, gli atleti agonisti individuali e le tabelle di lavoro con facilità.') },
       common.nav,
       { id: 'team-add', target: 'team-add', tab: 'groups', title: t('Aggiungi gruppi e atleti'), body: t('Nelle schede Gruppi e Atleti: da qui crei un gruppo della scuola tennis o un atleta individuale. Ognuno ha un file dedicato sul tuo Drive, così i dati restano separati.') },
-      { id: 'team-card', target: 'team-card', tab: 'groups', title: t('La scheda di un gruppo o atleta'), body: t('Vedi i progressi della settimana e lo stato della sincronizzazione. «Vedi piano» apre il suo calendario; l’icona a destra apre impostazioni e invito (codice o link da dare all’atleta).') },
-      { id: 'team-import', target: 'team-import', tab: 'groups', title: t('Importa ed esporta'), body: t('Carica un piano in formato JSON o esporta quello di un atleta, anche per riusarlo con altri.') },
+      { id: 'team-card', target: 'team-card', tab: 'groups', title: t('La scheda di un gruppo o atleta'), body: t('Vedi i progressi della settimana e lo stato della sincronizzazione. «Vedi piano» apre il suo calendario; l’ingranaggio apre le impostazioni e l’invito: basta scrivere l’email Google dell’atleta (o dei componenti del gruppo) e il piano gli compare da solo quando accede.') },
+      { id: 'team-import', target: 'team-import', tab: 'groups', title: t('Importa ed esporta'), body: t('Carica un piano (JSON, anche preparato con la tua AI tramite «Copia il prompt per l’AI»), esportalo o scaricane il calendario .ics.') },
       { id: 'source', target: 'source-picker', tab: 'plan', optional: true, title: t('Scegli di chi è il piano'), body: t('Con questi pulsanti passi da un gruppo o atleta all’altro, oppure al tuo piano personale.') },
       { id: 'plan-view', target: 'plan-view', tab: 'plan', title: t('Settimana e mese'), body: t('Qui vedi il periodo che stai guardando: toccalo per scegliere un’altra settimana o il mese, e usa le frecce per scorrere. Tocca un allenamento per vedere i dettagli, modificarlo, duplicarlo o eliminarlo.') },
       { id: 'plan-add', target: 'plan-add', tab: 'plan', title: t('Programma un allenamento'), body: t('Il pulsante + crea un allenamento (titolo, disciplina, orario e blocchi di riscaldamento, lavoro centrale e defaticamento); il trofeo sopra il + crea un torneo.') },
@@ -102,14 +102,14 @@ export const stepsFor = (role: UserRole, opts: { standalone?: boolean; platform?
     { id: 'welcome', mascot: true, title: t('Benvenuto in FM Coach'), body: t('Con FM Coach rimani sempre allineato con il tuo preparatore atletico per dare il massimo nei tornei e in campo.') },
     common.nav,
     { id: 'today', target: 'today-card', tab: 'today', title: t('L’allenamento di oggi'), body: t('Qui trovi i blocchi dell’allenamento, le note del coach e le indicazioni su carichi e recuperi.') },
-    { id: 'feedback', target: 'today-feedback', tab: 'today', title: t('Completa e lascia il feedback'), body: t('Segna l’allenamento come completato, parziale o saltato, indica lo sforzo (RPE) e le sensazioni e scrivi un commento: il coach lo vede alla prossima sincronizzazione.') },
+    { id: 'feedback', target: 'today-feedback', tab: 'today', title: t('Completa e lascia il feedback'), body: t('Con «Fatto» lo segni completato in un tocco; con «Completa» scegli completato, parziale o saltato, indichi lo sforzo (RPE) e le sensazioni e scrivi un commento (e il carico usato): il coach lo vede alla prossima sincronizzazione.') },
     { id: 'week', target: 'today-week', tab: 'today', title: t('La tua settimana'), body: t('Un colpo d’occhio sui giorni con allenamenti. Toccane uno per aprirlo nel piano.') },
     { id: 'source', target: 'source-picker', tab: 'plan', optional: true, title: t('Più piani'), body: coachRestricted() ? t('Se il coach ti ha dato più piani, li scegli da qui.') : t('Se hai un piano personale e uno o più piani del tuo coach, li scegli da qui.') },
     { id: 'plan-view', target: 'plan-view', tab: 'plan', title: t('Settimana e mese'), body: t('Tocca il periodo per scegliere un’altra settimana o il mese, usa le frecce per scorrere e tocca un allenamento per vederne i dettagli.') },
     { id: 'progress', target: 'progress-stats', tab: 'team', title: t('I tuoi progressi'), body: t('Sessioni completate, ore, tasso di completamento e RPE medio, con grafici e storico.') },
     common.sync, common.bell,
     ...install,
-    { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua e notifiche. Qui trovi anche «Collegati a un Coach»: incolla il codice o il link d’invito per vedere il suo piano. Da qui rivedi questo tour.') },
+    { id: 'settings', target: 'settings', tab: 'today', title: t('Impostazioni'), body: t('Account Google, tema, lingua e notifiche. Qui trovi anche «Collegati a un Coach»: il piano te lo dà il coach, basta che inserisca la tua email Google. Da qui rivedi questo tour.') },
   ]
 }
 
