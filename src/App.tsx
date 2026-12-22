@@ -37,11 +37,11 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(() => !!captureJoinFromUrl())
   const [notifOpen, setNotifOpen] = useState(false)
   // Il tour guidato è la guida iniziale: parte da solo alla prima apertura e si rivede da Impostazioni
-  // La dedica di Natale (solo dal QR «?regalo», una volta) imposta subito la lingua su italiano e salta la scelta della lingua
+  // La dedica di Natale (solo dal QR «?regalo», ogni volta che lo si apre) imposta la lingua su italiano se non è già stata scelta e salta la scelta della lingua
   const [giftOpen, setGiftOpen] = useState(() => {
     captureGiftFromUrl()
     const pending = giftPending()
-    if (pending) setLangPref('it')
+    if (pending && !isLangChosen()) setLangPref('it')
     return pending
   })
   const [fromGift] = useState(() => giftOpen)
