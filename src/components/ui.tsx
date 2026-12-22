@@ -323,7 +323,7 @@ export function ToastHost() {
   useEffect(() => {
     if (!e.toast) return
     setShown(e.toast)
-    const id = setTimeout(() => setShown(null), 4000)
+    const id = setTimeout(() => setShown(null), e.toast.action ? 5500 : 4000)
     return () => clearTimeout(id)
   }, [e.toast])
   const color = shown?.kind === 'err' ? 'text-exp' : shown?.kind === 'info' ? 'text-trf' : 'text-inc'
@@ -332,7 +332,18 @@ export function ToastHost() {
       <AnimatePresence>
         {shown && (
           <m.div key={shown.id} role="status" initial={{ opacity: 0, y: -20, scale: 0.95 }} animate={{ opacity: 1, y: 12, scale: 1 }} exit={{ opacity: 0, y: -20 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className={`glass pointer-events-auto max-w-md rounded-card px-4 py-3 text-sm font-semibold ${color}`}>{shown.msg}</m.div>
+            className={`glass pointer-events-auto flex max-w-md items-center gap-3 rounded-card px-4 py-3 text-sm font-semibold ${color}`}>
+            <span className="min-w-0 flex-1">{shown.msg}</span>
+            {shown.action && (
+              <button
+                type="button"
+                className="shrink-0 rounded-full bg-brand/15 px-3 py-1 text-xs font-bold text-brand transition active:scale-95"
+                onClick={() => { shown.action?.onClick(); setShown(null) }}
+              >
+                {shown.action.label}
+              </button>
+            )}
+          </m.div>
         )}
       </AnimatePresence>
     </div>

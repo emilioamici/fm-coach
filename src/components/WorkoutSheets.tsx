@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { Play, X } from 'lucide-react'
 import { t } from '../i18n'
 import { blankSession, duplicateSession, putSheet, removeSession, setAttendance, setChosenSheet, setMakeups, setLog, upsertSession } from '../lib/db'
 import { timerBlocksOf } from '../lib/disciplines'
@@ -9,7 +10,9 @@ import { visibleMembers } from './common'
 import { FeedbackSheet, WorkoutDetail, WorkoutEditor } from './Workout'
 import { TemplateNameSheet } from './TemplateSheets'
 import { QuickTimer, WorkoutTimer } from './WorkoutTimer'
+import { buildLoadHistory } from '../lib/loadHistory'
 import { buildSteps } from '../lib/timer'
+import { clearTimerSnapshot, loadTimerSnapshot, type TimerSnapshot } from '../lib/timerResume'
 import { copyText } from '../lib/files'
 import { loadCoachMascotDataUrl, loadLogoDataUrl, loadPdfTheme } from '../lib/logo'
 import { buildPlanPdf, planPdfFileName } from '../lib/planPdf'
@@ -20,6 +23,8 @@ import { usePdfExport } from '../lib/usePdfExport'
 export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | null, canEdit: boolean, canLog: boolean): {
   node: ReactNode; openDetail: (s: WorkoutSession) => void; openNew: (date: string) => void; openFeedback: (s: WorkoutSession) => void
   openTimer: (s: WorkoutSession, blockIds?: string[]) => void; openQuickTimer: () => void; shareSession: (s: WorkoutSession) => void
+  /** avviso «Riprendi allenamento» se l'app è stata chiusa durante un timer (da mostrare nella pagina Oggi) */
+  resumeBar: ReactNode
 } {
   const e = useEngine()
   const [detailId, setDetailId] = useState<string | null>(null)
@@ -28,6 +33,9 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
   const [timerId, setTimerId] = useState<string | null>(null)
   const [timerBlocks, setTimerBlocks] = useState<string[] | null>(null) // null = tutto l'allenamento
   const [quick, setQuick] = useState(false)
+  const [snap, setSnap] = useState<TimerSnapshot | null>(loadTimerSnapshot) // allenamento interrotto
+  const [resume, setResume] = useState<TimerSnapshot | null>(null) // stato con cui riparte il timer aperto
+  const history = useMemo(() => (db ? buildLoadHistory(db.sessions, db.strengthSheets) : undefined), [db])
   const [tplFor, setTplFor] = useState<WorkoutSession | null>(null) // allenamento da salvare come modello
   const [fbMin, setFbMin] = useState<number | undefined>(undefined)
   const by: UserRole = src?.kind === 'linked' ? 'athlete' : e.role
@@ -51,6 +59,22 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
   const suggestions = [...new Set((db?.sessions ?? []).map((s) => s.title).filter(Boolean))]
   const groupMembers = visibleMembers(src, db)
 
+  const snapS = !timerId && snap && canLog ? live(snap.sessionId) : null
+  const closeTimer = () => { setTimerId(null); setResume(null); setSnap(loadTimerSnapshot()) }
+  const discardSnap = () => { clearTimerSnapshot(); setSnap(null) }
+  const resumeBar = snapS && snap ? (
+    <div className="card flex items-center gap-3 border-brand/40 !p-3" role="status" data-testid="resume-timer">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-bold">{t('Allenamento interrotto')}</p>
+        <p className="truncate text-xs text-muted">{snapS.title || t('Allenamento')}</p>
+      </div>
+      <button className="btn btn-primary !py-2" onClick={() => { setTimerBlocks(snap.blockIds); setResume(snap); setTimerId(snap.sessionId) }}>
+        <Play size={16} />{t('Riprendi allenamento')}
+      </button>
+      <button className="icon-btn" aria-label={t('Scarta allenamento interrotto')} onClick={discardSnap}><X size={18} /></button>
+    </div>
+  ) : null
+
   const openNew = useCallback((date: string) => setEditing(blankSession(date, by)), [by])
 
   const shareSession = (s: WorkoutSession) => {
@@ -69,6 +93,7 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
     openTimer: (s, ids) => { setTimerBlocks(ids ?? null); setTimerId(s.id) },
     openQuickTimer: () => setQuick(true),
     shareSession,
+    resumeBar,
     node: (
       <>
         <WorkoutDetail
@@ -88,11 +113,24 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           onFeedback={(s) => { setDetailId(null); setFbMin(undefined); setFbId(s.id) }}
           share={share}
           sheets={db?.strengthSheets}
+          history={history}
           onChooseSheet={(x, slot) => { if (src) e.mutate(src.id, (d) => setChosenSheet(d, x.id, slot, e.by())) }}
           onSaveTemplate={canEdit ? (s) => setTplFor(s) : undefined}
           onStartTimer={canLog || canEdit ? (s, ids) => { setDetailId(null); setTimerBlocks(ids ?? null); setTimerId(s.id) } : undefined}
           onDuplicate={(s) => { if (src) { e.mutate(src.id, (d) => upsertSession(d, duplicateSession(s, addDays(s.date, 7)), e.by())); e.announce(src.id, { type: 'plan', title: s.title }); e.notify(t('Duplicato alla settimana successiva')) } setDetailId(null) }}
-          onDelete={(s) => { if (src) { e.mutate(src.id, (d) => removeSession(d, s.id, e.by())); e.announce(src.id, { type: 'plan' }) } setDetailId(null) }}
+          onDelete={(s) => {
+            if (src) {
+              const srcId = src.id
+              const deleted = { ...s }
+              e.mutate(srcId, (d) => removeSession(d, s.id, e.by()))
+              e.announce(srcId, { type: 'plan' })
+              e.notify(t('Allenamento eliminato'), 'info', {
+                label: t('Ripristina'),
+                onClick: () => { e.mutate(srcId, (d) => upsertSession(d, deleted, e.by())); e.announce(srcId, { type: 'plan', title: deleted.title }) },
+              })
+            }
+            setDetailId(null)
+          }}
         />
         <WorkoutEditor
           open={!!editing}
@@ -111,8 +149,10 @@ export function useWorkoutSheets(src: Source | null, db: TrainingPlanDatabase | 
           open={!!timerS}
           title={timerBlocks && timerS ? timerAll.filter((b) => timerBlocks.includes(b.id)).map((b) => b.title).filter(Boolean).join(' + ') || t('Timer') : timerS?.title || t('Allenamento')}
           steps={timerSteps}
-          onClose={() => setTimerId(null)}
-          onFinish={canLog && timerS && !timerBlocks ? (min) => { setTimerId(null); setFbMin(min); setFbId(timerS.id) } : undefined}
+          onClose={closeTimer}
+          persist={canLog && timerS ? { sessionId: timerS.id, blockIds: timerBlocks } : undefined}
+          resume={resume}
+          onFinish={canLog && timerS && !timerBlocks ? (min) => { clearTimerSnapshot(); setSnap(null); closeTimer(); setFbMin(min); setFbId(timerS.id) } : undefined}
         />
         <QuickTimer open={quick} onClose={() => setQuick(false)} />
         <TemplateNameSheet s={tplFor} onSave={(name) => { if (tplFor) { e.saveTemplate(tplFor, name); e.notify(t('Modello salvato')) } }} onClose={() => setTplFor(null)} />
