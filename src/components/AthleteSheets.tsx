@@ -782,7 +782,7 @@ export function ManageAthleteSheet({
       if (targetEmail !== db?.athlete.email) {
         patch({ email: targetEmail.toLowerCase() })
       }
-      const r = await e.inviteAthlete(athleteId)
+      const r = await e.inviteAthlete(athleteId, targetEmail)
       e.notify(
         r.emailed
           ? t('Invito inviato: il file è stato condiviso con l’atleta')
@@ -1106,12 +1106,12 @@ export function ManageAthleteSheet({
         open={ask}
         title={isGroup ? t('Rimuovere il gruppo?') : t('Rimuovere l’atleta?')}
         text={t(
-          'L’elemento sparirà dalla tua lista. Il file su Drive non viene cancellato: puoi toglierne l’accesso da Drive.'
+          'L’elemento sparirà dalla tua lista e perderà subito l’accesso al piano (codice d’invito chiuso e condivisioni su Drive tolte). Il file su Drive non viene cancellato.'
         )}
         confirmLabel={t('Rimuovi')}
         onConfirm={() => {
-          e.removeAthlete(athleteId)
-          onClose()
+          setAsk(false)
+          e.removeAthlete(athleteId).then(onClose, (x: unknown) => e.notify(x instanceof Error ? x.message : String(x), 'err'))
         }}
         onClose={() => setAsk(false)}
       />

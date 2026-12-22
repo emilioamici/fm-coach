@@ -9,7 +9,7 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.1.86',
+    version: '1.1.87',
     date: '2026-12-22',
     title: { it: 'Più veloce da usare: carichi, Piano, Oggi e calendario', en: 'Faster to use: weights, Plan, Today and calendar' },
     items: [
@@ -19,6 +19,16 @@ export const CHANGELOG: ChangelogEntry[] = [
       { it: 'Con molti atleti e gruppi: selettore compatto con ricerca e recenti, e ricerca nella lista di Atleti e Gruppi.', en: 'With many athletes and groups: a compact picker with search and recents, and search in the Athletes and Groups lists.' },
       { it: 'Importa / Esporta: prima di importare vedi un riepilogo con gli avvisi (sessioni vuote, esercizi senza parametri, doppioni, date lontane); nuovo calendario .ics con promemoria alle 08:00.', en: 'Import / Export: before importing you see a summary with warnings (empty sessions, exercises without parameters, duplicates, far dates); new .ics calendar with a reminder at 08:00.' },
       { it: 'In alto a destra ora c’è l’ingranaggio delle impostazioni; i tasti del timer sono più grandi; l’app si apre più in fretta perché le altre schede si caricano solo quando servono.', en: 'The top right now shows a settings gear; timer buttons are larger; the app opens faster because other tabs load only when needed.' },
+    version: '1.0.86',
+    date: '2026-12-22',
+    title: { it: 'Più sicurezza negli inviti e testi legali', en: 'Safer invitations and legal texts' },
+    items: [
+      { it: 'Rimuovere un atleta o un gruppo ora chiude anche il codice d’invito e toglie le condivisioni su Drive: chi è stato rimosso non può più rientrare.', en: 'Removing an athlete or group now also closes the invite code and removes the Drive shares: someone who was removed can no longer get back in.' },
+      { it: 'Un link d’invito aperto da fuori non collega più da solo al piano: l’atleta deve toccare «Collega» per confermare.', en: 'An invite link opened from outside no longer links to the plan by itself: the athlete must tap “Link” to confirm.' },
+      { it: 'L’accesso con sessione persistente si accetta solo se l’hai avviato tu da questa app.', en: 'Persistent sign-in is accepted only if you started it from this app.' },
+      { it: 'Le date scritte nei file condivisi non possono più essere nel futuro per far vincere sempre la loro versione.', en: 'Dates written in shared files can no longer be set in the future to always win.' },
+      { it: 'Se il coach corregge l’email di un invito, il piano si condivide con l’indirizzo nuovo.', en: 'If the coach corrects an invitation email, the plan is shared with the new address.' },
+      { it: 'Nuove Condizioni d’uso, avviso sui dati di salute nelle misurazioni e informativa privacy con l’email di contatto.', en: 'New Terms of use, a health-data notice on measurements and a privacy policy with a contact email.' },
     ],
   },
   {
