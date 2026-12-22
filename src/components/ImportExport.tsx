@@ -8,8 +8,9 @@ import { buildAttendancePdf } from '../lib/attendancePdf'
 import { loadCoachMascotDataUrl, loadLogoDataUrl, loadPdfTheme } from '../lib/logo'
 import { buildPlanPdf, planPdfFileName, sessionsForPdf } from '../lib/planPdf'
 import { usePdfExport } from '../lib/usePdfExport'
-import { addDays, todayISO, weekStart } from '../lib/dates'
+import { addDays, fmtDay, todayISO, weekStart } from '../lib/dates'
 import { buildIcs } from '../lib/ics'
+import { checkImport } from '../lib/importCheck'
 import { addSessions, replaceSessions } from '../lib/db'
 import {
   cloneSessionsWithNewIds,
@@ -128,6 +129,15 @@ export function ImportExportSheet({
         }
       })()
     : null
+
+  // anteprima: cosa c'è nel file e cosa potrebbe non andare, prima di unirlo al piano
+  const report = (() => {
+    if (!text.trim() || isMulti) return null
+    try {
+      const r = parsePlanFile(text, weekStart(start), e.role === 'coach' && currentSrc?.kind !== 'linked' ? 'coach' : 'athlete')
+      return r.sessions.length ? checkImport(r.sessions, currentDb?.sessions ?? [], todayISO(), r.skipped) : null
+    } catch { return null }
+  })()
 
   const doExportAll = () => {
     const athletesData = coachAthleteSources
@@ -460,6 +470,15 @@ export function ImportExportSheet({
                   names: multiInfo.athletes.map((a) => a.athleteName).join(', '),
                 })}
               </Notice>
+            )}
+
+            {report && (
+              <div data-testid="import-report" className="space-y-1.5 rounded-2xl glass-inset p-3 text-sm">
+                <p className="font-bold">{report.count === 1 ? t('Nel file: 1 sessione') : t('Nel file: {n} sessioni', { n: report.count })} · {fmtDay(report.from, { day: 'numeric', month: 'short', year: 'numeric' })}{report.to !== report.from && ` → ${fmtDay(report.to, { day: 'numeric', month: 'short', year: 'numeric' })}`}</p>
+                {report.warnings.length === 0
+                  ? <p className="text-inc">{t('Nessun problema trovato.')}</p>
+                  : <ul className="list-disc space-y-1 pl-5 text-warn">{report.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
+              </div>
             )}
 
             <Field label={t('Lunedì della settimana di partenza')}>
