@@ -10,7 +10,7 @@ import { groupBlocks } from '../lib/timer'
 import { EXERCISE_CATEGORIES, searchExercises, type ExerciseCategory, type ExerciseItem } from '../lib/exercises'
 import type { SessionStatus, WorkoutBlock, WorkoutFeedback, WorkoutSession, WorkoutTemplate, SheetSlot, StrengthSheet, Makeup } from '../types'
 import { MeasurementChart } from './MeasurementChart'
-import { lastLoad, loadSeries, type LoadHistory } from '../lib/loadHistory'
+import { exerciseKey, lastLoad, loadSeries, parseKg, type LoadHistory } from '../lib/loadHistory'
 import { fmtNumber } from '../lib/measurements'
 import { TemplatePickerSheet } from './TemplateSheets'
 import { MakeupBox } from './MakeupBox'
@@ -1083,14 +1083,28 @@ function FeedbackForm({
   const [feel, setFeel] = useState(fb?.feel)
   const [comment, setComment] = useState(fb?.comment ?? '')
   const skipped = status === 'skipped'
+  // carichi effettivi: un campo per esercizio con un carico in kg, già compilato con quello previsto (o con quello già salvato)
+  const loadBlocks = useMemo(() => {
+    const seen = new Set<string>()
+    return timerBlocksOf(s, sheets).flatMap((b) => {
+      const key = exerciseKey(b.title ?? '')
+      if (!key || seen.has(key) || (parseKg(b.load) === null && fb?.loads?.[key] === undefined)) return []
+      seen.add(key)
+      return [{ key, title: b.title.trim(), planned: parseKg(b.load) }]
+    })
+  }, [s, sheets, fb?.loads])
+  const [loads, setLoads] = useState<Record<string, string>>(() => Object.fromEntries(loadBlocks.map((x) => [x.key, (fb?.loads?.[x.key] ?? x.planned ?? '').toString()])))
 
   const save = () => {
+    const realLoads: Record<string, number> = {}
+    if (!skipped) for (const x of loadBlocks) { const v = parseNum(loads[x.key] ?? ''); if (v !== undefined && v > 0) realLoads[x.key] = v }
     onSave(status, {
       durationMin: skipped ? undefined : parseNum(dur),
       distanceKm: fb?.distanceKm,
       avgPace: fb?.avgPace,
       ...(askSheet && !skipped && doneSheet ? { sheet: doneSheet } : {}),
       rpe: skipped ? undefined : rpe,
+      ...(Object.keys(realLoads).length ? { loads: realLoads } : {}),
       feel,
       comment: comment.trim() || undefined,
       loggedAt: '',
@@ -1142,6 +1156,19 @@ function FeedbackForm({
               </div>
             </div>
           </div>
+          {loadBlocks.length > 0 && (
+            <div>
+              <span className="label">{t('Carichi usati (kg)')}</span>
+              <div className="space-y-1.5">
+                {loadBlocks.map((x) => (
+                  <label key={x.key} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">{x.title}</span>
+                    <input className="input !w-24 text-right" inputMode="decimal" aria-label={`${t('Carico usato')}: ${x.title}`} placeholder="kg" value={loads[x.key] ?? ''} onChange={(ev) => setLoads((l) => ({ ...l, [x.key]: ev.target.value }))} />
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
           <div>
             <span className="label">{t('Sforzo percepito (RPE)')}</span>
             <div className="grid grid-cols-5 gap-2">

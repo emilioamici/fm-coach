@@ -35,4 +35,11 @@ describe('storico dei carichi', () => {
     const s = loadSeries(h, 'Squat')!
     expect(s.points.length).toBe(2); expect(s.delta).toBe(5); expect(s.unit).toBe('kg')
   })
+  it('il carico effettivo del feedback vale più di quello della scheda', () => {
+    const a = ses('2026-01-01', 'done', [blk('Squat', '40 kg')])
+    a.feedback = { loads: { squat: 37.5 }, loggedAt: '' }
+    const h = buildLoadHistory([a, ses('2026-01-15', 'done', [blk('Squat', '45 kg')])], undefined)
+    expect(h.get('squat')!.map((p) => p.kg)).toEqual([37.5, 45])
+    expect(lastLoad(h, 'squat', '2026-01-15')!.load).toBe('37.5 kg')
+  })
 })

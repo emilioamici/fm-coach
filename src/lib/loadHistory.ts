@@ -3,8 +3,8 @@ import { CUSTOM_METRIC, groupSeries, type Series } from './measurements'
 import { timerBlocksOf } from './disciplines'
 
 /**
- * Storico dei carichi: NON è un dato salvato a parte, ma si ricava dagli allenamenti già nel piano
- * (campo `load` dei blocchi, testo libero come «Manubri 12 kg»). Così i dati esistenti e quelli su Drive restano validi.
+ * Storico dei carichi: si ricava dagli allenamenti già nel piano: prima i carichi effettivi scritti dall'atleta nel feedback (`feedback.loads`),
+ * altrimenti il campo `load` dei blocchi (testo libero come «Manubri 12 kg»). Così i dati esistenti e quelli su Drive restano validi.
  * Contano solo gli allenamenti svolti (completati o parziali) e i carichi in kg.
  */
 export interface LoadPoint { date: string; kg: number; load: string }
@@ -27,12 +27,14 @@ export const buildLoadHistory = (sessions: WorkoutSession[], sheets: StrengthShe
   for (const s of sessions) {
     if (s.status !== 'done' && s.status !== 'partial') continue
     for (const b of timerBlocksOf(s, sheets)) {
-      const kg = parseKg(b.load)
       const key = exerciseKey(b.title ?? '')
+      // il carico davvero usato (scritto dall'atleta nel feedback) vale più di quello previsto dalla scheda
+      const real = s.feedback?.loads?.[key]
+      const kg = typeof real === 'number' && real > 0 ? real : parseKg(b.load)
       if (kg === null || !key) continue
       const days = byKey.get(key) ?? new Map<string, LoadPoint>()
       const prev = days.get(s.date)
-      if (!prev || kg > prev.kg) days.set(s.date, { date: s.date, kg, load: (b.load ?? '').trim() })
+      if (!prev || kg > prev.kg) days.set(s.date, { date: s.date, kg, load: typeof real === 'number' && real > 0 ? `${real} kg` : (b.load ?? '').trim() })
       byKey.set(key, days)
     }
   }
