@@ -32,7 +32,7 @@ interface RT {
   canEdit: boolean
 }
 interface Linked { id: string; fileId: string; name: string }
-export interface Toast { id: number; msg: string; kind: 'ok' | 'err' | 'info' }
+export interface Toast { id: number; msg: string; kind: 'ok' | 'err' | 'info'; action?: { label: string; onClick: () => void } }
 export type AuthState = 'out' | 'in' | 'expired'
 /** Notifica in coda: parte dopo che i dati sono stati inviati a Drive. */
 interface Notice { tag: string; source: string; title: string; body: string; at: number }
@@ -86,7 +86,7 @@ export class Engine {
   subscribe = (cb: () => void) => { this.listeners.add(cb); return () => { this.listeners.delete(cb) } }
   getVersion = () => this.version
   private emit() { this.version++; this.listeners.forEach((l) => l()) }
-  notify(msg: string, kind: Toast['kind'] = 'ok') { this.toast = { id: Date.now() + Math.random(), msg, kind }; this.emit() }
+  notify(msg: string, kind: Toast['kind'] = 'ok', action?: Toast['action']) { this.toast = { id: Date.now() + Math.random(), msg, kind, action }; this.emit() }
 
   // ---------- avvio ----------
   async start() {
