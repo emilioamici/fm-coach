@@ -154,7 +154,7 @@ export function SheetRef({ s, sheets, onTimer, history }: { s: WorkoutSession; s
   if (!slot) return null
   const sh = sheetOf(s, sheets)
   return (
-    <div className="rounded-2xl glass-inset p-3" data-testid="sheet-ref">
+    <div className="rounded-inset glass-inset p-3" data-testid="sheet-ref">
       <p className="flex items-center gap-1.5 text-sm font-semibold"><Dumbbell size={14} className="text-warn" />{t('Scheda {n}', { n: slot })}{sh ? ` · ${sh.name}` : ''}</p>
       {sh && <div className="mt-2"><BlockList blocks={sh.blocks} onTimer={onTimer} history={history} date={s.date} /></div>}
     </div>

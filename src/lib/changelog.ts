@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.85',
+    date: '2026-12-22',
+    title: { it: 'Rifiniture di coerenza visiva e pulizia locale', en: 'Visual consistency and local storage cleanup' },
+    items: [
+      { it: 'Uniformati gli angoli concentrici su tutte le righe e card incassate.', en: 'Unified concentric corners across all inset rows and cards.' },
+      { it: 'La memoria locale delle card chiuse in «Oggi» elimina ora automaticamente gli ID di allenamenti non più presenti.', en: 'Collapsed card state on Today now automatically prunes IDs of deleted workouts.' },
+    ],
+  },
+  {
     version: '1.0.80',
     date: '2026-12-22',
     title: { it: 'Schermata iniziale più semplice', en: 'Simpler start screen' },

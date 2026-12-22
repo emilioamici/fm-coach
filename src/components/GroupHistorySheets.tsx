@@ -95,7 +95,7 @@ export function GroupDetailSheet({
     <Sheet open={open} onClose={onClose} title={db.athlete.name}>
       <div className="space-y-4 pb-4">
         {/* Intestazione gruppo */}
-        <div className="rounded-2xl glass-inset p-3.5 space-y-2">
+        <div className="rounded-inset glass-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Badge className={`font-bold ${groupColor.bg} ${groupColor.text}`}>
               <GroupIconComp size={12} />
@@ -288,7 +288,7 @@ export function MemberHistorySheet({
     >
       <div className="space-y-4 pb-4">
         {/* Statistiche dell'allievo */}
-        <div className="rounded-2xl glass-inset p-3.5 space-y-3">
+        <div className="rounded-inset glass-inset p-3.5 space-y-3">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand via-blue-600 to-indigo-600 text-base font-extrabold text-white shadow-md shadow-brand/20">
               {memberName.charAt(0).toUpperCase()}
