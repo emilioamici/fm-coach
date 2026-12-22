@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.84',
+    date: '2026-12-22',
+    title: { it: 'Schede forza più sicure da gestire', en: 'Safer strength sheet actions' },
+    items: [
+      { it: 'Il tasto Elimina nelle schede forza è ora separato da Modifica per evitare tocchi accidentali su telefono.', en: 'The Delete button on strength sheets is now separated from Edit to prevent accidental taps on mobile.' },
+      { it: 'Resa più affidabile la riapertura dell’editor tra schede diverse.', en: 'Made reopening the sheet editor more reliable across different sheets.' },
+    ],
+  },
+  {
     version: '1.0.83',
     date: '2026-12-22',
     title: { it: 'Testata di Gruppi e Atleti più ordinata', en: 'Cleaner Groups & Athletes header' },
