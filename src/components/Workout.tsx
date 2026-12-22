@@ -240,7 +240,7 @@ export function AttendanceBox({
         {canEdit && onChange && (
           <div className="flex items-center gap-1">
             <button type="button" className="btn btn-soft !px-2.5 !py-1 !text-xs" disabled={count === members.length} onClick={markAll}>
-              {t('Tutti')}
+              {t('Tutti presenti')}
             </button>
             <button type="button" className="btn btn-soft !px-2.5 !py-1 !text-xs" onClick={invertAll}>
               {t('Inverti')}

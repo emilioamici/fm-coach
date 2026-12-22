@@ -984,4 +984,8 @@ export const en: Record<string, string> = {
   "Avanzamento della settimana": "Week progress",
   "Elenco dei tornei, aggiungi o modifica": "Tournament list, add or edit",
   "JSON, PDF, file Excel o AI, condivisione": "JSON, PDF, Excel or AI import, sharing",
+  "Segnato come completato": "Marked as done",
+  "Completato come da piano": "Done as planned",
+  "Come da piano": "As planned",
+  "Tutti presenti": "All present",
 }
