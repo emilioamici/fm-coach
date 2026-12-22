@@ -19,7 +19,7 @@ const open = async (b, dev) => { const ctx = await b.newContext({ ...dev, locale
   ok(await guide(p).getByText('Aggiungi alla schermata Home', { exact: false }).count() >= 1, 'iPhone: terzo passo')
   await p.getByRole('button', { name: 'Avanti' }).click()
   if (SHOTS) await p.screenshot({ path: SHOTS + '/guida-4-ios.png' })
-  await p.getByRole('button', { name: 'Fatto, continua' }).click()
+  await p.getByRole('button', { name: 'Chiudi la guida' }).click()
   ok(await guide(p).count() === 0, 'dopo «Fatto» la guida si chiude')
   await p.reload(); await p.waitForTimeout(800)
   ok(await guide(p).count() === 0, 'una volta sola: dopo il ricarico non torna')

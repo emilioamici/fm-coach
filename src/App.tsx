@@ -12,6 +12,8 @@ import { GiftScreen } from './components/GiftScreen'
 import { InstallBanner, startVisitCount } from './components/InstallBanner'
 import { InstallSheet } from './components/InstallSheet'
 import { InstallGuide } from './components/InstallGuide'
+import { NotifyPrompt } from './components/NotifyPrompt'
+import { notifyEligible } from './lib/notifyPrompt'
 import { installGuideDone, markInstallGuideDone, shouldShowInstallGuide } from './lib/installGuide'
 import { captureGiftFromUrl, giftPending, markGiftSeen } from './lib/gift'
 import { UpdatePrompt } from './components/UpdatePrompt'
@@ -49,6 +51,7 @@ export default function App() {
   // La lingua si sceglie per prima, prima dell'accesso e prima di tutto il resto (una volta sola, tranne quando si entra da «?regalo»)
   const [langOpen, setLangOpen] = useState(() => !giftOpen && !isLangChosen())
   const [installOpen, setInstallOpen] = useState(false)
+  const [notifyDone, setNotifyDone] = useState(false)
   // Guida «salva l'app sulla Home»: dopo lingua e dedica, prima dell'accesso, solo su telefono/tablet e una volta sola
   const [guideOpen, setGuideOpen] = useState(() => shouldShowInstallGuide({ platform: detectPlatform(), standalone: isStandalone(), done: installGuideDone() }))
   useState(() => { startVisitCount() }) // conta questa apertura (serve a proporre l'installazione dalla seconda)
@@ -72,9 +75,11 @@ export default function App() {
   const showGuide = !langOpen && !giftOpen && guideOpen
   const showGate = !langOpen && !giftOpen && !guideOpen && !!gate
   const waitingInvite = e.needsInvite() // atleta senza invito: solo la schermata d'attesa
-  const showTour = !langOpen && !giftOpen && !guideOpen && !gate && e.ready && tourOpen && !waitingInvite
-  const showNews = !langOpen && !giftOpen && !guideOpen && !gate && !tourOpen && e.ready && news.length > 0 && !waitingInvite
-  const calm = !(langOpen || giftOpen || guideOpen || gate || tourOpen || showNews || settingsOpen || installOpen)
+  // dopo l'accesso, prima di tutto il resto: chiede le notifiche (se non sono già attive né rifiutate)
+  const notifyOpen = !langOpen && !giftOpen && !guideOpen && !gate && e.ready && !waitingInvite && !notifyDone && e.authState === 'in' && notifyEligible(e.workerHealth?.push !== true)
+  const showTour = !langOpen && !giftOpen && !guideOpen && !gate && !notifyOpen && e.ready && tourOpen && !waitingInvite
+  const showNews = !langOpen && !giftOpen && !guideOpen && !gate && !notifyOpen && !tourOpen && e.ready && news.length > 0 && !waitingInvite
+  const calm = !(langOpen || giftOpen || guideOpen || gate || notifyOpen || tourOpen || showNews || settingsOpen || installOpen)
   // il ruolo decide quali schede esistono: coach = Gruppi + Atleti, atleta = Progressi (cambiando ruolo la scheda si adegua)
   const tabNow: Tab = e.role === 'coach' ? (tab === 'team' ? 'groups' : tab) : tab === 'groups' || tab === 'athletes' ? 'team' : tab
   const goPlan = (date?: string) => {
@@ -89,6 +94,7 @@ export default function App() {
       {langOpen && <LanguageGate onDone={() => setLangOpen(false)} />}
       {showGift && <GiftScreen onDone={() => { markGiftSeen(); setGiftOpen(false) }} />}
       {showGuide && <InstallGuide onDone={() => { markInstallGuideDone(); setGuideOpen(false) }} />}
+      {notifyOpen && <NotifyPrompt onDone={() => setNotifyDone(true)} />}
       {showGate && gate && <Gate mode={gate} initialRole={fromGift ? 'coach' : undefined} onLoggedIn={() => undefined} />}
       {!e.ready ? (
         <div className="flex h-full flex-col items-center justify-center gap-3" role="status" aria-label="FM Coach">

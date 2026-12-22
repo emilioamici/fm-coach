@@ -49,3 +49,19 @@ describe('guida «salva l’app sulla Home»', () => {
     expect(detectBrowser('Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 SamsungBrowser/24.0 Chrome/117.0 Mobile Safari/537.36', 'android')).toBe('other')
   })
 })
+
+import { shouldAskNotifications } from './notifyPrompt'
+describe('richiesta notifiche dopo l’accesso', () => {
+  const base = { supported: true, serverPush: true, permission: 'default' as const, asked: false }
+  it('si chiede solo se supportate, col server attivo, permesso non ancora deciso e mai chiesto', () => {
+    expect(shouldAskNotifications(base)).toBe(true)
+    expect(shouldAskNotifications({ ...base, permission: 'granted' })).toBe(false) // già attive
+    expect(shouldAskNotifications({ ...base, permission: 'denied' })).toBe(false)
+    expect(shouldAskNotifications({ ...base, asked: true })).toBe(false)
+    expect(shouldAskNotifications({ ...base, supported: false })).toBe(false) // es. iPhone fuori dall’app sulla Home
+    expect(shouldAskNotifications({ ...base, serverPush: false })).toBe(false)
+  })
+  it('l’ultimo passo della guida è sempre «vai nella Home»', () => {
+    for (const p of ['ios', 'android'] as const) expect(guideSteps(p).at(-1)?.icon).toBe('home')
+  })
+})

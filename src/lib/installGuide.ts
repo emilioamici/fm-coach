@@ -5,7 +5,7 @@ import type { Platform } from './walkthrough'
  * Guida iniziale «Aggiungi l'app alla Home» (PWA), mostrata prima dell'accesso solo su iPhone/iPad e Android,
  * se l'app non è già installata. Una volta chiusa (o completata) non torna più; si rivede da Impostazioni → «Aggiungi alla schermata Home».
  */
-export type GuideIcon = 'browser' | 'share' | 'add-square' | 'menu' | 'page-menu' | 'install' | 'check'
+export type GuideIcon = 'browser' | 'share' | 'add-square' | 'menu' | 'page-menu' | 'install' | 'check' | 'home'
 /** `hint`: piccola illustrazione che mostra dove toccare (barra di Safari in basso, barra di Chrome in alto). */
 export type GuideHint = 'safari-menu' | 'chrome-share'
 export interface GuideStep { icon: GuideIcon; title: string; body: string; hint?: GuideHint }
@@ -23,18 +23,22 @@ export const detectBrowser = (ua = typeof navigator === 'undefined' ? '' : navig
   return 'chrome'
 }
 
+/** Ultimo passo, uguale per tutti: chiudere la guida e continuare dall'icona sulla Home. */
+const goHome = (): GuideStep => ({ icon: 'home', title: t('Chiudi questa guida e vai nella tua Schermata Home'), body: t('Apri FM Coach dalla sua icona sulla Home: da lì accedi e, se vuoi, attivi le notifiche.') })
+
 const addHome = (): GuideStep[] => [
   { icon: 'add-square', title: t('Aggiungi alla schermata Home'), body: t('Scorri l’elenco verso il basso e scegli «Aggiungi alla schermata Home». Se non la vedi, in fondo tocca «Modifica azioni» e aggiungila.') },
   { icon: 'check', title: t('Tocca «Aggiungi»'), body: t('Lascia attivo «Apri come app web», poi tocca «Aggiungi» in alto a destra: l’icona di FM Coach compare nella Home.') },
 ]
 
 /** Passi per dispositivo e browser (le stringhe seguono la lingua scelta). */
-export const guideSteps = (p: GuidePlatform, browser: GuideBrowser = p === 'ios' ? 'safari' : 'chrome'): GuideStep[] => {
+export const guideSteps = (p: GuidePlatform, browser: GuideBrowser = p === 'ios' ? 'safari' : 'chrome'): GuideStep[] => [...stepsOf(p, browser), goHome()]
+const stepsOf = (p: GuidePlatform, browser: GuideBrowser): GuideStep[] => {
   if (p === 'android') return [
     ...(browser === 'chrome' ? [] : [{ icon: 'browser' as const, title: t('Apri in Chrome'), body: t('Apri questa pagina in Chrome: da altri browser i passi possono cambiare.') }]),
     { icon: 'menu', title: t('Tocca il menu ⋮'), body: t('Sono i tre puntini in alto a destra.') },
     { icon: 'install', title: t('Scegli «Installa app»'), body: t('Su alcuni telefoni la voce si chiama «Aggiungi a schermata Home».') },
-    { icon: 'check', title: t('Conferma con «Installa»'), body: t('L’icona di FM Coach compare nella Home: aprila da lì, a schermo intero.') },
+    { icon: 'check', title: t('Conferma con «Installa»'), body: t('L’icona di FM Coach compare nella Home.') },
   ]
   if (browser === 'chrome') return [
     { icon: 'share', title: t('Tocca Condividi'), body: t('In Chrome è l’icona quadrata con la freccia, in alto a sinistra accanto all’indirizzo (in alcune versioni è a destra).'), hint: 'chrome-share' },

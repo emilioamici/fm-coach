@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { AlignJustify, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, Check, Copy, Download, Globe, MoreVertical, PlusSquare, Share } from 'lucide-react'
+import { AlignJustify, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, Check, Copy, Download, Globe, MoreVertical, PlusSquare, Share, Smartphone } from 'lucide-react'
 import { t } from '../i18n'
 import { detectBrowser, guideSteps, type GuideHint, type GuideIcon, type GuidePlatform } from '../lib/installGuide'
 import { promptInstall, useInstallState } from '../lib/install'
 import { Mascot } from './Mascot'
 import { Background, Segmented } from './ui'
 
-const ICONS: Record<GuideIcon, typeof Share> = { browser: Globe, share: Share, 'add-square': PlusSquare, menu: MoreVertical, 'page-menu': AlignJustify, install: Download, check: Check }
+const ICONS: Record<GuideIcon, typeof Share> = { browser: Globe, share: Share, 'add-square': PlusSquare, menu: MoreVertical, 'page-menu': AlignJustify, install: Download, check: Check, home: Smartphone }
 
 /** Mini illustrazione della barra del browser con una freccia sul punto da toccare. */
 function BarHint({ hint }: { hint: GuideHint }) {
@@ -85,7 +85,7 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
             <div className="flex gap-2">
               {cur && <button type="button" className="btn btn-soft !px-4" aria-label={t('Indietro')} onClick={() => setI(i - 1)}><ArrowLeft size={18} /></button>}
               <button type="button" className={`btn flex-1 ${!cur && platform === 'android' && st.canPrompt ? 'btn-soft' : 'btn-primary'}`} onClick={() => (last ? onDone() : setI(i + 1))}>
-                {last ? t('Fatto, continua') : !cur ? t('Mostrami come') : t('Avanti')}{!last && <ArrowRight size={18} />}
+                {last ? t('Chiudi la guida') : !cur ? t('Mostrami come') : t('Avanti')}{!last && <ArrowRight size={18} />}
               </button>
             </div>
             <button type="button" className="w-full py-1.5 text-sm font-semibold text-muted" onClick={onDone}>{t('Salta, lo faccio dopo')}</button>
