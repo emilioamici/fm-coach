@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.99',
+    date: '2026-12-22',
+    title: { it: 'Avviso sui dati demo', en: 'Demo data notice' },
+    items: [
+      { it: 'Quando stai guardando i dati demo compare un banner in alto, con il tasto «Togli i dati demo» per rimuoverli subito.', en: 'When you are viewing demo data, a banner appears at the top with a “Remove demo data” button to get rid of them right away.' },
+    ],
+  },
+  {
     version: '1.1.98',
     date: '2026-12-22',
     title: { it: 'Pulsanti in alto ridisegnati', en: 'Redesigned top buttons' },
