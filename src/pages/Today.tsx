@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Timer, Trophy } from 'lucide-react'
+import { BatteryLow, CalendarOff, Check, ChevronDown, Plus, Share2, Timer, Trophy } from 'lucide-react'
 import { t } from '../i18n'
 import { SourcePicker, useActive } from '../components/common'
 import { AttendanceBox, BlockList, FeedbackSummary, SheetChooser, SheetRef } from '../components/Workout'
@@ -47,6 +47,9 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             {s.status !== 'planned' && <Badge className={STATUS_BADGE[s.status]}>{t(STATUS_LABEL[s.status])}</Badge>}
+            <button type="button" className="icon-btn !min-h-9 !min-w-9" onClick={() => sheets.shareSession(s)} aria-label={`${t('Condividi')}: ${s.title || t('Senza titolo')}`}>
+              <Share2 size={16} />
+            </button>
             <button className="icon-btn !min-h-9 !min-w-9" onClick={() => toggle(s.id)} aria-expanded={open} aria-label={`${open ? t('Comprimi') : t('Espandi')}: ${s.title || t('Senza titolo')}`}>
               <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>

@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.75',
+    date: '2026-12-22',
+    title: { it: 'Condivisione rapida da Oggi', en: 'Quick sharing from Today' },
+    items: [
+      { it: 'Ogni allenamento del giorno ha ora il tasto Condividi per inviarlo subito su WhatsApp o con il menu del telefono.', en: 'Each workout card on Today now has a Share button to send it via WhatsApp or the native share sheet.' },
+    ],
+  },
+  {
     version: '1.0.70',
     date: '2026-12-22',
     title: { it: 'Ritocchi ai testi', en: 'Text tweaks' },
