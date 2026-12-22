@@ -241,7 +241,7 @@ export const en: Record<string, string> = {
   "Lockout gluteo in alto, tenuta 1 sec.": "Glute lockout at the top, hold 1 sec.",
   "Lunedì della settimana di partenza": "Monday of the starting week",
   "L’allenamento sparirà dal piano e dai dispositivi collegati.": "The workout will disappear from the plan and from linked devices.",
-  "L’app vede solo i file che crea o che apri tu (permesso \"drive.file\").": "The app only sees files it creates or that you open yourself (\"drive.file\" permission).",
+  "L’app vede solo i file che crea o che apri tu.": "The app only sees files it creates or that you open yourself.",
   "L’app vede soltanto i file che crea o che apri con il Picker (permesso \"drive.file\"). Si sincronizza ogni 2 minuti e dopo ogni modifica; offline lavora sulla copia locale.": "The app only sees files it creates or that you open with the Picker (\"drive.file\" permission). It syncs every 2 minutes and after each change; offline it works on the local copy.",
   "L’atleta potrà collegarsi con il proprio account Google, consultare gli esercizi e i carichi assegnati (es. manubri 12kg) e registrare i feedback.": "The athlete will be able to sign in with their Google account, view assigned exercises and loads (e.g. 12kg dumbbells), and submit feedback.",
   "L’atleta può modificare gli allenamenti": "The athlete can edit workouts",

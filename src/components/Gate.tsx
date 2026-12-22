@@ -91,7 +91,7 @@ export function Gate({ mode, initialRole, onLoggedIn }: { mode: 'login' | 'relog
         </div>
 
         <p className="mt-5 text-center text-xs text-muted">
-          {t('L’app vede solo i file che crea o che apri tu (permesso "drive.file").')} <a className="font-semibold text-brand underline" href={asset('privacy.html')}>{t('Privacy')}</a>
+          {t('L’app vede solo i file che crea o che apri tu.')} <a className="font-semibold text-brand underline" href={asset('privacy.html')}>{t('Privacy')}</a>
         </p>
       </div>
     </div>
