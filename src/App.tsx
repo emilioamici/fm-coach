@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { Background, Logo, ToastHost } from './components/ui'
@@ -18,9 +18,9 @@ import { UpdatePrompt } from './components/UpdatePrompt'
 import { captureJoinFromUrl, pendingJoin } from './lib/invite'
 import { Walkthrough } from './components/Walkthrough'
 import { detectPlatform, isStandalone, shouldAutoStartTour, type TourTab } from './lib/walkthrough'
-import Plan from './pages/Plan'
-import Team from './pages/Team'
-import Strength from './pages/Strength'
+const Plan = lazy(() => import('./pages/Plan'))
+const Team = lazy(() => import('./pages/Team'))
+const Strength = lazy(() => import('./pages/Strength'))
 import Today from './pages/Today'
 import { useEngine } from './state/store'
 import { setNostalgiaCoach, useNostalgia } from './lib/nostalgia'
@@ -115,9 +115,12 @@ export default function App() {
               transition={{ duration: 0.18 }}
             >
               {tab === 'today' && <Today onGoPlan={goPlan} />}
-              {tab === 'plan' && <Plan initialDate={planDate} />}
-              {tab === 'sheets' && <Strength />}
-              {(tabNow === 'team' || tabNow === 'groups' || tabNow === 'athletes') && <Team kind={tabNow === 'athletes' ? 'athletes' : 'groups'} onOpenPlan={goPlan} />}
+              {/* le altre schede si scaricano solo quando servono: l'app si apre più in fretta su rete mobile */}
+              <Suspense fallback={<div className="py-16 text-center text-sm text-muted" role="status">…</div>}>
+                {tab === 'plan' && <Plan initialDate={planDate} />}
+                {tab === 'sheets' && <Strength />}
+                {(tabNow === 'team' || tabNow === 'groups' || tabNow === 'athletes') && <Team kind={tabNow === 'athletes' ? 'athletes' : 'groups'} onOpenPlan={goPlan} />}
+              </Suspense>
             </m.main>
           </AnimatePresence>}
         </div>

@@ -10,9 +10,9 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' })
   await ctx.addInitScript(() => { localStorage.setItem('trainer:lang_chosen', '1'); if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1'); localStorage.setItem('trainer:gate', 'skip'); localStorage.setItem('trainer:walkthrough_done', '1'); localStorage.setItem('trainer:role', 'coach'); localStorage.setItem('trainer:seenVersion', '99.0.0') })
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)))
-  const avatarSrc = () => p.locator('[data-tour="settings"] img').getAttribute('src')
+  const avatarSrc = () => p.locator('[role=img][aria-label="FM Coach"] img').first().getAttribute('src')
   await p.goto(BASE); await p.waitForSelector('text=Oggi')
-  ok(/mascot-coach-bust/.test(await avatarSrc()), 'coach: l’avatar in alto è la mascotte del coach')
+  ok(/mascot-coach-bust/.test(await avatarSrc()), 'coach: la mascotte del coach è nel logo in alto')
   await p.getByRole('tab', { name: 'Gruppi' }).or(p.getByRole('button', { name: 'Gruppi' })).first().click()
   await p.waitForSelector('[data-tour="team-card"]')
   const card = p.locator('[data-tour="team-card"]', { hasText: 'Agonistica U16' }).first()
@@ -32,7 +32,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click()
   await p.getByRole('tab', { name: 'Atleta', exact: true }).click(); await p.waitForTimeout(500)
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
-  ok(await p.locator('[data-tour="settings"] img').count() === 0 && (await p.locator('[data-tour="settings"]').innerText()).trim().length === 1, 'atleta: l’avatar in alto è l’iniziale del nome, non la mascotte')
+  ok(await p.locator('[data-tour="settings"] img').count() === 0 && await p.locator('[data-tour="settings"] svg').count() === 1, 'atleta: in alto c’è l’icona a ingranaggio, non un avatar')
   // la mascotte scelta resta nelle Impostazioni
   const mascotInSettings = async () => { await p.getByRole('button', { name: 'Impostazioni', exact: true }).first().click(); await p.waitForTimeout(600); const v = await p.locator('img[src*="mascot-atleta"]').first().getAttribute('src'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); return v }
   const src = await mascotInSettings()

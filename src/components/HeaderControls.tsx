@@ -9,6 +9,7 @@ import {
   Dumbbell,
   Loader2,
   RefreshCw,
+  Settings,
   TriangleAlert,
   Users,
 } from 'lucide-react'
@@ -16,8 +17,6 @@ import { t } from '../i18n'
 import { timeAgo } from '../lib/dates'
 import { useNotifications, type AppNotification } from '../lib/notifications'
 import { useActive } from './common'
-import { Mascot } from './Mascot'
-import { useEngine } from '../state/store'
 import { Sheet } from './ui'
 
 export function SyncPill() {
@@ -118,19 +117,16 @@ export function NotificationBell({ onClick }: { onClick: () => void }) {
 }
 
 export function SettingsButton({ onClick }: { onClick: () => void }) {
-  const e = useEngine()
-  const isCoach = e.role === 'coach'
-  // l'atleta vede l'iniziale del proprio nome; il coach la sua mascotte (un po' più piccola, per non stare stretta)
-  const initial = (e.activeDb()?.athlete.name || e.account?.email || '').trim().charAt(0).toUpperCase()
+  // icona a ingranaggio: l'avatar del coach sta già nel logo a sinistra, qui serve un simbolo chiaro per «Impostazioni»
   return (
     <button
       type="button"
       onClick={onClick}
       data-tour="settings"
       aria-label={t('Impostazioni')}
-      className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-brand/30 bg-gradient-to-br from-brand/15 via-surface to-warn/15 text-sm font-bold text-brand shadow-sm transition hover:border-brand hover:scale-105 active:scale-95"
+      className="icon-btn !min-h-9 !min-w-9"
     >
-      {isCoach ? <Mascot who="coach" kind="bust" className="h-full w-full scale-[1.2] object-cover object-top" /> : <span aria-hidden>{initial || '?'}</span>}
+      <Settings size={19} aria-hidden />
     </button>
   )
 }
