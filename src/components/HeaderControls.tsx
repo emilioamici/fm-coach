@@ -5,7 +5,7 @@ import {
   Check,
   CheckCheck,
   CircleAlert,
-  CircleCheck,
+  CloudCheck,
   Dumbbell,
   RefreshCw,
   Settings,
@@ -55,7 +55,7 @@ export function SyncPill() {
         ) : isAuthErr || isOffline ? (
           <CircleAlert size={19} strokeWidth={2} className="text-exp" />
         ) : (
-          <CircleCheck size={19} strokeWidth={2} className="text-inc" />
+          <CloudCheck size={19} strokeWidth={2} className="text-inc" />
         )}
         {anyDirty && !isSyncing && !isAuthErr && (
           <span aria-hidden="true" data-testid="sync-dirty-dot" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-warn ring-1 ring-surface" />
