@@ -9,6 +9,20 @@ export const getTheme = (): ThemePref => {
   try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'auto' } catch { return 'auto' }
 }
 
+export type GlassPref = 'glass' | 'solid'
+const GLASS_KEY = 'trainer:glass'
+
+export const getGlass = (): GlassPref => {
+  try { return localStorage.getItem(GLASS_KEY) === 'solid' ? 'solid' : 'glass' } catch { return 'glass' }
+}
+
+export const applyGlass = (pref: GlassPref) => {
+  const root = document.documentElement
+  try { pref === 'glass' ? localStorage.removeItem(GLASS_KEY) : localStorage.setItem(GLASS_KEY, pref) } catch { /* ignora */ }
+  if (pref === 'solid') root.dataset.glass = 'solid'
+  else delete root.dataset.glass
+}
+
 export const applyTheme = (pref: ThemePref, palette: PaletteId = getPalette()) => {
   applyPalette(palette)
   const colors = paletteColors(palette)

@@ -7,9 +7,9 @@
   --bg: 236 238 242; --surface: 248 249 251; --ink: 24 28 36; --muted: 96 104 118; --line: 216 220 228;
   --brand: 29 100 236; --onbrand: 255 255 255;
   --inc: 16 149 84; --exp: 225 29 72; --trf: 2 132 199; --warn: 217 130 0;
-  /* Liquid Glass — tre livelli: Base (card), Elevated (barra, toast, menu: --glass; fogli: --glass-strong), Subtle (input, chip, tasti secondari) */
-  --glass-card: 255 255 255 / 0.55; --glass: 255 255 255 / 0.7; --glass-strong: 250 251 253 / 0.78; --glass-subtle: 255 255 255 / 0.34;
-  --glass-sheen: 255 255 255 / 0.5; --glass-edge: 255 255 255 / 0.6; --glass-edge-soft: 255 255 255 / 0.45;
+  /* Liquid Glass (riferimento iOS 27) — card contenuto più leggibili, vetro elevato su navigazione/fogli, Subtle su chip/controlli */
+  --glass-card: 255 255 255 / 0.86; --glass: 255 255 255 / 0.78; --glass-strong: 250 251 253 / 0.86; --glass-subtle: 255 255 255 / 0.42;
+  --glass-sheen: 255 255 255 / 0.56; --glass-edge: 255 255 255 / 0.7; --glass-edge-soft: 255 255 255 / 0.5;
   --glass-shade: 15 23 42 / 0.08; --scrim: 15 23 42 / 0.62;
   --blob-a: 29 100 236 / 0.24; --blob-b: 245 180 20 / 0.26; --blob-c: 96 165 250 / 0.22;
   color-scheme: light;
@@ -20,9 +20,9 @@
     --bg: 28 31 38; --surface: 38 42 51; --ink: 242 244 248; --muted: 160 168 182; --line: 54 60 72;
     --brand: 59 130 246; --onbrand: 255 255 255;
     --inc: 52 211 153; --exp: 251 113 133; --trf: 96 165 250; --warn: 250 204 21;
-    --glass-card: 46 51 62 / 0.55; --glass: 36 40 49 / 0.72; --glass-strong: 34 38 47 / 0.8; --glass-subtle: 70 76 92 / 0.3;
-    --glass-sheen: 255 255 255 / 0.07; --glass-edge: 255 255 255 / 0.16; --glass-edge-soft: 255 255 255 / 0.12;
-    --glass-shade: 0 0 0 / 0.36; --scrim: 0 0 0 / 0.62;
+    --glass-card: 46 51 62 / 0.84; --glass: 36 40 49 / 0.78; --glass-strong: 34 38 47 / 0.88; --glass-subtle: 70 76 92 / 0.36;
+    --glass-sheen: 255 255 255 / 0.09; --glass-edge: 255 255 255 / 0.22; --glass-edge-soft: 255 255 255 / 0.14;
+    --glass-shade: 0 0 0 / 0.4; --scrim: 0 0 0 / 0.62;
     --blob-a: 37 99 235 / 0.34; --blob-b: 234 179 8 / 0.2; --blob-c: 29 78 216 / 0.32;
     color-scheme: dark;
   }
@@ -32,9 +32,9 @@
   --bg: 28 31 38; --surface: 38 42 51; --ink: 242 244 248; --muted: 160 168 182; --line: 54 60 72;
     --brand: 59 130 246; --onbrand: 255 255 255;
     --inc: 52 211 153; --exp: 251 113 133; --trf: 96 165 250; --warn: 250 204 21;
-    --glass-card: 46 51 62 / 0.55; --glass: 36 40 49 / 0.72; --glass-strong: 34 38 47 / 0.8; --glass-subtle: 70 76 92 / 0.3;
-    --glass-sheen: 255 255 255 / 0.07; --glass-edge: 255 255 255 / 0.16; --glass-edge-soft: 255 255 255 / 0.12;
-    --glass-shade: 0 0 0 / 0.36; --scrim: 0 0 0 / 0.62;
+    --glass-card: 46 51 62 / 0.84; --glass: 36 40 49 / 0.78; --glass-strong: 34 38 47 / 0.88; --glass-subtle: 70 76 92 / 0.36;
+    --glass-sheen: 255 255 255 / 0.09; --glass-edge: 255 255 255 / 0.22; --glass-edge-soft: 255 255 255 / 0.14;
+    --glass-shade: 0 0 0 / 0.4; --scrim: 0 0 0 / 0.62;
     --blob-a: 37 99 235 / 0.34; --blob-b: 234 179 8 / 0.2; --blob-c: 29 78 216 / 0.32;
     color-scheme: dark;
 }
@@ -91,23 +91,33 @@ input[type='date'], input[type='time'], input[type='datetime-local'] { line-heig
      Subtle    → .glass-subtle               (chip, tasti secondari, tasti a icona)
      Inset     → .glass-inset                (righe annidate: velo piatto, nessuna sfocatura)
      Regola: niente vetro su vetro. Dentro un pannello i livelli Subtle e Base diventano un velo piatto senza backdrop-filter. */
-  .card, .glass-base {
+  .card {
+    border-radius: var(--r-card);
+    background: linear-gradient(180deg, rgb(var(--glass-sheen)) 0%, transparent 28%), rgb(var(--glass-card));
+    border: 1px solid rgb(var(--glass-edge-soft));
+    border-top-color: rgb(var(--glass-edge));
+    box-shadow: inset 0 1px 0 0 rgb(var(--glass-edge)), 0 6px 24px rgb(var(--glass-shade));
+  }
+  .glass-base {
     border-radius: var(--r-card);
     background: linear-gradient(180deg, rgb(var(--glass-sheen)) 0%, transparent 38%), rgb(var(--glass-card));
     -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgb(var(--glass-edge-soft));
+    border-top-color: rgb(var(--glass-edge));
     box-shadow: inset 0 1px 0 0 rgb(var(--glass-edge)), 0 8px 32px rgb(var(--glass-shade));
   }
   .glass, .glass-elevated {
     background: linear-gradient(180deg, rgb(var(--glass-sheen)) 0%, transparent 45%), rgb(var(--glass));
     -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: blur(28px) saturate(190%);
     border: 1px solid rgb(var(--glass-edge-soft));
+    border-top-color: rgb(var(--glass-edge));
     box-shadow: inset 0 1px 0 0 rgb(var(--glass-edge)), 0 18px 48px -12px rgb(var(--glass-shade)), 0 4px 14px -6px rgb(var(--glass-shade));
   }
   .glass-strong {
     background: linear-gradient(180deg, rgb(var(--glass-sheen)) 0%, transparent 30%), rgb(var(--glass-strong));
     -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: blur(28px) saturate(190%);
     border: 1px solid rgb(var(--glass-edge-soft));
+    border-top-color: rgb(var(--glass-edge));
     box-shadow: inset 0 1px 0 0 rgb(var(--glass-edge)), 0 -16px 56px -16px rgb(var(--glass-shade));
   }
   .glass-subtle, .btn-soft, .btn-danger, .icon-btn, .chip {
@@ -226,6 +236,21 @@ input[type='date'], input[type='time'], input[type='datetime-local'] { line-heig
     background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   .scrim-glass { background: rgb(var(--scrim)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Scelta manuale «Solido» in Impostazioni → Aspetto (equivalente web di Tinted / Riduci trasparenza di iOS 27) */
+:root[data-glass='solid'] :is(.glass, .glass-elevated, .glass-strong, .card, .glass-base, .glass-subtle, .btn-soft, .btn-danger, .icon-btn, .chip:not(.chip-on)) {
+  background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-color: rgb(var(--line));
+}
+:root[data-glass='solid'] .scrim-glass { background: rgb(var(--scrim)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Alto contrasto di sistema (iOS 27 Increase Contrast) */
+@media (prefers-contrast: more) {
+  :is(.glass, .glass-elevated, .glass-strong, .card, .glass-base, .glass-subtle, .glass-inset, .btn-soft, .btn-danger, .icon-btn, .chip:not(.chip-on)) {
+    background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-color: rgb(var(--ink) / 0.35);
+    border-top-color: rgb(var(--ink) / 0.45);
+  }
+  .text-muted { color: rgb(var(--ink) / 0.82); }
 }
 @keyframes gift-snow-fall {
   0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
