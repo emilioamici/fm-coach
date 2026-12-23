@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.3',
+    date: '2026-12-23',
+    title: { it: 'Assistente IA per il coach', en: 'AI assistant for coaches' },
+    items: [
+      { it: 'Nuovo tasto ✨ in alto: una chat che ti spiega come si usa l’app e può leggere un file (PDF, foto, CSV) per proporti un piano o delle schede.', en: 'New ✨ button at the top: a chat that explains how to use the app and can read a file (PDF, photo, CSV) to propose a plan or sheets.' },
+      { it: 'L’assistente non salva nulla da solo: con «Rivedi e importa» vedi l’anteprima e confermi tu.', en: 'The assistant never saves anything on its own: with “Review and import” you see the preview and you confirm.' },
+    ],
+  },
+  {
     version: '1.2.2',
     date: '2026-12-23',
     title: { it: 'Cos’è FM Coach', en: 'What is FM Coach' },

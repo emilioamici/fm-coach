@@ -18,3 +18,5 @@ COACH_EMAILS = "email-del-coach@gmail.com"                  # consigliato: solo 
 #   npx wrangler secret put GOOGLE_CLIENT_SECRET
 #   npx wrangler secret put SESSION_KEY
 #   npx wrangler secret put VAPID_PRIVATE_KEY
+#   npx wrangler secret put ANTHROPIC_API_KEY   # facoltativo: accende la chat IA (solo per i coach in COACH_EMAILS)
+# Facoltativo, in [vars]: AI_MODEL = "claude-sonnet-5-6"

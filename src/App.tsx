@@ -4,6 +4,7 @@ import { BottomNav, type Tab } from './components/BottomNav'
 import { Background, Logo, ToastHost } from './components/ui'
 import { InviteWall } from './components/InviteWall'
 import { NotificationCenter, TopHeader } from './components/HeaderControls'
+import { AiChat } from './components/AiChat'
 import { SettingsSheet } from './pages/Profile'
 import { isLangChosen, setLangPref, useLangPref } from './i18n'
 import { Gate } from './components/Gate'
@@ -41,6 +42,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   useEffect(() => { forgetLegacyInvite() }, [])
   const [notifOpen, setNotifOpen] = useState(false)
+  const [aiOpen, setAiOpen] = useState(false)
   // Il tour guidato è la guida iniziale: parte da solo alla prima apertura e si rivede da Impostazioni
   // La dedica di Natale (solo dal QR «?regalo», ogni volta che lo si apre) imposta la lingua su italiano se non è già stata scelta e salta la scelta della lingua
   const [giftOpen, setGiftOpen] = useState(() => {
@@ -111,6 +113,7 @@ export default function App() {
             <TopHeader
               onOpenNotifications={() => setNotifOpen(true)}
               onOpenSettings={() => setSettingsOpen(true)}
+              onOpenAi={e.aiAvailable() ? () => setAiOpen(true) : undefined}
             />
           </div>
           {!waitingInvite && <ImpersonationBanner />}
@@ -137,6 +140,7 @@ export default function App() {
         </div>
       )}
       {!waitingInvite && <BottomNav tab={tabNow} onChange={(t) => { setPlanDate(null); setTab(t) }} role={e.role} />}
+      {e.aiAvailable() && <AiChat open={aiOpen} onClose={() => setAiOpen(false)} />}
       <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} />
       <SettingsSheet
         open={settingsOpen}

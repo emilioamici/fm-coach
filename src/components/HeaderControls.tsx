@@ -9,6 +9,7 @@ import {
   Dumbbell,
   RefreshCw,
   Settings,
+  Sparkles,
   Users,
 } from 'lucide-react'
 import { t } from '../i18n'
@@ -109,16 +110,28 @@ export function SettingsButton({ onClick }: { onClick: () => void }) {
   )
 }
 
+export function AiButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} data-tour="ai" aria-label={t('Assistente')} className="hdr-circle">
+      <Sparkles size={19} strokeWidth={1.5} aria-hidden />
+    </button>
+  )
+}
+
 export function TopHeader({
   onOpenNotifications,
   onOpenSettings,
+  onOpenAi,
 }: {
   onOpenNotifications: () => void
   onOpenSettings: () => void
+  /** presente solo se la chat IA è disponibile (coach, Worker con la chiave) */
+  onOpenAi?: () => void
 }) {
   return (
     <div className="flex shrink-0 items-center gap-2">
       <SyncPill />
+      {onOpenAi && <AiButton onClick={onOpenAi} />}
       <NotificationBell onClick={onOpenNotifications} />
       <SettingsButton onClick={onOpenSettings} />
     </div>
