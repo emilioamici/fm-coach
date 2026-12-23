@@ -16,6 +16,6 @@ export const releaseNotes = (version: string, log: ChangelogEntry[] = CHANGELOG)
     ...e.items.map((i) => `- ${i.en}`),
     '',
     '---',
-    'App: https://fm-coach.it · Le novità si vedono anche nell’app: Impostazioni → Info sull’app → Novità.',
+    'App: https://francescomarziali-coach.it · Le novità si vedono anche nell’app: Impostazioni → Info sull’app → Novità.',
   ].join('\n')
 }

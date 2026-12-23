@@ -9,6 +9,17 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.1',
+    date: '2026-12-23',
+    title: { it: 'FM Coach cambia indirizzo', en: 'FM Coach has a new address' },
+    items: [
+      { it: 'Ora l’app si apre da francescomarziali-coach.it. Il vecchio indirizzo fm-coach.it porta da solo a quello nuovo.', en: 'The app now opens at francescomarziali-coach.it. The old address fm-coach.it takes you to the new one automatically.' },
+      { it: 'Al primo ingresso dal nuovo indirizzo accedi di nuovo con lo stesso account Google: atleti, gruppi, schede e piani tornano da soli. Aspetto e notifiche vanno reimpostati.', en: 'The first time you open the new address, sign in again with the same Google account: athletes, groups, sheets and plans come back on their own. Appearance and notifications need to be set again.' },
+      { it: 'Se avevi l’app sulla schermata Home, rimuovila e aggiungila di nuovo dal nuovo indirizzo.', en: 'If you had the app on your Home Screen, remove it and add it again from the new address.' },
+      { it: 'Il piano personale salvato su Drive si ritrova anche su un dispositivo nuovo.', en: 'Your personal plan saved on Drive is now found on a new device too.' },
+    ],
+  },
+  {
     version: '1.2.0',
     date: '2026-12-23',
     title: { it: 'Delega del coach', en: 'Coach delegation' },

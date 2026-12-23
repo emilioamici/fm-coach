@@ -1,0 +1,9 @@
+# Reindirizzamento del vecchio dominio (nessun segreto, nessun dato): npx wrangler deploy -c wrangler.redirect.toml
+name = "fm-coach-redirect"
+main = "src/redirect.ts"
+compatibility_date = "2025-01-01"
+workers_dev = false
+routes = [
+  { pattern = "fm-coach.it/*", zone_name = "fm-coach.it" },
+  { pattern = "www.fm-coach.it/*", zone_name = "fm-coach.it" },
+]

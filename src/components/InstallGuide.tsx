@@ -15,7 +15,7 @@ function BarHint({ hint }: { hint: GuideHint }) {
     <div className="rounded-2xl bg-bg p-3" role="img" aria-label={t('Barra di Chrome: Condividi è in alto a sinistra')}>
       <div className="flex items-center gap-2 rounded-xl bg-black/10 px-2 py-1.5 dark:bg-white/10">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/20 text-brand ring-2 ring-brand"><Share size={16} /></span>
-        <span className="flex-1 rounded-full bg-black/10 py-1.5 text-center text-xs text-muted dark:bg-white/10">fm-coach.it</span>
+        <span className="min-w-0 flex-1 truncate rounded-full bg-black/10 px-2 py-1.5 text-center text-xs text-muted dark:bg-white/10">francescomarziali-coach.it</span>
         <span className="px-1 text-muted">•••</span>
       </div>
       <div className="mt-0.5 flex pl-3"><ArrowUp size={22} className={arrow} /></div>
@@ -26,9 +26,9 @@ function BarHint({ hint }: { hint: GuideHint }) {
       <div className="flex pl-[4.5rem]"><ArrowDown size={22} className={arrow} /></div>
       <div className="flex items-center gap-2">
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 text-muted dark:bg-white/10"><ChevronLeft size={16} /></span>
-        <span className="flex flex-1 items-center gap-2 rounded-full bg-black/10 px-3 py-1.5 text-xs text-muted dark:bg-white/10">
+        <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-black/10 px-3 py-1.5 text-xs text-muted dark:bg-white/10">
           <span className="rounded-md bg-brand/20 p-1 text-brand ring-2 ring-brand"><AlignJustify size={14} /></span>
-          <span className="flex-1 text-center">fm-coach.it</span>
+          <span className="min-w-0 flex-1 truncate text-center">francescomarziali-coach.it</span>
         </span>
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 text-muted dark:bg-white/10"><Copy size={14} /></span>
       </div>

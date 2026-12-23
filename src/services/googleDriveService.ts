@@ -284,6 +284,16 @@ export const findRegistryFile = async (): Promise<FileMeta | null> => {
   return j.files?.[0] ? toMeta(j.files[0]) : null
 }
 
+/** Nome del file del piano personale (uno per account). */
+export const PERSONAL_FILE = 'training-plan-personal.json'
+/** Ritrova il piano personale già salvato: su un dispositivo o un indirizzo nuovo l'ID del file non è più in memoria. */
+export const findPersonalFile = async (): Promise<FileMeta | null> => {
+  const parent = await ensureDbFolder()
+  const q = encodeURIComponent(`name='${PERSONAL_FILE}' and appProperties has { key='trainerteam' and value='athlete' } and '${parent}' in parents and trashed=false`)
+  const j = await (await call(`${API}/files?q=${q}&orderBy=modifiedTime desc&pageSize=1&fields=files(${META_FIELDS})`)).json()
+  return j.files?.[0] ? toMeta(j.files[0]) : null
+}
+
 /** Condivide il file con l'atleta (ruolo "writer") e gli manda l'email di Drive con il messaggio dell'invito. */
 export const shareFile = async (fileId: string, email: string, message: string): Promise<void> => {
   await call(`${API}/files/${encodeURIComponent(fileId)}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(message)}`, {
