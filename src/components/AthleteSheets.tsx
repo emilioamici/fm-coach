@@ -888,7 +888,7 @@ export function ManageAthleteSheet({
                 <div className="flex items-center gap-2">
                   <Share2 size={18} className="text-brand" />
                   <span className="text-sm font-bold">{t('Piano condiviso')}</span>
-                  <Badge className="bg-inc/15 text-[10px] font-bold text-inc"><Check size={10} />{t('Condiviso')}</Badge>
+                  <Badge className="bg-inc/15 text-[11px] font-bold text-inc"><Check size={10} />{t('Condiviso')}</Badge>
                 </div>
                 <p className="break-all text-xs text-muted">{t('Condiviso con {list}', { list: (shares ?? []).map((x) => x.email).join(', ') })}</p>
                 <p className="text-xs text-muted">{isGroup
@@ -902,7 +902,7 @@ export function ManageAthleteSheet({
             <Fold id="ath-invite" defaultOpen icon={<Mail size={18} />} title={isGroup ? t('Invita i componenti del gruppo') : t('Invita l’atleta')}
               summary={entry?.invitedAt ? <span className="inline-flex items-center gap-1 font-semibold text-inc"><Check size={12} />{t('Invitato')}</span> : t('Con la sua email Google')}>
               {entry?.invitedAt && (
-                <Badge className="bg-inc/15 text-[10px] font-bold text-inc">
+                <Badge className="bg-inc/15 text-[11px] font-bold text-inc">
                   <Check size={10} />
                   {t('Invitato')}
                 </Badge>

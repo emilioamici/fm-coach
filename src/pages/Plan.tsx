@@ -125,7 +125,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
               const open = dayOpen[d] ?? !past
               const doneN = ss.filter((s) => s.status === 'done' || s.status === 'partial').length
               const allDone = ss.length > 0 && doneN === ss.length
-              const tone = allDone ? 'bg-inc/15 text-inc' : past ? 'bg-exp/15 text-exp' : 'bg-warn/20 text-warn'
+              const tone = allDone ? 'bg-inc/15 text-inc' : past ? 'bg-exp/15 text-exp' : 'bg-warn/15 text-warn'
               const badge = ss.length === 1 ? (allDone ? t('Completato') : past ? t('Non completato') : t('Da fare')) : t('{c}/{n} completati', { c: doneN, n: ss.length })
               const label = <>{fmtDay(d)}{d === today && ` · ${t('oggi')}`}</>
               return (
@@ -184,12 +184,12 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       {canGoal && (
         <Fixed>
           {canEdit && (
-            <m.button whileTap={{ scale: 0.9 }} onClick={() => newGoal(fabDay)} className="glass fixed right-[1.625rem] z-30 flex h-10 w-10 items-center justify-center rounded-full text-warn md:right-[2.625rem]" style={{ bottom: 'calc(10.25rem + env(safe-area-inset-bottom))' }} aria-label={t('Nuovo torneo')}>
+            <m.button whileTap={{ scale: 0.96 }} onClick={() => newGoal(fabDay)} className="glass fixed right-[1.625rem] z-30 flex h-10 w-10 items-center justify-center rounded-full text-warn md:right-[2.625rem]" style={{ bottom: 'calc(10.25rem + env(safe-area-inset-bottom))' }} aria-label={t('Nuovo torneo')}>
               <Trophy size={18} />
             </m.button>
           )}
-          <m.button data-tour="plan-add" whileTap={{ scale: 0.9 }} onClick={() => add(fabDay)}
-          className="fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-onbrand md:right-10" style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))', boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(var(--brand) / 0.7)' }} aria-label={canEdit ? t('Nuovo allenamento') : t('Nuovo torneo')}>
+          <m.button data-tour="plan-add" whileTap={{ scale: 0.96 }} onClick={() => add(fabDay)}
+          className="fab fixed right-5 z-30 h-14 w-14 md:right-10" style={{ bottom: 'calc(5.75rem + env(safe-area-inset-bottom))' }} aria-label={canEdit ? t('Nuovo allenamento') : t('Nuovo torneo')}>
           <Plus size={26} />
         </m.button></Fixed>
       )}
@@ -202,7 +202,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       <Sheet open={actionsOpen} onClose={() => setActionsOpen(false)} title={t('Azioni')}>
         <div className="space-y-2 px-5 pb-4">
           {([
-            { icon: Trophy, tone: 'bg-warn/20 text-warn', title: t('Tornei'), text: t('Elenco dei tornei, aggiungi o modifica'), run: () => setGoalsOpen(true) },
+            { icon: Trophy, tone: 'bg-warn/15 text-warn', title: t('Tornei'), text: t('Elenco dei tornei, aggiungi o modifica'), run: () => setGoalsOpen(true) },
             { icon: ArrowUpDown, tone: 'bg-brand/15 text-brand', title: t('Importa / Esporta'), text: t('JSON, PDF, file Excel o AI, condivisione'), run: () => setIe(true) },
           ]).map((a) => (
             <button key={a.title} className="flex w-full items-center gap-3 rounded-inset glass-inset p-3 text-left active:bg-line/30" onClick={() => { setActionsOpen(false); a.run() }}>

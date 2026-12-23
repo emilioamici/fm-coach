@@ -11,7 +11,7 @@ describe('temi colore', () => {
       expect(css).toContain(`:root[data-palette='${p.id}']:not([data-theme='light'])`)
       expect(css).toContain(`:root[data-palette='${p.id}'][data-theme='dark']`)
     }
-    for (const tkn of ['bg', 'surface', 'ink', 'muted', 'line', 'brand', 'onbrand', 'glass', 'blob-a', 'scrim']) {
+    for (const tkn of ['bg', 'surface', 'ink', 'muted', 'line', 'brand', 'onbrand', 'inc', 'exp', 'trf', 'warn', 'brand-text', 'inc-text', 'exp-text', 'trf-text', 'warn-text', 'blob-a', 'blob-b', 'blob-c']) {
       expect(css.split(`--${tkn}:`).length - 1).toBe(PALETTES.length * 3)
     }
   })

@@ -86,7 +86,7 @@ export function NotificationBell({ onClick }: { onClick: () => void }) {
       {unread > 0 && (
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-exp px-1 text-[10px] font-bold leading-none text-onbrand ring-2 ring-surface"
+          className="pointer-events-none absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C8143C] px-1 text-[11px] font-bold leading-none text-white ring-2 ring-surface"
         >
           {unread > 9 ? '9+' : unread}
         </span>
@@ -160,7 +160,7 @@ function NotifIcon({ kind }: { kind: AppNotification['kind'] }) {
       )
     default:
       return (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-line text-muted">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-line text-ink/80">
           <BellRing size={18} />
         </span>
       )

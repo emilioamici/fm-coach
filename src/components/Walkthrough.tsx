@@ -111,7 +111,7 @@ export function Walkthrough({ open, role, tab, onTab, onClose }: { open: boolean
           style={{ top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2, boxShadow: '0 0 0 9999px rgb(var(--scrim))' }} />
       ) : <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgb(var(--scrim))' }} />}
 
-      <div ref={cardRef} className="card absolute w-[min(22rem,calc(100vw-2rem))] space-y-3 overflow-hidden p-4 transition-[top,left] duration-200 motion-reduce:transition-none" style={{ top: pos.top, left: pos.left }} aria-live="polite">
+      <div ref={cardRef} className="card glass-strong absolute !rounded-card w-[min(22rem,calc(100vw-2rem))] space-y-3 overflow-hidden p-4 transition-[top,left] duration-200 motion-reduce:transition-none" style={{ top: pos.top, left: pos.left }} aria-live="polite">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="label !mb-0.5">{t('Passo {n} di {total}', { n: i + 1, total: steps.length })}</p>

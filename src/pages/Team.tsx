@@ -399,7 +399,7 @@ const BarChart = ({
           const h = Math.round((d.v / max) * 100)
           return (
             <div key={i} className="flex min-w-0 flex-1 basis-0 flex-col items-center gap-1">
-              <span className="max-w-full truncate whitespace-nowrap text-[10px] text-muted">
+              <span className="max-w-full truncate whitespace-nowrap text-[11px] text-muted">
                 {d.v ? `${fmtVal(d.v)}${unit}` : ''}
               </span>
               <div className="flex h-20 w-full items-end justify-center rounded-lg bg-line/40">
@@ -409,12 +409,12 @@ const BarChart = ({
                   title={`${d.label}: ${fmtVal(d.v)}${unit}`}
                 />
               </div>
-              <span className="truncate text-[10px] text-muted">{d.label}</span>
+              <span className="truncate text-[11px] text-muted">{d.label}</span>
             </div>
           )
         })}
       </div>
-      <p className="text-right text-[10px] text-muted">{label}</p>
+      <p className="text-right text-[11px] text-muted">{label}</p>
     </div>
   )
 }
@@ -489,7 +489,7 @@ function Progress() {
               {played.map((g) => (
                 <li key={g.id} className="flex items-center gap-2 py-2 text-sm">
                   <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{g.title}</span><span className="block truncate text-xs text-muted">{[goalRange(g), goalDetails(g)].filter(Boolean).join(' · ')}</span></span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${g.result ? 'bg-inc/15 text-inc' : 'bg-line/60 text-muted'}`}>{g.result ? t(RESULT_LABEL[g.result]) : '–'}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${g.result ? 'bg-inc/15 text-inc' : 'bg-line/60 text-ink/80'}`}>{g.result ? t(RESULT_LABEL[g.result]) : '–'}</span>
                 </li>
               ))}
             </ul>

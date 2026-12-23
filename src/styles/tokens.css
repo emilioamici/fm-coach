@@ -1,0 +1,99 @@
+/* ===== Liquid Glass: file centrale dei token =====
+   1. Colori semantici del tema «Classico» (chiaro e scuro). Gli altri temi, in src/palettes.css, cambiano solo questi.
+   2. Materiali: si ricavano da --surface, --ink e --brand, quindi valgono da soli per ogni tema.
+   3. Geometria e movimento.
+   Regola: il vetro sta su barre, controlli e pannelli in sovrapposizione. I contenuti (card, liste) sono superfici piene.
+   --<colore>        riempimenti, pallini, tinte
+   --<colore>-text   testi e icone (4,5:1 anche sopra la tinta del colore stesso) */
+
+/* ---------- chiaro ---------- */
+:root {
+    --bg: 236 238 242; --surface: 255 255 255; --ink: 24 28 36; --muted: 99 102 108; --line: 208 211 215;
+    --brand: 29 100 236; --onbrand: 255 255 255;
+    --inc: 16 149 84; --exp: 225 29 72; --trf: 2 132 199; --warn: 217 130 0;
+    --brand-text: 25 84 201; --inc-text: 12 108 60; --exp-text: 176 23 56; --trf-text: 2 96 144; --warn-text: 138 83 0;
+    --blob-a: 29 100 236; --blob-b: 245 180 20; --blob-c: 91 141 238;
+
+    /* opacità dei materiali: barre, pannelli (fogli), menu e avvisi, controlli */
+    --a-bar: 0.7; --a-panel: 0.88; --a-menu: 0.84; --a-control: 0.72;
+    /* luce: riflesso in alto e a sinistra, bordo chiaro, filo scuro esterno (il bordo più netto di iOS 27) */
+    --spec-top: 255 255 255 / 0.85; --spec-side: 255 255 255 / 0.5; --spec-low: 255 255 255 / 0.3; --rim: 255 255 255 / 0.5; --rim-dark: var(--ink) / 0.1;
+    --refract: 255 255 255 / 0.5; --shade: var(--ink); --shade-k: 1; --card-line: var(--ink) / 0.06;
+    /* velo piatto per i controlli dentro una superficie: niente vetro su vetro */
+    --fill: var(--ink) / 0.06; --fill-hover: var(--ink) / 0.1; --track: var(--ink) / 0.08; --thumb: rgb(255 255 255);
+    --scrim: 15 23 42 / 0.6; --dim: 15 23 42 / 0.26; --a-blob: 0.1;
+    color-scheme: light;
+}
+/* ---------- scuro, automatico ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: 28 31 38; --surface: 38 42 51; --ink: 242 244 248; --muted: 180 182 186; --line: 58 61 67;
+    --brand: 37 99 235; --onbrand: 255 255 255;
+    --inc: 52 211 153; --exp: 251 113 133; --trf: 96 165 250; --warn: 250 204 21;
+    --brand-text: 159 186 243; --inc-text: 114 224 184; --exp-text: 251 177 189; --trf-text: 165 203 250; --warn-text: 250 206 30;
+    --blob-a: 37 99 235; --blob-b: 245 180 20; --blob-c: 34 79 176;
+    --a-bar: 0.68; --a-panel: 0.88; --a-menu: 0.84; --a-control: 0.66;
+    --spec-top: 255 255 255 / 0.26; --spec-side: 255 255 255 / 0.1; --spec-low: 255 255 255 / 0.05; --rim: 255 255 255 / 0.16; --rim-dark: 0 0 0 / 0.5;
+    --refract: 255 255 255 / 0.1; --shade: 0 0 0; --shade-k: 2.6; --card-line: 255 255 255 / 0.07;
+    --fill: var(--ink) / 0.09; --fill-hover: var(--ink) / 0.15; --track: var(--ink) / 0.12; --thumb: rgb(var(--ink) / 0.24);
+    --scrim: 0 0 0 / 0.6; --dim: 0 0 0 / 0.42; --a-blob: 0.13;
+    color-scheme: dark;
+  }
+}
+/* ---------- scuro, scelta manuale (stessi valori) ---------- */
+:root[data-theme='dark'] {
+    --bg: 28 31 38; --surface: 38 42 51; --ink: 242 244 248; --muted: 180 182 186; --line: 58 61 67;
+    --brand: 37 99 235; --onbrand: 255 255 255;
+    --inc: 52 211 153; --exp: 251 113 133; --trf: 96 165 250; --warn: 250 204 21;
+    --brand-text: 159 186 243; --inc-text: 114 224 184; --exp-text: 251 177 189; --trf-text: 165 203 250; --warn-text: 250 206 30;
+    --blob-a: 37 99 235; --blob-b: 245 180 20; --blob-c: 34 79 176;
+    --a-bar: 0.68; --a-panel: 0.88; --a-menu: 0.84; --a-control: 0.66;
+    --spec-top: 255 255 255 / 0.26; --spec-side: 255 255 255 / 0.1; --spec-low: 255 255 255 / 0.05; --rim: 255 255 255 / 0.16; --rim-dark: 0 0 0 / 0.5;
+    --refract: 255 255 255 / 0.1; --shade: 0 0 0; --shade-k: 2.6; --card-line: 255 255 255 / 0.07;
+    --fill: var(--ink) / 0.09; --fill-hover: var(--ink) / 0.15; --track: var(--ink) / 0.12; --thumb: rgb(var(--ink) / 0.24);
+    --scrim: 0 0 0 / 0.6; --dim: 0 0 0 / 0.42; --a-blob: 0.13;
+    color-scheme: dark;
+}
+
+/* ---------- materiali composti, geometria e movimento ---------- */
+:root {
+  --blur-bar: blur(20px) saturate(180%);
+  --blur-panel: blur(32px) saturate(180%);
+  --blur-scrim: blur(6px);
+  --glass-bar: radial-gradient(120% 90% at 18% 0%, rgb(var(--refract)) 0%, transparent 60%), rgb(var(--surface) / var(--a-bar));
+  --glass-panel: linear-gradient(180deg, rgb(var(--refract)) 0%, transparent 120px), rgb(var(--surface) / var(--a-panel));
+  --glass-menu: linear-gradient(180deg, rgb(var(--refract)) 0%, transparent 60%), rgb(var(--surface) / var(--a-menu));
+  --glass-control: radial-gradient(120% 100% at 25% 0%, rgb(var(--refract)) 0%, transparent 65%), rgb(var(--surface) / var(--a-control));
+  --specular: inset 0 1px 0 0 rgb(var(--spec-top)), inset 1px 0 0 0 rgb(var(--spec-side)), inset 0 -1px 0 0 rgb(var(--spec-low));
+  --lift-1: 0 0 0 0.5px rgb(var(--rim-dark)), 0 1px 3px rgb(var(--shade) / calc(0.07 * var(--shade-k)));
+  --lift-2: 0 0 0 0.5px rgb(var(--rim-dark)), 0 2px 6px rgb(var(--shade) / calc(0.05 * var(--shade-k))), 0 12px 32px -6px rgb(var(--shade) / calc(0.16 * var(--shade-k)));
+  --lift-3: 0 0 0 0.5px rgb(var(--rim-dark)), 0 24px 64px -12px rgb(var(--shade) / calc(0.24 * var(--shade-k)));
+  /* pieno d'accento: tinta piena con riflesso solo sul bordo alto, il testo resta sul colore puro */
+  --tint: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, transparent 32%), rgb(var(--brand));
+  --tint-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 0 rgb(0 0 0 / 0.12), 0 6px 16px -8px rgb(var(--brand) / 0.65);
+
+  /* raggi concentrici: interno = esterno − padding (pannello 34 − 20 = 14, card 26 − 12 = 14, riquadro 14 − 4 = 10) */
+  --r-panel: 34px; --r-card: 26px; --r-inset: 14px; --r-field: 14px; --r-tile: 10px;
+
+  --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dur-press: 160ms; --dur-move: 320ms;
+}
+
+/* ---------- senza trasparenza ----------
+   browser senza backdrop-filter, «Riduci trasparenza», «Aumenta contrasto» e scelta «Solido» in Aspetto */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:root:root { --a-bar: 1; --a-panel: 1; --a-menu: 1; --a-control: 1; --dim: var(--scrim); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:root:root { --a-bar: 1; --a-panel: 1; --a-menu: 1; --a-control: 1; --dim: var(--scrim); --refract: 0 0 0 / 0; --blur-bar: none; --blur-panel: none; --blur-scrim: none; }
+}
+:root[data-glass='solid'][data-glass='solid'] { --a-bar: 1; --a-panel: 1; --a-menu: 1; --a-control: 1; --dim: var(--scrim); --refract: 0 0 0 / 0; --blur-bar: none; --blur-panel: none; --blur-scrim: none; }
+@media (prefers-contrast: more) {
+  :root:root:root {
+    --a-bar: 1; --a-panel: 1; --a-menu: 1; --a-control: 1; --refract: 0 0 0 / 0; --blur-bar: none; --blur-panel: none;
+    --rim: var(--ink) / 0.45; --rim-dark: var(--ink) / 0.45; --card-line: var(--ink) / 0.4;
+  }
+  .text-muted { color: rgb(var(--ink) / 0.86); }
+}
