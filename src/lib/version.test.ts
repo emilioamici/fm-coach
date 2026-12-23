@@ -8,7 +8,7 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '..', '..', 'package.json'),
 const lock = JSON.parse(readFileSync(join(__dirname, '..', '..', 'package-lock.json'), 'utf8')) as { version: string; packages: Record<string, { version?: string }> }
 
 describe('versione', () => {
-  it('formato 1.1.<numero PR>', () => { expect(pkg.version).toMatch(/^1\.1\.[1-9]\d*$/) })
+  it('formato 1.2.N', () => { expect(pkg.version).toMatch(/^1\.2\.(0|[1-9]\d*)$/) })
   it('package.json, package-lock e primo changelog coincidono', () => {
     expect(lock.version).toBe(pkg.version)
     expect(lock.packages[''].version).toBe(pkg.version)

@@ -1,4 +1,5 @@
 import { bridgeReady, canAccessFile, dbMeta, dbRead, dbWrite, houseJoin, houseMine, houseRegister, houseUnregister } from './bridge'
+import { delegateList, delegateMine, delegateSet, delegateToken } from './delegate'
 import { emailOf, exchangeCode, refreshAccess, revoke, SCOPE, verifyBearer } from './google'
 import { HttpError, allowedOrigins, json, randomId, seal, unseal, type Env } from './util'
 import { isPushHost, sendPush, type PushPayload, type PushSub } from './webpush'
@@ -209,6 +210,10 @@ export default {
           case '/house/unregister': return await houseUnregister(env, req, cors)
           case '/house/join': return await houseJoin(env, req, cors)
           case '/house/mine': return await houseMine(env, req, cors)
+          case '/delegate/set': return await delegateSet(env, req, cors)
+          case '/delegate/list': return await delegateList(env, req, cors)
+          case '/delegate/mine': return await delegateMine(env, req, cors)
+          case '/delegate/token': return await delegateToken(env, req, cors)
           case '/db/meta': return await dbMeta(env, req, cors)
           case '/db/read': return await dbRead(env, req, cors)
           case '/db/write': return await dbWrite(env, req, cors)

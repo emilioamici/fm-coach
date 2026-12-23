@@ -33,3 +33,7 @@ export const idbSet = async (key: string, value: unknown): Promise<boolean> => {
 export const idbDel = async (key: string): Promise<void> => {
   try { await run('readwrite', (s) => s.delete(key)) } catch { /* ignora */ }
 }
+/** Tutte le chiavi salvate (serve per svuotare le copie dei piani di un altro account). */
+export const idbKeys = async (): Promise<string[]> => {
+  try { return (await run<IDBValidKey[]>('readonly', (s) => s.getAllKeys())).map(String) } catch { return [] }
+}
