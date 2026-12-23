@@ -7,7 +7,8 @@ export interface Env {
   VAPID_PRIVATE_KEY?: string // secret: base64url, 32 byte
   COACH_EMAILS?: string // facoltativo ma consigliato: email dei coach che possono collegare piani al ponte (separate da virgola)
   ANTHROPIC_API_KEY?: string // secret: chiave API per la chat IA (se manca, la chat è spenta)
-  AI_MODEL?: string // facoltativo: modello della chat IA (predefinito in chat.ts)
+  GEMINI_API_KEY?: string // secret: chiave Gemini per la chat IA (ha la precedenza su ANTHROPIC_API_KEY)
+  AI_MODEL?: string // facoltativo: modello della chat IA (predefinito in chat.ts, per il fornitore in uso)
   VAPID_SUBJECT?: string // "mailto:…" o "https://…" (richiesto dai servizi push)
   ALLOWED_ORIGINS: string // origini dell'app, separate da virgola (schema+dominio, senza percorso)
 }

@@ -16,8 +16,10 @@ const makeEnv = (extra: Record<string, string> = {}) =>
   ({ KV: new FakeKV(), GOOGLE_CLIENT_ID: CLIENT, ALLOWED_ORIGINS: ORIGIN, ANTHROPIC_API_KEY: 'sk-test', COACH_EMAILS: 'coach@x.it', ...extra }) as never as Parameters<typeof worker.fetch>[1] & { KV: FakeKV }
 
 let sent: { url: string; headers: Headers; body: { model: string; system: { text: string }[]; messages: { role: string; content: { type: string; text?: string }[] }[] } }[]
+let gem: { url: string; key: string | null; body: { systemInstruction: { parts: { text: string }[] }; contents: { role: string; parts: { text?: string; inlineData?: { mimeType: string } }[] }[] } }[]
 beforeEach(() => {
   sent = []
+  gem = []
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
     if (input.startsWith('https://oauth2.googleapis.com/tokeninfo')) return new URL(input).searchParams.get('access_token')!.startsWith('tok-') ? Response.json({ aud: CLIENT, scope: SCOPE }) : new Response('{}', { status: 400 })
     if (input.startsWith('https://www.googleapis.com/drive/v3/about')) {
@@ -27,6 +29,10 @@ beforeEach(() => {
     if (input === 'https://api.anthropic.com/v1/messages') {
       sent.push({ url: input, headers: new Headers(init?.headers), body: JSON.parse(String(init?.body)) })
       return Response.json({ content: [{ type: 'text', text: 'Ecco la risposta' }], stop_reason: 'end_turn' })
+    }
+    if (input.startsWith('https://generativelanguage.googleapis.com/')) {
+      gem.push({ url: input, key: new Headers(init?.headers).get('x-goog-api-key'), body: JSON.parse(String(init?.body)) })
+      return Response.json({ candidates: [{ content: { parts: [{ text: 'Risposta Gemini' }] }, finishReason: 'STOP' }] })
     }
     throw new Error('fetch non previsto: ' + input)
   })
@@ -66,6 +72,17 @@ describe('chat IA', () => {
     expect((await chat(env, { messages: [{ role: 'assistant', content: 'ciao' }] })).status).toBe(400)
     for (const k of env.KV.m.keys()) env.KV.m.set(k, '60')
     expect((await chat(env, hello)).status).toBe(429)
+  })
+  it('con GEMINI_API_KEY usa Gemini (chiave in intestazione, allegati inline) e non Anthropic', async () => {
+    const env = makeEnv({ GEMINI_API_KEY: 'g-test', ANTHROPIC_API_KEY: '' })
+    const r = await chat(env, { messages: [{ role: 'user', content: 'Ciao', attachments: [{ name: 'a.pdf', mediaType: 'application/pdf', data: 'QUJD' }] }] })
+    expect(await r.json()).toEqual({ reply: 'Risposta Gemini', truncated: false })
+    expect(gem[0].key).toBe('g-test')
+    expect(gem[0].url).toContain('gemini-3.5-flash:generateContent')
+    expect(gem[0].url).not.toContain('g-test')
+    expect(gem[0].body.contents[0].parts[0].inlineData?.mimeType).toBe('application/pdf')
+    expect(gem[0].body.systemInstruction.parts[0].text).toContain('DOCUMENTAZIONE')
+    expect(sent).toHaveLength(0)
   })
   it('il prompt di sistema esiste in italiano e in inglese', () => {
     expect(systemPrompt('en')).toContain('Reply in English')

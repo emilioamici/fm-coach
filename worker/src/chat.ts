@@ -13,9 +13,10 @@ const MAX_MESSAGES = 30
 const MAX_RULES = 16 * 1024
 const DAILY_LIMIT = 60
 const DEFAULT_MODEL = 'claude-sonnet-5-6'
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash'
 const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
-export const aiReady = (env: Env) => !!env.ANTHROPIC_API_KEY
+export const aiReady = (env: Env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY)
 
 interface Attachment { name?: string; mediaType?: string; data?: string; text?: string }
 interface InMsg { role?: string; content?: string; attachments?: Attachment[] }
@@ -62,6 +63,44 @@ async function bump(env: Env, email: string): Promise<void> {
   await env.KV.put(key, String(n + 1), { expirationTtl: 2 * 86_400 })
 }
 
+type Sys = { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }[]
+type Msg = { role: string; content: Block[] | { type: string; text: string }[] }
+const fail = (status: number) => new HttpError(status === 429 ? 429 : 502, status === 429 ? 'Servizio IA occupato: riprova tra poco.' : 'Il servizio IA ha rifiutato la richiesta')
+
+async function callAnthropic(env: Env, system: Sys, messages: Msg[]): Promise<{ reply: string; truncated: boolean }> {
+  let res: Response
+  try {
+    res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: env.AI_MODEL || DEFAULT_MODEL, max_tokens: 8000, system, messages }),
+    })
+  } catch { throw new HttpError(502, 'Il servizio IA non risponde') }
+  if (!res.ok) throw fail(res.status)
+  const j = (await res.json().catch(() => ({}))) as { content?: { type: string; text?: string }[]; stop_reason?: string }
+  return { reply: (j.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('\n').trim(), truncated: j.stop_reason === 'max_tokens' }
+}
+
+/** Gemini (generateContent). Con la chiave del piano a pagamento Google non usa i contenuti per migliorare i prodotti; con quella gratuita sì, e i termini non la ammettono per utenti nello SEE. */
+async function callGemini(env: Env, system: Sys, messages: Msg[]): Promise<{ reply: string; truncated: boolean }> {
+  const contents = messages.map((m) => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: (m.content as Block[]).map((b) => (b.type === 'text' ? { text: b.text } : { inlineData: { mimeType: b.source.media_type, data: b.source.data } })),
+  }))
+  let res: Response
+  try {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.AI_MODEL || DEFAULT_GEMINI_MODEL)}:generateContent`, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': env.GEMINI_API_KEY!, 'content-type': 'application/json' },
+      body: JSON.stringify({ systemInstruction: { parts: system.map((x) => ({ text: x.text })) }, contents, generationConfig: { maxOutputTokens: 8000 } }),
+    })
+  } catch { throw new HttpError(502, 'Il servizio IA non risponde') }
+  if (!res.ok) throw fail(res.status)
+  const j = (await res.json().catch(() => ({}))) as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] }
+  const c = j.candidates?.[0]
+  return { reply: (c?.content?.parts ?? []).map((x) => x.text ?? '').join('').trim(), truncated: c?.finishReason === 'MAX_TOKENS' }
+}
+
 export async function aiChat(env: Env, req: Request, cors: Record<string, string>): Promise<Response> {
   if (!aiReady(env)) throw new HttpError(503, 'Chat IA non configurata')
   const me = await verifyBearer(env, req)
@@ -81,17 +120,7 @@ export async function aiChat(env: Env, req: Request, cors: Record<string, string
   else system[0].cache_control = { type: 'ephemeral' }
 
   await bump(env, me.email)
-  let res: Response
-  try {
-    res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.AI_MODEL || DEFAULT_MODEL, max_tokens: 8000, system, messages }),
-    })
-  } catch { throw new HttpError(502, 'Il servizio IA non risponde') }
-  if (!res.ok) throw new HttpError(res.status === 429 ? 429 : 502, res.status === 429 ? 'Servizio IA occupato: riprova tra poco.' : 'Il servizio IA ha rifiutato la richiesta')
-  const j = (await res.json().catch(() => ({}))) as { content?: { type: string; text?: string }[]; stop_reason?: string }
-  const reply = (j.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('\n').trim()
-  if (!reply) throw new HttpError(502, 'Risposta vuota dal servizio IA')
-  return json({ reply, truncated: j.stop_reason === 'max_tokens' }, 200, cors)
+  const out = env.GEMINI_API_KEY ? await callGemini(env, system, messages) : await callAnthropic(env, system, messages)
+  if (!out.reply) throw new HttpError(502, 'Risposta vuota dal servizio IA')
+  return json(out, 200, cors)
 }
