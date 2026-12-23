@@ -184,7 +184,7 @@ export default function Plan({ initialDate }: { initialDate: string | null }) {
       {canGoal && (
         <Fixed>
           {canEdit && (
-            <m.button whileTap={{ scale: 0.9 }} onClick={() => newGoal(fabDay)} className="glass fixed right-[1.625rem] z-30 flex h-10 w-10 items-center justify-center rounded-full text-warn md:right-[2.625rem]" style={{ bottom: 'calc(9.25rem + env(safe-area-inset-bottom))' }} aria-label={t('Nuovo torneo')}>
+            <m.button whileTap={{ scale: 0.9 }} onClick={() => newGoal(fabDay)} className="glass fixed right-[1.625rem] z-30 flex h-10 w-10 items-center justify-center rounded-full text-warn md:right-[2.625rem]" style={{ bottom: 'calc(10.25rem + env(safe-area-inset-bottom))' }} aria-label={t('Nuovo torneo')}>
               <Trophy size={18} />
             </m.button>
           )}
