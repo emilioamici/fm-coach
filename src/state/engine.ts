@@ -907,6 +907,9 @@ export class Engine {
       return null
     } catch (e) { this.emit(); return e instanceof Error ? e.message : String(e) }
   }
+  /** Chat IA: solo coach, con il Worker che la offre e l'accesso Google attivo. */
+  aiAvailable = () => !!this.workerHealth?.ai && this.role === 'coach' && this.canBeCoach() && this.authState === 'in'
+  async aiToken(): Promise<string | null> { return (await this.ensureToken()) ? drive.getToken() : null }
   async testPush(): Promise<string> {
     if (!(await this.ensureToken())) return t('Collega prima Google.')
     return push.testPush(drive.getToken()!)

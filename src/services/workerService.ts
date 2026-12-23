@@ -11,7 +11,7 @@ export class WorkerError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 
-export interface Health { ok: boolean; auth: boolean; push: boolean; bridge?: boolean }
+export interface Health { ok: boolean; auth: boolean; push: boolean; bridge?: boolean; ai?: boolean }
 let healthP: Promise<Health | null> | null = null
 /** Funzioni del server attive? (feature detection: un Worker vecchio o assente non rompe nulla) */
 export const health = (): Promise<Health | null> => {
@@ -64,9 +64,9 @@ export const startLogin = (hint?: string | null) => {
   location.href = `${workerUrl()}/auth/start?return=${encodeURIComponent(ret)}${hint ? `&hint=${encodeURIComponent(hint)}` : ''}`
 }
 
-const post = async <T>(path: string, bearer: string, body: unknown = {}): Promise<T> => {
+const post = async <T>(path: string, bearer: string, body: unknown = {}, timeoutMs = 20_000): Promise<T> => {
   let res: Response
-  try { res = await fetch(workerUrl() + path, { method: 'POST', headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }) }
+  try { res = await fetch(workerUrl() + path, { method: 'POST', headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) }) }
   catch { throw new WorkerError(0, 'Rete non raggiungibile') }
   const j = (await res.json().catch(() => ({}))) as T & { error?: string }
   if (!res.ok) throw new WorkerError(res.status, j.error || res.statusText)

@@ -7,6 +7,10 @@ compatibility_date = "2025-01-01"
 binding = "KV"
 id = "INCOLLA_QUI_L_ID_DEL_KV"   # npx wrangler kv namespace create KV
 
+# Assistente IA per il coach (facoltativo): Workers AI, piano gratuito, nessuna chiave. Senza queste due righe il tasto ✨ non compare.
+[ai]
+binding = "AI"
+
 [vars]
 GOOGLE_CLIENT_ID = "1234-abc.apps.googleusercontent.com"
 ALLOWED_ORIGINS = "https://francescomarziali-coach.it,https://fm-coach.it"  # nuovo e vecchio dominio; solo schema + dominio, senza percorso (più origini separate da virgola)

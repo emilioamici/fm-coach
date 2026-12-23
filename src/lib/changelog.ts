@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.3',
+    date: '2026-12-23',
+    title: { it: 'Assistente IA per il coach', en: 'AI assistant for coaches' },
+    items: [
+      { it: 'Nuovo tasto ✨ in alto: chiedi all’assistente come si usa l’app e ti spiega dove toccare.', en: 'New ✨ button at the top: ask the assistant how to use the app and it tells you where to tap.' },
+      { it: 'Risponde solo a domande sull’app: non vede i tuoi piani, non modifica nulla e ha un limite di domande al giorno.', en: 'It only answers questions about the app: it can’t see your plans, doesn’t change anything and has a daily question limit.' },
+    ],
+  },
+  {
     version: '1.2.2',
     date: '2026-12-23',
     title: { it: 'Cos’è FM Coach', en: 'What is FM Coach' },

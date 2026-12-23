@@ -63,11 +63,14 @@
   <li><strong>Notifiche</strong>: il Worker conserva l'iscrizione push del dispositivo e, per ogni file condiviso, l'elenco delle email iscritte. Il testo delle notifiche (es. "Completato: Test 10 km") lo attraversa cifrato e non viene salvato.</li>
 </ul>
 
+<h2>Assistente IA (solo coach)</h2>
+<p>Il coach può fare domande su come si usa l'app a un assistente automatico. Quando preme «Invia», la domanda e gli ultimi messaggi di quella conversazione passano dal nostro Worker al servizio di intelligenza artificiale di Cloudflare (Workers AI), solo per ottenere la risposta. L'assistente non riceve piani, atleti o file e non modifica nulla. FM Coach non salva la conversazione: il Worker tiene solo, per due giorni, il numero di domande fatte da ogni account, per rispettare il limite giornaliero. Cloudflare dichiara di <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">non usare questi contenuti per addestrare modelli</a>. Non scrivere nella chat dati personali degli atleti, in particolare sulla salute.</p>
+
 <h2>Importare un piano con un'AI esterna</h2>
 <p>FM Coach <strong>non invia</strong> i tuoi file a nessun servizio di intelligenza artificiale. Se vuoi convertire un piano che hai in un PDF, un Excel o una foto, l'app ti offre solo un testo (il «prompt») da copiare: sei tu a incollarlo in un'AI di tua scelta (per esempio ChatGPT o Claude) e ad allegare il file. In quel caso il file va a quel servizio, che applica le proprie regole e di cui sei tu a rispondere: evita file con nomi, dati sanitari o altri dati personali di terzi.</p>
 
 <h2>Con chi sono condivisi</h2>
-<p>I dati di un atleta sono visibili solo a chi ha accesso al suo file su Drive: l'atleta e il coach che lo ha invitato. Il coach può togliere l'accesso in qualsiasi momento dalle impostazioni di condivisione di Drive. Non vendiamo né cediamo dati a terzi. I fornitori tecnici coinvolti, che trattano i dati per nostro conto o come titolari autonomi secondo le proprie informative, sono: Google (Drive, accesso), Cloudflare (Worker), i servizi push dei browser (Google, Apple, Mozilla, Microsoft, per consegnare le notifiche) e GitHub (hosting del sito, che registra gli indirizzi IP delle visite per sicurezza).</p>
+<p>I dati di un atleta sono visibili solo a chi ha accesso al suo file su Drive: l'atleta e il coach che lo ha invitato. Il coach può togliere l'accesso in qualsiasi momento dalle impostazioni di condivisione di Drive. Non vendiamo né cediamo dati a terzi. I fornitori tecnici coinvolti, che trattano i dati per nostro conto o come titolari autonomi secondo le proprie informative, sono: Google (Drive, accesso), Cloudflare (Worker e assistente IA), i servizi push dei browser (Google, Apple, Mozilla, Microsoft, per consegnare le notifiche) e GitHub (hosting del sito, che registra gli indirizzi IP delle visite per sicurezza).</p>
 <p><strong>Trasferimenti fuori dall'UE.</strong> Questi fornitori possono trattare dati negli Stati Uniti. Sono aderenti all'<em>EU-U.S. Data Privacy Framework</em> o usano le clausole contrattuali standard della Commissione europea (art. 45–46 GDPR).</p>
 
 <h2>PDF, esportazioni e condivisione dal dispositivo</h2>
@@ -148,11 +151,14 @@
   <li><strong>Notifications</strong>: the Worker stores the device's push subscription and, for each shared file, the list of subscribed emails. Notification text (e.g. "Completed: Test 10 km") passes through it encrypted and is not stored.</li>
 </ul>
 
+<h2>AI assistant (coaches only)</h2>
+<p>A coach can ask an automated assistant how to use the app. When they press “Send”, the question and the latest messages of that conversation go through our Worker to Cloudflare's artificial-intelligence service (Workers AI), only to get the reply. The assistant does not receive plans, athletes or files and does not change anything. FM Coach does not store the conversation: the Worker only keeps, for two days, the number of questions asked by each account, to enforce the daily limit. Cloudflare states that it <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">does not use this content to train models</a>. Do not write athletes' personal data in the chat, especially health data.</p>
+
 <h2>Importing a plan with an external AI</h2>
 <p>FM Coach <strong>does not send</strong> your files to any artificial-intelligence service. If you want to convert a plan you have in a PDF, an Excel file or a photo, the app only gives you a text (the “prompt”) to copy: you paste it into an AI of your choice (for example ChatGPT or Claude) and attach the file yourself. In that case the file goes to that service, which applies its own rules and which you are responsible for choosing: avoid files with names, health data or other personal data of third parties.</p>
 
 <h2>Who it is shared with</h2>
-<p>An athlete's data is visible only to people with access to their Drive file: the athlete and the coach who invited them. The coach can remove access at any time from Drive's sharing settings. We do not sell or give data to third parties. The technical providers involved, which process data on our behalf or as independent controllers under their own policies, are: Google (Drive, sign-in), Cloudflare (Worker), browser push services (Google, Apple, Mozilla, Microsoft, to deliver notifications) and GitHub (site hosting, which logs visitors' IP addresses for security).</p>
+<p>An athlete's data is visible only to people with access to their Drive file: the athlete and the coach who invited them. The coach can remove access at any time from Drive's sharing settings. We do not sell or give data to third parties. The technical providers involved, which process data on our behalf or as independent controllers under their own policies, are: Google (Drive, sign-in), Cloudflare (Worker and AI assistant), browser push services (Google, Apple, Mozilla, Microsoft, to deliver notifications) and GitHub (site hosting, which logs visitors' IP addresses for security).</p>
 <p><strong>Transfers outside the EU.</strong> These providers may process data in the United States. They participate in the <em>EU-U.S. Data Privacy Framework</em> or use the European Commission's standard contractual clauses (Articles 45–46 GDPR).</p>
 
 <h2>PDFs, exports and sharing from your device</h2>

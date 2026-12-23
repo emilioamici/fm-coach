@@ -6,6 +6,7 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string // base64url, 65 byte (punto non compresso)
   VAPID_PRIVATE_KEY?: string // secret: base64url, 32 byte
   COACH_EMAILS?: string // facoltativo ma consigliato: email dei coach che possono collegare piani al ponte (separate da virgola)
+  AI?: { run(model: string, input: unknown): Promise<unknown> } // facoltativo: binding Workers AI per l'assistente (se manca, è spento)
   VAPID_SUBJECT?: string // "mailto:…" o "https://…" (richiesto dai servizi push)
   ALLOWED_ORIGINS: string // origini dell'app, separate da virgola (schema+dominio, senza percorso)
 }
