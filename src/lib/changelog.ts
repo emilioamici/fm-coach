@@ -1,6 +1,6 @@
 /**
  * Novità mostrate nello sheet «Novità» quando l'app si aggiorna (come negli aggiornamenti delle app dello store).
- * REGOLA: a ogni PR la versione diventa 1.1.<numero PR> (controllata dalla CI «Controllo versione»): aggiungi QUI una voce in cima
+ * REGOLA: a ogni PR la versione diventa 1.2.N (N sale di uno a ogni PR, la prima è 1.2.0) (controllata dalla CI «Controllo versione»): aggiungi QUI una voce in cima
  * (la più nuova per prima) e aggiorna "version" in package.json e package-lock.json con lo stesso numero.
  * Testi bilingui scritti qui, senza t(): non toccano il dizionario inglese.
  */
@@ -9,7 +9,7 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.1.102',
+    version: '1.2.0',
     date: '2026-12-23',
     title: { it: 'Delega del coach', en: 'Coach delegation' },
     items: [
