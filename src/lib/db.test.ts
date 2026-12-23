@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { blankSession, stamp, mergeDb, mergeRegistry, newAthlete, newDb, parseDb, periodStats, placeholderDb, removeEntry, removeSession, setLog, updateAthlete, upsertEntry, upsertSession, emptyRegistry, parseRegistry, applyTemplate, cloneBlocks, parseTemplate, removeTemplate, templateFromSession, upsertTemplate, putSheet, dropSheet, setChosenSheet, parseGoal, putGoal, dropGoal, blankGoal, goalsIn, taperFor, nextGoal, copySessions } from './db'
 import { sampleDb } from './sample'
-import { athleteMascotOf, parseMascot } from './mascots'
+import { athleteMascotOf, groupMascotOf, parseMascot } from './mascots'
 
 const mk = () => newDb(newAthlete('Test'), 'x')
 const sess = (db: ReturnType<typeof mk>, date = '2026-03-02') => {
@@ -316,5 +316,15 @@ describe('stamp: marche temporali lette dai file', () => {
     const limit = new Date(Date.now() + 10 * 60_000).toISOString()
     expect(db.deleted.s2 < limit).toBe(true)
     expect(db.sessions[0].updatedAt < limit && db.sessions[0].planUpdatedAt < limit && db.meta.updatedAt < limit).toBe(true)
+  })
+})
+
+describe('mascotte dei gruppi', () => {
+  it('accetta le coppie, ripiega su «misto» e non le passa agli atleti singoli', () => {
+    expect(parseMascot('gruppo-f')).toBe('gruppo-f')
+    expect(groupMascotOf(undefined)).toBe('gruppo-misto')
+    expect(groupMascotOf('atleta')).toBe('gruppo-misto')
+    expect(groupMascotOf('gruppo-m')).toBe('gruppo-m')
+    expect(athleteMascotOf('gruppo-m')).toBe('atleta')
   })
 })

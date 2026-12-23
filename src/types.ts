@@ -97,7 +97,7 @@ export interface ScheduleSlot {
 }
 
 /** Mascotte dell'atleta scelta dal coach (vedi lib/mascots.ts). */
-export type AthleteMascotId = 'atleta' | 'atleta-f'
+export type AthleteMascotId = 'atleta' | 'atleta-f' | 'gruppo-m' | 'gruppo-f' | 'gruppo-misto'
 
 export interface AthleteProfile {
   id: string

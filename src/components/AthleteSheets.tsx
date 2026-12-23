@@ -19,7 +19,7 @@ import { t } from '../i18n'
 import { uid } from '../lib/ids'
 import { newMeasurement, removeMeasurement, updateAthlete, upsertMeasurement } from '../lib/db'
 import { focusText } from '../lib/labels'
-import { athleteMascotOf, ATHLETE_MASCOTS } from '../lib/mascots'
+import { athleteMascotOf, groupMascotOf, ATHLETE_MASCOTS, GROUP_MASCOTS } from '../lib/mascots'
 import { useEngine } from '../state/store'
 import type { AthleteMascotId, ScheduleSlot, TargetKind } from '../types'
 import { MeasurementsPanel } from './MeasurementsPanel'
@@ -49,15 +49,16 @@ const DEFAULT_POOL = [
 ]
 
 // ---------- Selettore mascotte ----------
-const mascotLabel = (id: AthleteMascotId) => (id === 'atleta-f' ? t('Ragazza') : t('Ragazzo'))
+const mascotLabel = (id: AthleteMascotId) =>
+  id === 'gruppo-m' ? t('Maschi') : id === 'gruppo-f' ? t('Femmine') : id === 'gruppo-misto' ? t('Misto') : id === 'atleta-f' ? t('Ragazza') : t('Ragazzo')
 
 /** Il coach sceglie la mascotte che l'atleta (o il gruppo) vede nell'app. */
-export function MascotPicker({ value, onChange }: { value: AthleteMascotId; onChange: (m: AthleteMascotId) => void }) {
+export function MascotPicker({ value, onChange, group = false }: { value: AthleteMascotId; onChange: (m: AthleteMascotId) => void; group?: boolean }) {
   return (
     <div className="space-y-2.5">
-      <p className="text-xs text-muted">{t('La mascotte che l’atleta vede nell’app: accanto al piano, nel timer e nel suo profilo.')}</p>
-      <div role="radiogroup" aria-label={t('Mascotte')} className="grid grid-cols-2 gap-2.5">
-        {ATHLETE_MASCOTS.map((id) => {
+      <p className="text-xs text-muted">{group ? t('La mascotte del gruppo: compare nell’icona della scheda del gruppo.') : t('La mascotte che l’atleta vede nell’app: accanto al piano, nel timer e nel suo profilo.')}</p>
+      <div role="radiogroup" aria-label={t('Mascotte')} className={`grid gap-2.5 ${group ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {(group ? GROUP_MASCOTS : ATHLETE_MASCOTS).map((id) => {
           const active = value === id
           return (
             <button
@@ -477,6 +478,7 @@ export function NewAthleteSheet({
   const [selectedMembers, setSelectedMembers] = useState<string[]>([])
   const [email, setEmail] = useState('')
   const [mascot, setMascot] = useState<AthleteMascotId>('atleta')
+  const [groupMascot, setGroupMascot] = useState<AthleteMascotId>('gruppo-misto')
   const [busy, setBusy] = useState(false)
 
   const isGroup = kind === 'group'
@@ -541,7 +543,7 @@ export function NewAthleteSheet({
       color,
       icon,
       scheduleSlots: slots,
-      ...(isGroup ? {} : { mascot }),
+      mascot: isGroup ? groupMascot : mascot,
     })
     setBusy(false)
     setName('')
@@ -552,6 +554,7 @@ export function NewAthleteSheet({
     setSelectedMembers([])
     setEmail('')
     setMascot('atleta')
+    setGroupMascot('gruppo-misto')
     onClose()
     onCreated(s.id)
   }
@@ -613,6 +616,11 @@ export function NewAthleteSheet({
               onIconChange={setIcon}
               isGroup={true}
             />
+
+            <div>
+              <span className="label">{t('Mascotte')}</span>
+              <MascotPicker group value={groupMascot} onChange={setGroupMascot} />
+            </div>
 
             {/* Componenti del gruppo con filtro e inserimento in alto */}
             <GroupMembersSelector
@@ -844,8 +852,8 @@ export function ManageAthleteSheet({
             </Fold>
 
             {/* Mascotte che vedrà l'atleta (o il gruppo) */}
-            <Fold id="ath-mascot" icon={<Smile size={18} />} title={t('Mascotte')} summary={<span className="truncate">{mascotLabel(athleteMascotOf(db.athlete.mascot))}</span>}>
-              <MascotPicker value={athleteMascotOf(db.athlete.mascot)} onChange={(m) => patch({ mascot: m })} />
+            <Fold id="ath-mascot" icon={<Smile size={18} />} title={t('Mascotte')} summary={<span className="truncate">{mascotLabel(isGroup ? groupMascotOf(db.athlete.mascot) : athleteMascotOf(db.athlete.mascot))}</span>}>
+              <MascotPicker group={isGroup} value={isGroup ? groupMascotOf(db.athlete.mascot) : athleteMascotOf(db.athlete.mascot)} onChange={(m) => patch({ mascot: m })} />
             </Fold>
 
             {/* Test fisici e misurazioni (atleti individuali) con grafico dell'andamento */}
