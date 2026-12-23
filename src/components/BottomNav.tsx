@@ -23,13 +23,12 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
       {/* Scroll edge inferiore (senza backdrop-filter): attenua il contenuto che scorre dietro la barra flottante su mobile e iPad portrait */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-28 lg:hidden"
-        style={{ background: 'linear-gradient(to top, rgb(var(--bg) / 0.88) 0%, rgb(var(--bg) / 0.45) 45%, transparent 100%)' }}
+        className="bottom-edge pointer-events-none fixed inset-x-0 bottom-0 z-[29] h-28 lg:hidden"
       />
       <nav
         data-tour="nav"
         aria-label={t('Navigazione')}
-        className={`glass fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center gap-1 !rounded-full p-1.5 lg:inset-x-auto lg:bottom-auto lg:left-6 lg:top-6 lg:mx-0 lg:w-56 lg:max-w-none lg:grid lg:grid-cols-1 lg:!rounded-panel lg:p-2`}
+        className={`nav-bar glass fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center !rounded-full p-1 lg:inset-x-auto lg:gap-1 lg:bottom-auto lg:left-6 lg:top-6 lg:mx-0 lg:w-56 lg:max-w-none lg:grid lg:grid-cols-1 lg:!rounded-panel lg:p-2`}
         style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
       >
       {items.map((it) => {
@@ -41,9 +40,7 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
             onClick={() => onChange(it.id)}
             aria-current={on ? 'page' : undefined}
             aria-label={it.label}
-            className={`relative flex min-w-0 items-center justify-center gap-0.5 rounded-full px-2 py-3 transition-[flex-grow,transform,color] duration-200 ease-glass active:scale-[0.94] lg:flex-none lg:justify-start lg:gap-3 lg:px-4 lg:py-3 ${
-              on ? 'flex-[1.7] text-brand lg:flex-none' : 'flex-1 text-muted'
-            }`}
+            className="nav-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-full px-1 py-2 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3"
           >
             {on && (
               <m.span
@@ -52,9 +49,9 @@ export function BottomNav({ tab, onChange, role }: { tab: Tab; onChange: (t: Tab
                 transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }}
               />
             )}
-            <Icon size={24} strokeWidth={on ? 2.5 : 2} className="relative" />
-            {/* su telefono e iPad portrait solo icone; il nome resta per i lettori di schermo e nella sidebar su desktop/iPad landscape */}
-            <span className="sr-only relative text-sm font-semibold lg:not-sr-only">{it.label}</span>
+            <Icon size={23} strokeWidth={on ? 2.4 : 1.9} className="relative shrink-0" />
+            {/* nome sotto l'icona (accanto nella barra laterale); scorrendo verso il basso la barra si stringe e resta l'icona */}
+            <span className="nav-label relative mt-0.5 max-w-full truncate text-[11px] font-semibold leading-4 lg:mt-0 lg:!max-h-none lg:text-sm lg:leading-5">{it.label}</span>
           </button>
         )
       })}

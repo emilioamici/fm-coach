@@ -119,7 +119,7 @@ export default function Today({ onGoPlan }: { onGoPlan: (date?: string) => void 
 
       {goal && (
         <button data-testid="today-goal" className="card mb-2 flex w-full items-center gap-3 p-3 text-left" onClick={() => onGoPlan(goal.days ? goal.goal.startDate : today)}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warn/20 text-warn"><Trophy size={20} /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warn/15 text-warn"><Trophy size={20} /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold text-muted">
               {goal.days === 0 ? [t('Torneo in corso'), goalDayLabel(goal.goal, today)].filter(Boolean).join(' · ') : goal.days === 1 ? t('Torneo domani') : t('Torneo tra {n} giorni', { n: goal.days })}

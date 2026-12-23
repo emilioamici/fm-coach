@@ -9,6 +9,17 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.6',
+    date: '2026-12-23',
+    title: { it: 'Nuovo stile Liquid Glass', en: 'New Liquid Glass style' },
+    items: [
+      { it: 'Vetro su barre, pulsanti e finestre; schede e liste su superfici piene, più facili da leggere. Vale per tutti i temi, chiari e scuri.', en: 'Glass on bars, buttons and panels; cards and lists on solid surfaces that are easier to read. It works with every theme, light and dark.' },
+      { it: 'La barra in basso mostra i nomi delle sezioni e si stringe mentre scorri. I pulsanti in alto restano sempre a portata di mano.', en: 'The bottom bar shows section names and shrinks as you scroll. The buttons at the top always stay within reach.' },
+      { it: 'Colori dei testi più leggibili, soprattutto le etichette come «Da fare» e «Completato».', en: 'More readable text colors, especially labels such as “To do” and “Completed”.' },
+      { it: 'Cambiando sezione si riparte sempre dall’inizio della pagina.', en: 'Switching section now always starts from the top of the page.' },
+    ],
+  },
+  {
     version: '1.2.5',
     date: '2026-12-23',
     title: { it: 'Mascotte per i gruppi', en: 'Mascots for groups' },

@@ -119,15 +119,15 @@ export function GroupDetailSheet({
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-line/60 text-center">
             <div className="rounded-xl bg-bg p-2">
               <p className="text-lg font-extrabold text-ink">{members.length}</p>
-              <p className="text-[10px] text-muted">{t('Allievi')}</p>
+              <p className="text-[11px] text-muted">{t('Allievi')}</p>
             </div>
             <div className="rounded-xl bg-bg p-2">
               <p className="text-lg font-extrabold text-brand">{totalGroupSessions}</p>
-              <p className="text-[10px] text-muted">{t('Allenamenti')}</p>
+              <p className="text-[11px] text-muted">{t('Allenamenti')}</p>
             </div>
             <div className="rounded-xl bg-bg p-2">
               <p className="text-lg font-extrabold text-inc">{avgRate}%</p>
-              <p className="text-[10px] text-muted">{t('Presenza media')}</p>
+              <p className="text-[11px] text-muted">{t('Presenza media')}</p>
             </div>
           </div>
         </div>
@@ -174,7 +174,7 @@ export function GroupDetailSheet({
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-ink truncate group-hover:text-brand transition-colors">
                         {m.name}
-                        {owed(m.name) > 0 && <span data-testid="owed" className="ml-1.5 rounded-full bg-warn/20 px-1.5 py-0.5 text-[10px] font-bold text-warn">{t('da recuperare: {n}', { n: owed(m.name) })}</span>}
+                        {owed(m.name) > 0 && <span data-testid="owed" className="ml-1.5 rounded-full bg-warn/15 px-1.5 py-0.5 text-[11px] font-bold text-warn">{t('da recuperare: {n}', { n: owed(m.name) })}</span>}
                       </p>
                       <p className="text-xs text-muted flex items-center gap-1.5 pt-0.5">
                         <span className="font-semibold text-ink">
@@ -198,7 +198,7 @@ export function GroupDetailSheet({
                           ? 'bg-inc/15 text-inc'
                           : m.rate >= 50
                             ? 'bg-warn/15 text-warn'
-                            : 'bg-line text-muted'
+                            : 'bg-line text-ink/80'
                       }`}
                     >
                       {m.rate}%
@@ -299,7 +299,7 @@ export function MemberHistorySheet({
             </div>
             <Badge
               className={`font-bold ${
-                rate >= 80 ? 'bg-inc/15 text-inc' : rate >= 50 ? 'bg-warn/15 text-warn' : 'bg-line text-muted'
+                rate >= 80 ? 'bg-inc/15 text-inc' : rate >= 50 ? 'bg-warn/15 text-warn' : 'bg-line text-ink/80'
               }`}
             >
               {rate}% {t('presenze')}
@@ -309,17 +309,17 @@ export function MemberHistorySheet({
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-line/60 text-center">
             <div className="rounded-xl bg-bg p-2">
               <p className="text-base font-extrabold text-inc">{attendedSessions.length}</p>
-              <p className="text-[10px] text-muted">{t('Presente')}</p>
+              <p className="text-[11px] text-muted">{t('Presente')}</p>
             </div>
             <div className="rounded-xl bg-bg p-2">
               <p className="text-base font-extrabold text-muted">
                 {allSessions.length - attendedSessions.length}
               </p>
-              <p className="text-[10px] text-muted">{t('Assenze')}</p>
+              <p className="text-[11px] text-muted">{t('Assenze')}</p>
             </div>
             <div className="rounded-xl bg-bg p-2">
               <p className="text-base font-extrabold text-brand">{allSessions.length}</p>
-              <p className="text-[10px] text-muted">{t('Sessioni totali')}</p>
+              <p className="text-[11px] text-muted">{t('Sessioni totali')}</p>
             </div>
           </div>
         </div>
@@ -383,8 +383,8 @@ export function MemberHistorySheet({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <Badge
-                          className={`text-[10px] font-bold ${
-                            isPresent ? 'bg-inc/15 text-inc' : 'bg-line text-muted'
+                          className={`text-[11px] font-bold ${
+                            isPresent ? 'bg-inc/15 text-inc' : 'bg-line text-ink/80'
                           }`}
                         >
                           {isPresent ? <Check size={11} strokeWidth={2.4} /> : <X size={11} />}
@@ -397,7 +397,7 @@ export function MemberHistorySheet({
                       <h4 className="font-bold text-sm text-ink mt-1 truncate">{s.title}</h4>
                       {d && (
                         <div className="flex items-center gap-1.5 pt-0.5">
-                          <Badge className={`${d.badge} text-[10px]`}>
+                          <Badge className={`${d.badge} text-[11px]`}>
                             <Icon size={10} />
                             {t(d.label)}
                           </Badge>
@@ -470,7 +470,7 @@ function BlockRow({ b }: { b: WorkoutBlock }) {
     <div className="rounded-xl border border-line/60 bg-bg/80 p-2 text-xs space-y-1">
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-bold text-ink truncate">{b.title}</span>
-        <span className="text-[10px] font-semibold text-muted uppercase">
+        <span className="text-[11px] font-semibold text-muted uppercase">
           {phase ? t(phase) : ''}
         </span>
       </div>
@@ -482,7 +482,7 @@ function BlockRow({ b }: { b: WorkoutBlock }) {
           </span>
         )}
         {b.load && (
-          <Badge className="bg-warn/15 text-warn font-semibold text-[10px] !py-0.5 !px-1.5">
+          <Badge className="bg-warn/15 text-warn font-semibold text-[11px] !py-0.5 !px-1.5">
             {b.load}
           </Badge>
         )}

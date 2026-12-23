@@ -1,7 +1,8 @@
 // Genera i temi colore dell'app a partire dalle palette di riferimento.
 // Uso: node scripts/gen-palettes.mjs   →  scrive src/palettes.css e src/lib/palettes.data.ts
-// Ogni palette ha una variante chiara e una scura; i token mancanti (testo secondario, bordi, vetro…) si ricavano e si
-// correggono per mantenere un contrasto leggibile. Colori di stato (verde/rosso/blu/giallo) restano quelli standard.
+// Ogni palette ha una variante chiara e una scura; i token mancanti (testo secondario, bordi, colori per i testi…) si ricavano e si
+// correggono per mantenere un contrasto leggibile (WCAG AA). Colori di stato (verde/rosso/blu/giallo) restano quelli standard.
+// Materiali, ombre e raggi NON stanno qui: sono in src/styles/tokens.css e si ricavano da --surface, --ink e --brand.
 import { writeFileSync } from 'node:fs'
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
@@ -37,30 +38,43 @@ const STATUS = {
 }
 const warnings = []
 
+/** Variante per TESTI e icone di un colore: 4,5:1 su sfondo, card e riquadri interni, anche sopra una tinta al 16% del colore stesso. */
+export const textTone = (fill, { bg, surface, ink }, dark) => {
+  const base = [bg, surface, mix(surface, ink, dark ? 0.13 : 0.08)]
+  const on = [...base, ...base.map((b) => mix(b, fill, 0.16))]
+  let x = fill
+  for (let i = 0; i < 60 && on.some((b) => contrast(x, b) < 4.55); i++) x = mix(x, dark ? '#FFFFFF' : '#000000', 0.04)
+  return x
+}
+
 const block = (id, mode, p, accent) => {
-  p = { ...p, accent }
   const dark = mode === 'dark'
   const { bg, surface, ink } = p
   let muted = mix(ink, bg, dark ? 0.38 : 0.4)
-  muted = ensure(muted, surface, ink, 4.5)
+  for (const on of [surface, bg, mix(surface, ink, dark ? 0.13 : 0.08), mix(bg, ink, 0.04)]) muted = ensure(muted, on, ink, 4.55)
   const line = mix(bg, ink, dark ? 0.14 : 0.13)
   let brand = p.brand
   if (contrast(brand, bg) < 3) { brand = mix(brand, ink, 0.25); warnings.push(`${id}/${mode}: brand ravvicinato allo sfondo, corretto`) }
   const onb = contrast('#FFFFFF', brand) >= 4.5 ? '#FFFFFF' : contrast('#14110F', brand) >= 4.5 ? '#14110F' : (warnings.push(`${id}/${mode}: contrasto del tasto principale basso`), '#FFFFFF')
-  const st = STATUS[mode]
-  const blobs = [brand, p.accent ?? mix(brand, ink, 0.5), mix(brand, bg, 0.3)]
-  const rgba = (h, a) => `${tok(h)} / ${a}`
+  const st = { brand, ...STATUS[mode] }
+  const blobs = [brand, accent ?? mix(brand, ink, 0.5), mix(brand, bg, 0.3)]
   return [
     `--bg: ${tok(bg)}; --surface: ${tok(surface)}; --ink: ${tok(ink)}; --muted: ${tok(muted)}; --line: ${tok(line)};`,
     `--brand: ${tok(brand)}; --onbrand: ${tok(onb)};`,
     `--inc: ${tok(st.inc)}; --exp: ${tok(st.exp)}; --trf: ${tok(st.trf)}; --warn: ${tok(st.warn)};`,
-    // Liquid Glass (riferimento iOS 27): card di contenuto più leggibili, vetro elevato su navigazione/fogli, Subtle su chip/controlli
-    `--glass-card: ${rgba(surface, dark ? 0.84 : 0.86)}; --glass: ${rgba(surface, dark ? 0.78 : 0.78)}; --glass-strong: ${rgba(surface, dark ? 0.88 : 0.86)}; --glass-subtle: ${rgba(dark ? mix(surface, ink, 0.12) : surface, dark ? 0.36 : 0.42)};`,
-    dark
-      ? `--glass-sheen: 255 255 255 / 0.09; --glass-edge: 255 255 255 / 0.22; --glass-edge-soft: 255 255 255 / 0.14; --glass-shade: 0 0 0 / 0.4; --scrim: 0 0 0 / 0.62;`
-      : `--glass-sheen: 255 255 255 / 0.56; --glass-edge: 255 255 255 / 0.7; --glass-edge-soft: 255 255 255 / 0.5; --glass-shade: ${rgba(brand, 0.09)}; --scrim: ${rgba(ink, 0.6)};`,
-    `--blob-a: ${rgba(blobs[0], dark ? 0.24 : 0.16)}; --blob-b: ${rgba(blobs[1], dark ? 0.18 : 0.2)}; --blob-c: ${rgba(blobs[2], dark ? 0.22 : 0.14)};`,
+    Object.entries(st).map(([k, v]) => `--${k}-text: ${tok(textTone(v, p, dark))};`).join(' '),
+    `--blob-a: ${tok(blobs[0])}; --blob-b: ${tok(blobs[1])}; --blob-c: ${tok(blobs[2])};`,
   ].join('\n    ')
+}
+
+// «Classico» è in src/styles/tokens.css: con --classico si stampano i suoi valori da incollare lì
+const CLASSIC = {
+  light: { bg: '#ECEEF2', surface: '#FFFFFF', ink: '#181C24', brand: '#1D64EC' },
+  dark: { bg: '#1C1F26', surface: '#262A33', ink: '#F2F4F8', brand: '#2563EB' },
+}
+if (process.argv.includes('--classico')) {
+  for (const m of ['light', 'dark']) console.log(m, '\n    ' + block('classico', m, CLASSIC[m], '#F5B414'))
+  process.exit(0)
 }
 
 let css = '/* Generato da scripts/gen-palettes.mjs — non modificare a mano. */\n'

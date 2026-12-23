@@ -30,6 +30,7 @@ import Today from './pages/Today'
 import { useEngine } from './state/store'
 import { setNostalgiaCoach, useNostalgia } from './lib/nostalgia'
 import { applyTheme, getTheme } from './lib/theme'
+import { scroller, useScrollChrome } from './lib/scrollChrome'
 import { WhatsNew } from './components/WhatsNew'
 import { CHANGELOG, type ChangelogEntry } from './lib/changelog'
 import { markVersionSeen, pendingWhatsNew } from './lib/version'
@@ -37,6 +38,7 @@ import { markVersionSeen, pendingWhatsNew } from './lib/version'
 export default function App() {
   const e = useEngine()
   const lang = useLangPref()
+  useScrollChrome()
   const [tab, setTab] = useState<Tab>('today')
   const [planDate, setPlanDate] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -70,7 +72,7 @@ export default function App() {
   const startTour = () => { setSettingsOpen(false); setPlanDate(null); setTab('today'); setTourOpen(true) }
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    scroller()?.scrollTo(0, 0) // ogni scheda si apre dall'inizio
   }, [tab])
 
   const gate = e.gateMode()
@@ -108,7 +110,7 @@ export default function App() {
         </div>
       ) : (
         <div key={lang} className="mx-auto min-h-full max-w-md px-4 pb-32 md:max-w-2xl lg:ml-72 lg:pb-12 lg:pl-0 xl:mx-auto xl:pl-0">
-          <div className="flex items-center justify-between gap-3 pb-1" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}>
+          <div className="top-bar -mx-4 mb-1 flex items-center justify-between gap-3 px-4 pb-1.5" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
             <Logo />
             <TopHeader
               onOpenNotifications={() => setNotifOpen(true)}

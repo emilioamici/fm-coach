@@ -6,11 +6,11 @@ import type { Source, SyncStatus, TrainingPlanDatabase } from '../types'
 import { Badge, Sheet } from './ui'
 
 const STATUS: Record<SyncStatus, { label: string; cls: string; icon: typeof Cloud }> = {
-  local: { label: T('Solo su questo dispositivo'), cls: 'bg-line/60 text-muted', icon: CloudOff },
+  local: { label: T('Solo su questo dispositivo'), cls: 'bg-line/60 text-ink/80', icon: CloudOff },
   syncing: { label: T('Sincronizzo…'), cls: 'bg-trf/15 text-trf', icon: Loader2 },
   synced: { label: T('Sincronizzato'), cls: 'bg-inc/15 text-inc', icon: Check },
   pending: { label: T('Modifiche da inviare'), cls: 'bg-warn/15 text-warn', icon: Cloud },
-  offline: { label: T('Offline'), cls: 'bg-line/60 text-muted', icon: CloudOff },
+  offline: { label: T('Offline'), cls: 'bg-line/60 text-ink/80', icon: CloudOff },
   auth: { label: T('Accedi di nuovo'), cls: 'bg-warn/15 text-warn', icon: TriangleAlert },
   error: { label: T('Errore di sincronizzazione'), cls: 'bg-exp/15 text-exp', icon: CircleAlert },
 }

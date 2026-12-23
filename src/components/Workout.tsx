@@ -354,7 +354,7 @@ interface DetailProps {
 function ShareMenu({ s, share }: { s: WorkoutSession; share: NonNullable<DetailProps['share']> }) {
   const [open, setOpen] = useState(false)
   const pick = (fn: (s: WorkoutSession) => void) => () => { setOpen(false); fn(s) }
-  const item = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink active:bg-ink/5'
+  const item = 'flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold text-ink active:bg-ink/5'
   return (
     <div className="relative shrink-0">
       {open && <div className="fixed inset-0 z-[5]" onClick={() => setOpen(false)} aria-hidden />}
@@ -362,7 +362,7 @@ function ShareMenu({ s, share }: { s: WorkoutSession; share: NonNullable<DetailP
         {share.pdfBusy ? <Loader2 size={20} className="animate-spin" /> : <Share2 size={20} />}
       </button>
       {open && (
-        <div role="menu" className="absolute bottom-full left-0 z-10 mb-2 w-52 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
+        <div role="menu" className="absolute bottom-full left-0 z-10 mb-2 glass-menu w-56 origin-bottom-left rounded-[20px] p-1.5">
           <button role="menuitem" className={item} onClick={pick(share.whatsapp)}><MessageCircle size={18} className="text-brand" />WhatsApp</button>
           <button role="menuitem" className={item} onClick={pick(share.pdf)}><FileText size={18} className="text-brand" />PDF</button>
           <button role="menuitem" className={item} onClick={pick(share.copy)}><Copy size={18} className="text-brand" />{t('Copia testo')}</button>

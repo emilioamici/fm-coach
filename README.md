@@ -154,6 +154,7 @@ public/push-sw.js                  gestione push nel service worker (mostra semp
   lib/planIO.ts                    import/export JSON e modello
   lib/planPdf.ts                   PDF del piano (jsPDF, caricata a richiesta)
   pages/                           Oggi · Piano · Atleti/Progressi · Profilo
+  styles/tokens.css                Liquid Glass: colori, materiali, ombre, raggi e movimento (i temi in palettes.css cambiano solo i colori)
   components/                      UI (vetro, fogli, accordion…), editor allenamento, feedback
   i18n/                            italiano (chiavi) + inglese, con test-guardia
 ```

@@ -51,7 +51,7 @@ export const STATUS_LABEL: Record<SessionStatus, string> = {
   skipped: T('Saltato'),
 }
 export const STATUS_BADGE: Record<SessionStatus, string> = {
-  planned: 'bg-line/60 text-muted',
+  planned: 'bg-line/60 text-ink/80',
   done: 'bg-inc/15 text-inc',
   partial: 'bg-warn/15 text-warn',
   skipped: 'bg-exp/15 text-exp',

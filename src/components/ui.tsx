@@ -14,22 +14,15 @@ export function Background() {
     <>
     {/* striscia piena sotto la barra di stato (iPhone, app installata): il contenuto che scorre non ci passa sotto, quindi non viene sfocato */}
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[45] bg-bg" style={{ height: 'env(safe-area-inset-top)' }} />
-    {/* sfumatura morbida sotto la striscia: niente stacco netto tra barra di stato e sfondo */}
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 z-[45] h-6 bg-gradient-to-b from-bg to-transparent" style={{ top: 'env(safe-area-inset-top)' }} />
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 top-0 -z-10 overflow-hidden">
-      {/* mesh statico: gradienti radiali morbidi che danno profondità sotto i pannelli di vetro */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(60% 45% at 12% 8%, rgb(var(--blob-a)) 0%, transparent 70%), radial-gradient(55% 40% at 92% 30%, rgb(var(--blob-b)) 0%, transparent 72%), radial-gradient(70% 50% at 40% 100%, rgb(var(--blob-c)) 0%, transparent 70%)',
-        }}
-      />
-      {/* macchie in deriva lentissima (ferme con «Riduci movimento») */}
-      <div className="absolute -left-24 top-8 h-96 w-96 animate-float1 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-a))' }} />
-      <div className="absolute -right-32 top-1/4 h-[28rem] w-[28rem] animate-float2 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-b))' }} />
-      <div className="absolute -bottom-32 left-1/4 h-[30rem] w-[30rem] animate-float3 rounded-full blur-3xl" style={{ background: 'rgb(var(--blob-c))' }} />
-    </div>
+    {/* sfondo quasi neutro: un alone fermo e leggero, il colore arriva dai contenuti che passano sotto il vetro */}
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 -z-10"
+      style={{
+        background:
+          'radial-gradient(70% 45% at 10% 0%, rgb(var(--blob-a) / var(--a-blob)) 0%, transparent 70%), radial-gradient(55% 40% at 100% 35%, rgb(var(--blob-b) / calc(var(--a-blob) * 0.7)) 0%, transparent 72%), radial-gradient(70% 45% at 40% 100%, rgb(var(--blob-c) / calc(var(--a-blob) * 0.8)) 0%, transparent 70%)',
+      }}
+    />
     </>
   )
 }
@@ -198,8 +191,8 @@ export function Sheet({
           aria-label={title}
         >
           <m.div className="scrim-glass absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }} onClick={onClose} />
-          {/* entrata elastica (molla poco smorzata), uscita rapida */}
-          <m.div className="relative w-full max-w-lg overflow-x-hidden md:px-0" initial={{ y: 72, scale: 0.98, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: '100%', opacity: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } }} transition={{ type: 'spring', stiffness: 300, damping: 26, mass: 0.9 }}>
+          {/* sale dal bordo con la curva dei fogli di iOS, uscita più rapida */}
+          <m.div className="relative w-full max-w-lg overflow-x-hidden md:px-0" initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '100%', opacity: 0, transition: { duration: 0.26, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.46, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.12 } }}>
             <m.div
               style={{
                 y: dragY,
@@ -208,7 +201,7 @@ export function Sheet({
               className="glass-strong flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-panel md:rounded-panel"
             >
               <div className="flex touch-none justify-center pb-1 pt-2.5" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-                <div className="h-1.5 w-10 rounded-full bg-muted/40" />
+                <div className="h-[5px] w-9 rounded-full bg-ink/25" />
               </div>
               <div className="flex items-center gap-3 px-5 pb-2 pt-1">
                 <button className="icon-btn shrink-0" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
@@ -297,9 +290,8 @@ export function Fold({ id, icon, title, summary, children, defaultOpen = false }
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-      className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors duration-200 ease-glass ${checked ? 'bg-brand' : 'bg-ink/15'}`}
-      style={{ boxShadow: 'inset 0 1px 2px rgb(0 0 0 / 0.12)' }}>
-      <span className={`seg-thumb absolute left-[3px] top-[3px] h-5 w-5 rounded-full !bg-white ${checked ? 'translate-x-5' : ''}`} />
+      className="toggle relative h-7 w-[54px] shrink-0 rounded-full">
+      <span className={`seg-thumb absolute left-0.5 top-0.5 h-6 w-8 rounded-full ${checked ? 'translate-x-[18px]' : ''}`} />
     </button>
   )
 }
@@ -312,7 +304,7 @@ export function Segmented<V extends string>({ value, options, onChange }: { id?:
       <div className="relative flex">
         <span aria-hidden className="seg-thumb absolute inset-y-0 left-0 rounded-full" style={{ width: `${100 / options.length}%`, transform: `translateX(${idx * 100}%)` }} />
         {options.map((o) => (
-          <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)} className={`relative z-10 flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200 ease-glass ${value === o.value ? 'text-ink' : 'text-muted'}`}>{o.label}</button>
+          <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)} className={`relative z-10 flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200 ease-glass ${value === o.value ? 'text-ink' : 'text-ink/75'}`}>{o.label}</button>
         ))}
       </div>
     </div>
@@ -355,7 +347,7 @@ export function ToastHost() {
       <AnimatePresence>
         {shown && (
           <m.div key={shown.id} role="status" initial={{ opacity: 0, y: -20, scale: 0.95 }} animate={{ opacity: 1, y: 12, scale: 1 }} exit={{ opacity: 0, y: -20 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className={`glass pointer-events-auto flex max-w-md items-center gap-3 rounded-card px-4 py-3 text-sm font-semibold ${color}`}>
+            className={`glass-menu pointer-events-auto flex max-w-md items-center gap-3 rounded-card px-4 py-3 text-sm font-semibold ${color}`}>
             <span className="min-w-0 flex-1">{shown.msg}</span>
             {shown.action && (
               <button
