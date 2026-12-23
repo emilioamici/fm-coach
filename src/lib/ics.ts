@@ -31,7 +31,7 @@ export const buildIcs = (db: TrainingPlanDatabase, range: { from?: string; to?: 
     const label = t((DISCIPLINES[s.discipline] ?? DISCIPLINES.other).label)
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${s.id}@fm-coach.it`,
+      `UID:${s.id}@fm-coach.it`, // identificativo, non un indirizzo: se cambia, chi reimporta il calendario si ritrova gli eventi doppi
       `DTSTAMP:${stamp(now)}`,
       `DTSTART;VALUE=DATE:${ymd(s.date)}`,
       `DTEND;VALUE=DATE:${ymd(addDays(s.date, 1))}`,

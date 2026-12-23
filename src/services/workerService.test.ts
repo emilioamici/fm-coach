@@ -6,10 +6,10 @@ let loc: { origin: string; pathname: string; search: string; hash: string; href:
 
 beforeEach(() => {
   store.clear()
-  loc = { origin: 'https://fm-coach.it', pathname: '/', search: '', hash: '', href: '' }
+  loc = { origin: 'https://francescomarziali-coach.it', pathname: '/', search: '', hash: '', href: '' }
   vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) })
   vi.stubGlobal('location', loc)
-  vi.stubGlobal('history', { replaceState: (_a: unknown, _b: unknown, url: string) => { const u = new URL(url, 'https://fm-coach.it'); loc.search = u.search; loc.hash = '' } })
+  vi.stubGlobal('history', { replaceState: (_a: unknown, _b: unknown, url: string) => { const u = new URL(url, 'https://francescomarziali-coach.it'); loc.search = u.search; loc.hash = '' } })
 })
 afterEach(() => vi.unstubAllGlobals())
 

@@ -64,6 +64,7 @@ export class Engine {
   demoEnabled = LS.get('demo') !== '0'
   profileName = LS.get('profileName') || ''
   private personalFileId: string | null = LS.get('personalFileId')
+  private personalSearched = false
   private registryFileId: string | null = LS.get('registryFileId')
   private linked: Linked[] = (() => { try { return JSON.parse(LS.get('linked') || '[]') as Linked[] } catch { return [] } })()
   registry: CoachRegistry = emptyRegistry()
@@ -443,7 +444,7 @@ export class Engine {
   }
 
   private fileNameFor(s: Source) {
-    return s.kind === 'personal' ? 'training-plan-personal.json' : `training-plan-${slug(s.name)}-${s.id.split(':')[1]?.slice(-4) || 'x'}.json`
+    return s.kind === 'personal' ? drive.PERSONAL_FILE : `training-plan-${slug(s.name)}-${s.id.split(':')[1]?.slice(-4) || 'x'}.json`
   }
 
   private async doSync(id: string) {
@@ -459,6 +460,14 @@ export class Engine {
       if (!s.fileId) {
         if (s.kind === 'linked') return
         if (s.kind === 'personal' && this.role === 'athlete' && this.inviteOnly()) { r.status = 'local'; this.emit(); return } // l'atleta non ha un piano suo
+        // dispositivo o indirizzo nuovo: se il piano personale è già su Drive si riprende quello, invece di crearne un secondo
+        if (s.kind === 'personal' && !this.personalSearched) {
+          const found = await drive.findPersonalFile()
+          this.personalSearched = true
+          if (found) { this.setFileId(s, found.id); r.reconciled = false; s.fileId = found.id }
+        }
+      }
+      if (!s.fileId) {
         // il coach non è obbligato ad avere un piano personale: per lui il file nasce quando c'è qualcosa; l'atleta lo ha subito dopo l'accesso
         if (s.kind === 'personal' && this.role === 'coach' && r.db.sessions.length === 0) { r.status = 'local'; r.dirty = false; await this.persist(id); this.emit(); return } // piano vuoto: niente da inviare, quindi nessun avviso «da sincronizzare»
         const meta = await drive.createFile(this.fileNameFor(s), r.db, 'athlete')

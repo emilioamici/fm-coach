@@ -451,7 +451,7 @@ export async function buildPlanPdf(db: TrainingPlanDatabase, opts: PlanPdfOption
     stroke(LINE); doc.line(M, H - 12.5, W - M, H - 12.5)
     let fx = M
     if (opts.logoDataUrl) { try { doc.addImage(opts.logoDataUrl, 'PNG', M, H - 11.2, 4, 4); fx = M + 5.5 } catch { /* facoltativo */ } }
-    txt(theme ? `FM Coach · ${theme.name}` : 'FM Coach · fm-coach.it', fx, H - 10.5, { fs: 8, color: MUTED })
+    txt(theme ? `FM Coach · ${theme.name}` : 'FM Coach · francescomarziali-coach.it', fx, H - 10.5, { fs: 8, color: MUTED })
     txt(t('Generato il {d}', { d: longDate(now) }), W / 2 + 10, H - 10.5, { fs: 8, color: MUTED, align: 'center' })
     txt(t('Pagina {n} di {total}', { n: p, total: pages }), W - M, H - 10.5, { fs: 8, color: MUTED, align: 'right' })
   }

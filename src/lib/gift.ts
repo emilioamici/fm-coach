@@ -1,6 +1,6 @@
 /**
  * Dedica di Natale: compare prima dell'accesso, ogni volta che si apre l'app dal QR speciale del libretto
- * (https://fm-coach.it/?regalo). Per chi apre l'indirizzo normale non esiste. I testi si cambiano qui.
+ * (https://fm-coach.it/?regalo, stampato e non modificabile: il vecchio dominio reindirizza qui, vedi worker/src/redirect.ts). Per chi apre l'indirizzo normale non esiste. I testi si cambiano qui.
  */
 export const GIFT = {
   to: 'Marzio',

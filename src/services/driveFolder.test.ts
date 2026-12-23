@@ -86,4 +86,15 @@ describe('cartella unica _fmcoach-DB', () => {
     expect(await d.findRegistryFile()).toBeNull()
     expect(urls.some((u) => u.includes("value='registry'") && u.includes("'db' in parents"))).toBe(true)
   })
+
+  it('il piano personale già su Drive si ritrova per nome nella cartella dell’app', async () => {
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      urls.push(decodeURIComponent(url))
+      return json({ files: [url.includes('trainerteam') ? META : { id: 'db' }] })
+    }))
+    const d = await import('./googleDriveService')
+    expect((await d.findPersonalFile())?.id).toBe('f1')
+    expect(urls.some((u) => u.includes("name='training-plan-personal.json'") && u.includes("'db' in parents") && u.includes('trashed=false'))).toBe(true)
+  })
 })
