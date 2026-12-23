@@ -3,7 +3,7 @@ import { ChevronDown, Dumbbell, FileUp, Pencil, Plus, Send, Trash2 } from 'lucid
 import { t } from '../i18n'
 import { BlockList, BlocksEditor } from '../components/Workout'
 import { SheetsImportSheet } from '../components/SheetsImport'
-import { Badge, Confirm, EmptyState, Field, PageHeader, Sheet } from '../components/ui'
+import { Badge, Confirm, EmptyState, Field, PageHeader, Sheet, SheetSave } from '../components/ui'
 import { dropSheet, putSheet, SHEET_SLOTS, sheetFromTemplate } from '../lib/db'
 import { uid } from '../lib/ids'
 import { useEngine } from '../state/store'
@@ -34,10 +34,7 @@ function SheetEditorForm({ initial, onSave, onClose }: { initial: Draft; onSave:
       <Field label={t('Note tecniche del coach')}>
         <textarea className="input min-h-20" value={d.notes} onChange={(e) => setD({ ...d, notes: e.target.value })} />
       </Field>
-      <div className="flex gap-2">
-        <button type="button" className="btn btn-soft flex-1" onClick={onClose}>{t('Annulla')}</button>
-        <button type="button" className="btn btn-primary flex-1" disabled={!valid} onClick={() => { onSave({ ...d, name: d.name.trim(), blocks: cleanBlocks(d.blocks) }); onClose() }}>{t('Salva')}</button>
-      </div>
+      <SheetSave disabled={!valid} onClick={() => { onSave({ ...d, name: d.name.trim(), blocks: cleanBlocks(d.blocks) }); onClose() }} />
     </div>
   )
 }
@@ -152,14 +149,14 @@ function CoachStrength() {
 
       {/* condividi con un atleta */}
       <Sheet open={!!shareTpl} onClose={() => setShareTpl(null)} zIndex={60} title={t('Condividi con un atleta o gruppo')}
-        footer={<button className="btn btn-primary w-full !py-3" disabled={!target || !shareTpl} onClick={() => {
+        saveLabel={t('Condividi')} saveDisabled={!target || !shareTpl} onSave={() => {
           if (!shareTpl || !target) return
           const sheet = sheetFromTemplate(shareTpl, shareSlot)
           e.mutate(target.id, (d) => putSheet(d, sheet, e.by()))
           e.announce(target.id, { type: 'plan', title: sheet.name })
           e.notify(t('Scheda condivisa'))
           setShareTpl(null)
-        }}><Send size={18} />{t('Condividi')}</button>}>
+        }}>
         <div className="space-y-3 px-5 pb-3">
           {athletes.length === 0 ? <p className="text-sm text-muted">{t('Aggiungi prima un atleta o un gruppo.')}</p> : (
             <>

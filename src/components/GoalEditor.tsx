@@ -19,7 +19,7 @@ export function GoalEditor({ goal, by, onSave, onDelete, onClose }: { goal: Goal
   return (
     <>
       <Sheet open={!!goal} onClose={onClose} zIndex={60} title={isNew ? t('Nuovo torneo') : t('Torneo')}
-        footer={<button className="btn btn-primary w-full !py-3" disabled={!valid} onClick={save}><Trophy size={18} />{t('Salva')}</button>}>
+        onSave={save} saveDisabled={!valid}>
         <div className="space-y-3 px-5 pb-3">
           <Field label={t('Nome del torneo')}>
             <input className="input" value={g.title} maxLength={100} placeholder={t('es. Torneo giovanile di Natale')} onChange={(e) => set({ title: e.target.value })} />

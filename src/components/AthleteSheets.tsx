@@ -561,11 +561,9 @@ export function NewAthleteSheet({
       open={open}
       onClose={onClose}
       title={isGroup ? t('Nuovo gruppo scuola tennis') : t('Nuovo atleta individuale')}
-      footer={
-        <button className="btn btn-primary w-full !py-3" disabled={!valid || busy} onClick={go}>
-          {isGroup ? t('Crea gruppo') : t('Crea atleta')}
-        </button>
-      }
+      onSave={go}
+      saveDisabled={!valid || busy}
+      saveLabel={isGroup ? t('Crea gruppo') : t('Crea atleta')}
     >
       <div className="space-y-3 pb-2">
         <Segmented

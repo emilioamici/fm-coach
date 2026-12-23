@@ -14,7 +14,7 @@ import { exerciseKey, lastLoad, loadSeries, parseKg, type LoadHistory } from '..
 import { fmtNumber } from '../lib/measurements'
 import { TemplatePickerSheet } from './TemplateSheets'
 import { MakeupBox } from './MakeupBox'
-import { Badge, Confirm, Field, Segmented, Sheet } from './ui'
+import { Badge, Confirm, Field, Segmented, Sheet, SheetSave } from './ui'
 
 // ---------- visualizzazione ----------
 const detailPills = (b: WorkoutBlock): string[] => {
@@ -1014,15 +1014,9 @@ function EditorForm({
         />
       </Field>
 
-      <div className="flex gap-2 pt-1">
-        <button type="button" className="btn btn-soft flex-1" onClick={onClose}>
-          {t('Annulla')}
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary flex-1"
-          disabled={!valid}
-          onClick={() => {
+      <SheetSave
+        disabled={!valid}
+        onClick={() => {
             onSave({
               ...s,
               title: s.title.trim(),
@@ -1030,11 +1024,8 @@ function EditorForm({
               sheet: s.discipline === 'strength' ? s.sheet : undefined,
             }, s.discipline === 'strength' && libPick && s.sheet === libPick.slot ? { ...libPick, id: `sheet-${libPick.slot}` } : undefined)
             onClose()
-          }}
-        >
-          {t('Salva')}
-        </button>
-      </div>
+        }}
+      />
 
     </div>
   )
@@ -1212,14 +1203,7 @@ function FeedbackForm({
           placeholder={t('Come ti sei sentito, carichi usati, affaticamento, dettagli utili…')}
         />
       </Field>
-      <div className="flex gap-2">
-        <button type="button" className="btn btn-soft flex-1" onClick={onClose}>
-          {t('Annulla')}
-        </button>
-        <button type="button" className="btn btn-primary flex-1" onClick={save}>
-          {t('Salva')}
-        </button>
-      </div>
+      <SheetSave onClick={save} />
     </div>
   )
 }
