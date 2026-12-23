@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { t } from '../i18n'
 import { Mascot } from '../components/Mascot'
-import { athleteMascotOf } from '../lib/mascots'
+import { athleteMascotOf, groupMascotOf } from '../lib/mascots'
 import { focusText } from '../lib/labels'
 import { ManageAthleteSheet, NewAthleteSheet } from '../components/AthleteSheets'
 import { GroupDetailSheet, MemberHistorySheet } from '../components/GroupHistorySheets'
@@ -156,9 +156,9 @@ function CoachView({ kind, onOpenPlan }: { kind: 'groups' | 'athletes'; onOpenPl
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <span
-                    className={`flex shrink-0 items-end justify-center overflow-hidden rounded-xl border ${groupColor.bg} ${groupColor.border} ${isGrp ? 'h-9 w-9 !items-center' : 'h-12 w-12'}`}
+                    className={`flex shrink-0 items-end justify-center overflow-hidden rounded-xl border ${groupColor.bg} ${groupColor.border} ${isGrp ? 'h-12 w-16' : 'h-12 w-12'}`}
                   >
-                    {isGrp ? <GroupIconComp size={18} className={groupColor.text} /> : <Mascot who={athleteMascotOf(db.athlete.mascot)} kind="bust" className="h-full w-full" />}
+                    <Mascot who={isGrp ? groupMascotOf(db.athlete.mascot) : athleteMascotOf(db.athlete.mascot)} kind="bust" className="h-full w-full" />
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

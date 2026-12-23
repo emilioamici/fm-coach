@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.5',
+    date: '2026-12-23',
+    title: { it: 'Mascotte per i gruppi', en: 'Mascots for groups' },
+    items: [
+      { it: 'Anche i gruppi hanno la loro mascotte, come gli atleti: scegli tra Maschi, Femmine e Misto quando crei il gruppo o dalla sua scheda (sezione «Mascotte»).', en: 'Groups now have their own mascot, just like athletes: choose Boys, Girls or Mixed when you create the group or from its card (“Mascot” section).' },
+      { it: 'La mascotte compare al posto dell’icona nella scheda del gruppo. I gruppi esistenti partono con «Misto».', en: 'The mascot replaces the icon on the group’s card. Existing groups start with “Mixed”.' },
+    ],
+  },
+  {
     version: '1.2.4',
     date: '2026-12-23',
     title: { it: 'Lezioni su Google Calendar', en: 'Lessons on Google Calendar' },
