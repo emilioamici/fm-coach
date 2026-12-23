@@ -7,6 +7,7 @@ import { APP_VERSION } from '../lib/version'
 import { t, lang, getLangPref, setLangPref, type LangPref, useLangPref } from '../i18n'
 import { Mascot } from '../components/Mascot'
 import { kindIcon, SyncBadge, useActive } from '../components/common'
+import { DelegateSettings, ImpersonateSettings } from '../components/DelegationSettings'
 import { Accordion, Badge, Confirm, Field, Notice, PageHeader, Segmented, Sheet, Toggle } from '../components/ui'
 import { setNostalgia, useNostalgia } from '../lib/nostalgia'
 import { applyGlass, applyTheme, getGlass, getTheme, type GlassPref, type ThemePref } from '../lib/theme'
@@ -117,7 +118,9 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         </div>
       )}
 
-      {(e.role === 'coach' || e.canBeCoach() || !e.inviteOnly()) && <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
+      <ImpersonateSettings />
+
+      {!e.impersonating && (e.role === 'coach' || e.canBeCoach() || !e.inviteOnly()) && <Accordion id="role" icon={<Users size={22} />} title={t('Ruolo')} summary={e.role === 'coach' ? t('Coach') : t('Atleta')} defaultOpen>
         <Segmented id="role" value={e.role} onChange={(r: UserRole) => e.setRole(r)} options={[{ value: 'athlete', label: t('Atleta') }, ...(e.canBeCoach() ? [{ value: 'coach' as UserRole, label: t('Coach') }] : [])]} />
         <div className="flex items-center gap-3">
         <Mascot kind="bust" fade className="h-24 shrink-0" />
@@ -128,6 +131,8 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         </p>
         </div>
       </Accordion>}
+
+      <DelegateSettings />
 
       <Accordion id="look" icon={<Palette size={22} />} title={t('Aspetto')} summary={`${paletteOpt.find((o) => o.id === palette)?.label} · ${themeOpt.find((o) => o.id === theme)?.label} · ${{ auto: t('Lingua automatica'), it: 'Italiano', en: 'English' }[getLangPref()]}`}>
         {e.role === 'coach' && (

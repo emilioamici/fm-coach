@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { idbDel, idbGet, idbSet } from '../lib/idb'
+import { idbDel, idbGet, idbKeys, idbSet } from '../lib/idb'
 import {
   emptyRegistry, mergeDb, placeholderDb, mergeRegistry, newAthlete, newDb, parseDb, parseRegistry, removeEntry, sameContent, updateAthlete, upsertEntry, removeTemplate, templateFromSession, upsertTemplate } from '../lib/db'
 import { parseFileId } from '../lib/invite'
@@ -13,6 +13,7 @@ import { moveInOrder, orderSources, withMainFirst } from '../lib/planOrder'
 import * as drive from '../services/googleDriveService'
 import * as push from '../services/pushService'
 import * as bridge from '../services/bridgeService'
+import * as deleg from '../services/delegateService'
 import { coachRestricted, isCoachEmail } from '../lib/coachAccess'
 import { captureSession, getSession, health, logoutSession, workerUrl, WorkerError, type Health } from '../services/workerService'
 import type { AthleteMascotId, CoachRegistry, RegistryEntry, ScheduleSlot, SessionStatus, Source, SyncStatus, TargetKind, TrainingPlanDatabase, UserRole, WorkoutSession, WorkoutTemplate } from '../types'
@@ -54,7 +55,9 @@ export class Engine {
   private started = false
   private interval: ReturnType<typeof setInterval> | null = null
 
-  role: UserRole = (LS.get('role') as UserRole) === 'coach' ? 'coach' : 'athlete'
+  /** Coach che stiamo impersonando (delega): l'app usa il suo accesso e mostra i suoi atleti. */
+  impersonating: string | null = deleg.impersonatedCoach()
+  role: UserRole = this.impersonating || (LS.get('role') as UserRole) === 'coach' ? 'coach' : 'athlete'
   // all'avvio si apre il piano PRINCIPALE (il primo nell'ordine scelto), non l'ultimo usato
   private storedActive: string | null = null
   private planOrder: string[] = (() => { try { const v = JSON.parse(LS.get('planOrder') || '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [] } catch { return [] } })()
@@ -129,7 +132,7 @@ export class Engine {
     : []
   private athletes = (): Source[] => this.registry.athletes.map((e) => ({ id: 'athlete:' + e.athleteId, kind: 'coach-athlete' as const, fileId: e.fileId, name: e.name }))
   private linkedSources = (): Source[] => this.linked.map((l) => ({ id: l.id, kind: 'linked' as const, fileId: l.fileId, name: this.rt.get(l.id)?.db?.athlete.name || l.name }))
-  allSources = (): Source[] => [this.personal(), ...this.athletes(), ...this.linkedSources(), ...this.demos()]
+  allSources = (): Source[] => this.impersonating ? this.athletes() : [this.personal(), ...this.athletes(), ...this.linkedSources(), ...this.demos()]
   /** App privata del coach (VITE_COACH_EMAILS impostata): l'atleta entra solo su invito del coach, vede solo il piano che il coach gli ha dato
    *  (nome e disciplina li decide il coach) e non ha un piano suo né la demo. Senza la variabile l'app resta aperta come prima. */
   inviteOnly = () => coachRestricted()
@@ -145,7 +148,9 @@ export class Engine {
   /** Piani visibili con il ruolo corrente, nell'ordine scelto (predefinito: i piani dei coach prima del proprio). */
   sources = (): Source[] =>
     orderSources(
-      this.role === 'coach'
+      this.impersonating
+        ? this.athletes()
+        : this.role === 'coach'
         ? [...this.athletes(), ...this.demos().slice(0, 2), this.personal()]
         : this.inviteOnly() ? this.linkedSources() : [...this.linkedSources(), this.personal(), ...this.demos().slice(0, 1)],
       this.planOrder,
@@ -183,13 +188,14 @@ export class Engine {
 
   setActive(id: string) { this.storedActive = id; LS.set('active', id); this.emit() }
   setRole(r: UserRole) {
+    if (this.impersonating) return // con la delega il ruolo è sempre Coach
     if (r === 'coach' && !this.canBeCoach()) { this.notify(t('Solo l’account del coach può usare il ruolo Coach.'), 'err'); return }
     this.role = r; LS.set('role', r); this.emit(); void this.syncAll()
   }
   /** Account abilitato al ruolo Coach? Con la restrizione attiva serve un account Google verificato: chi non ha fatto l'accesso (o è un atleta)
    *  non può passare a Coach. L'esito si ricorda sul dispositivo, così il coach lo ritrova anche offline. */
   private coachOk: boolean | null = LS.get('coach_ok') === '1' ? true : null
-  canBeCoach = () => !coachRestricted() || this.coachOk === true
+  canBeCoach = () => !coachRestricted() || this.coachOk === true || !!this.impersonating
   /** Dopo aver saputo l'account: chi non è il coach torna atleta. */
   private async checkCoach() {
     this.coachOk = !coachRestricted() || (!!this.account && (await isCoachEmail(this.account.email)))
@@ -208,6 +214,7 @@ export class Engine {
     this.emit()
   }
   setProfileName(name: string) {
+    if (this.impersonating) return // il nome del coach non lo cambia il delegato
     this.profileName = name; LS.set('profileName', name)
     this.mutate('personal', (db) => updateAthlete(db, { name: name || t('Io') }, this.by()))
     if (this.registry.coachName !== name) { this.registry = { ...this.registry, coachName: name, updatedAt: nowISO() }; this.touchRegistry() }
@@ -348,6 +355,7 @@ export class Engine {
       try { await drive.signIn(false); this.setAuth('in'); return true }
       catch (e) {
         if (e instanceof drive.DriveError && e.status === 0 && session) return !!drive.getToken() // Worker irraggiungibile: nessuna schermata di accesso, si resta sui dati locali
+        if (this.impersonating && !deleg.impersonatedCoach()) { void this.leaveImpersonation(); return false } // delega tolta dal coach
         this.setAuth('expired'); return false
       }
     })().finally(() => { this.tokenP = null })
@@ -406,6 +414,8 @@ export class Engine {
     try { this.account = await drive.getAbout(); await this.checkCoach() } catch { /* ignora */ }
   }
   async disconnect() {
+    if (this.impersonating) await this.wipeCoachCache()
+    deleg.setImpersonatedCoach(null); this.impersonating = null
     const tok = drive.getToken()
     if (push.pushWanted()) await push.disablePush(tok).catch(() => undefined)
     await logoutSession()
@@ -421,9 +431,8 @@ export class Engine {
     if (!this.started) return
     await this.syncRegistry()
     await Promise.all(this.allSources().filter((s) => s.kind !== 'demo').map((s) => this.syncSource(s.id)))
-    void this.syncPush()
-    void this.registerHouses()
-    void this.checkInvites()
+    if (!this.impersonating) { void this.syncPush(); void this.registerHouses(); void this.checkInvites() }
+    void this.refreshDelegation()
   }
 
   syncSource(id: string): Promise<void> {
@@ -725,6 +734,65 @@ export class Engine {
     void this.syncPush()
   }
 
+  // ---------- delega: il coach affida l'app a un altro account ----------
+  /** Coach: email dei delegati (letti dal server). */
+  delegates: string[] = []
+  /** Delegato: coach che gli hanno affidato l'app («Impersona Coach»). */
+  coachesDelegating: string[] = []
+  private lastDelegCheck = 0
+  /** La delega funziona solo con il server (ponte) e l'accesso persistente. */
+  delegationReady = () => !!this.workerHealth?.bridge && !!getSession()
+  private async refreshDelegation(force = false) {
+    if (!force && Date.now() - this.lastDelegCheck < 5 * 60_000) return
+    const tok = drive.getToken()
+    if (!tok || !this.delegationReady()) return
+    this.lastDelegCheck = Date.now()
+    let changed = false
+    if (this.impersonating) return
+    if (this.role === 'coach' && this.canBeCoach()) {
+      const d = await deleg.listDelegates(tok)
+      if (JSON.stringify(d) !== JSON.stringify(this.delegates)) { this.delegates = d; changed = true }
+    }
+    const c = await deleg.myCoaches(tok)
+    if (JSON.stringify(c) !== JSON.stringify(this.coachesDelegating)) { this.coachesDelegating = c; changed = true }
+    if (changed) this.emit()
+  }
+  /** Coach: salva l'elenco dei delegati. Lancia un errore leggibile se il server rifiuta. */
+  async saveDelegates(emails: string[]) {
+    if (!(await this.ensureToken())) throw new Error(t('Collega prima Google.'))
+    if (!this.delegationReady()) throw new Error(t('La delega richiede l’accesso persistente e il server (Worker).'))
+    try { this.delegates = await deleg.setDelegates(drive.getToken()!, emails) }
+    catch (e) { throw new Error(e instanceof WorkerError ? e.message : t('Rete non raggiungibile')) }
+    this.emit()
+  }
+  /** Svuota le copie locali dei piani e del registro (appartengono a un altro account). */
+  private async wipeCoachCache() {
+    await Promise.all((await idbKeys()).filter((k) => k === 'registry' || k === 'registry-meta' || k === 'pushq' || k.startsWith('db:athlete:')).map((k) => idbDel(k)))
+    for (const k of ['registryFileId', 'active', 'planOrder']) LS.set(k, null)
+  }
+  /** Delegato: da qui in poi l'app agisce come il coach. Ricarica la pagina per ripartire da dati puliti. */
+  async impersonate(coach: string) {
+    const tok = drive.getToken()
+    if (!tok) { this.notify(t('Collega prima Google.'), 'err'); return }
+    try { await deleg.coachToken(tok, coach) }
+    catch (e) { this.notify(e instanceof WorkerError ? e.message : t('Rete non raggiungibile'), 'err'); return }
+    LS.set('role_before_imp', this.role)
+    await this.wipeCoachCache()
+    deleg.setImpersonatedCoach(coach)
+    LS.set('role', 'coach'); LS.set('coach_ok', '1')
+    drive.signOutLocal()
+    location.reload()
+  }
+  /** Torna al proprio account. */
+  async leaveImpersonation() {
+    await this.wipeCoachCache()
+    deleg.setImpersonatedCoach(null)
+    const before = LS.get('role_before_imp'); LS.set('role_before_imp', null)
+    LS.set('role', before === 'coach' ? 'coach' : 'athlete'); LS.set('coach_ok', before === 'coach' ? '1' : '0')
+    drive.signOutLocal()
+    location.reload()
+  }
+
   // ---------- inviti ricevuti e ponte ----------
   /** Piani a cui questo account è stato invitato dal coach e non ancora collegati (da mostrare in Impostazioni). */
   invites: bridge.BridgeHouse[] = []
@@ -733,6 +801,7 @@ export class Engine {
 
   /** Atleta: cerca gli inviti sul ponte. Un solo invito e nessun piano collegato → collegamento automatico; altrimenti un avviso. */
   async checkInvites(force = false) {
+    if (this.impersonating) return
     if (this.role !== 'athlete' || !workerUrl()) return
     if (!force && Date.now() - this.lastInviteCheck < 10 * 60_000) return
     const tok = drive.getToken()
@@ -758,6 +827,7 @@ export class Engine {
 
   /** Coach: registra sul ponte i file dei suoi atleti (serve l'accesso persistente), così chi ha invitato con l'email trova il piano. Ripete ogni 3 giorni. */
   async registerHouses(force = false, only?: string) {
+    if (this.impersonating) return
     const tok = drive.getToken()
     if (!getSession() || !tok || !workerUrl() || !this.registry.athletes.length || !(await bridge.bridgeAvailable())) return
     for (const e of this.registry.athletes) {
@@ -833,6 +903,7 @@ export class Engine {
     return push.testPush(drive.getToken()!)
   }
   private async syncPush() {
+    if (this.impersonating) return
     const tok = drive.getToken()
     if (tok && workerUrl()) await push.syncPushFiles(tok, this.pushFileIds()).catch(() => undefined)
   }

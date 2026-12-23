@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.102',
+    date: '2026-12-23',
+    title: { it: 'Delega del coach', en: 'Coach delegation' },
+    items: [
+      { it: 'Il coach può delegare un account (Impostazioni → Delega, con l’email Google): nelle impostazioni dell’account delegato compare «Impersona Coach», che permette di agire come il coach, con i suoi atleti, piani e schede. Un avviso in alto ricorda che si sta agendo come lui e «Esci» riporta al proprio account. Il coach toglie la delega quando vuole.', en: 'The coach can delegate an account (Settings → Delegation, with their Google email): the delegate’s settings show “Impersona Coach”, which lets them act as the coach, with their athletes, plans and sheets. A banner at the top shows you are acting as them and “Esci” returns to your own account. The coach can remove the delegation at any time.' },
+    ],
+  },
+  {
     version: '1.1.101',
     date: '2026-12-23',
     title: { it: 'Salva e chiudi in alto nei moduli', en: 'Save and close at the top of forms' },

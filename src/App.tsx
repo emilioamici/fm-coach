@@ -10,6 +10,7 @@ import { Gate } from './components/Gate'
 import { LanguageGate } from './components/LanguageGate'
 import { GiftScreen } from './components/GiftScreen'
 import { DemoBanner } from './components/DemoBanner'
+import { ImpersonationBanner } from './components/DelegationSettings'
 import { InstallBanner, startVisitCount } from './components/InstallBanner'
 import { InstallSheet } from './components/InstallSheet'
 import { InstallGuide } from './components/InstallGuide'
@@ -112,6 +113,7 @@ export default function App() {
               onOpenSettings={() => setSettingsOpen(true)}
             />
           </div>
+          {!waitingInvite && <ImpersonationBanner />}
           {!waitingInvite && <DemoBanner />}
           {waitingInvite && <InviteWall />}
           {!waitingInvite && tab === 'today' && <InstallBanner calm={calm} onHowTo={() => setInstallOpen(true)} />}

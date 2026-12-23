@@ -4,6 +4,7 @@
  * Un file JSON per atleta; il registro del coach è un file a parte.
  */
 import { t } from '../i18n'
+import { coachToken, impersonatedCoach, setImpersonatedCoach } from './delegateService'
 import { clearSession, getSession, health, refreshSession, startLogin, workerPost, WorkerError } from './workerService'
 
 export const SCOPE = 'https://www.googleapis.com/auth/drive.file'
@@ -68,8 +69,22 @@ const storeToken = (token: string, exp: number) => {
  */
 export const signIn = async (interactive: boolean): Promise<string> => {
   if (getSession()) {
-    try { const r = await refreshSession(); storeToken(r.token, r.exp); try { localStorage.setItem(CONNECTED_KEY, r.email) } catch { /* ignora */ } return r.token }
+    try {
+      const r = await refreshSession()
+      const coach = impersonatedCoach()
+      if (coach) {
+        // il delegato agisce con l'accesso del coach: il Worker lo concede solo se il coach lo ha delegato
+        try { const c = await coachToken(r.token, coach); storeToken(c.access_token, Date.now() + c.expires_in * 1000); return c.access_token }
+        catch (e) {
+          if (e instanceof WorkerError && (e.status === 0 || e.status >= 500)) throw e
+          setImpersonatedCoach(null) // delega tolta o non più valida
+          throw new DriveError(401, t('La delega del coach non è più valida.'))
+        }
+      }
+      storeToken(r.token, r.exp); try { localStorage.setItem(CONNECTED_KEY, r.email) } catch { /* ignora */ } return r.token
+    }
     catch (e) {
+      if (e instanceof DriveError) throw e
       if (e instanceof WorkerError && e.status === 0) throw new DriveError(0, t('Rete non raggiungibile'))
       if (e instanceof WorkerError && e.status >= 500) throw new DriveError(0, t('Rete non raggiungibile'))
       clearSession() // revocata da Google o scaduta: serve un nuovo accesso
@@ -96,6 +111,9 @@ export const signIn = async (interactive: boolean): Promise<string> => {
     client.requestAccessToken({ prompt: interactive ? (hint ? '' : 'consent') : 'none' })
   })
 }
+
+/** Dimentica il token d'accesso di questa sessione (senza revocarlo né uscire dalla sessione persistente). */
+export const signOutLocal = () => { dbFolder = null; try { sessionStorage.removeItem(TOKEN_KEY) } catch { /* ignora */ } }
 
 export const signOut = () => {
   dbFolder = null
