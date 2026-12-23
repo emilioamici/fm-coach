@@ -63,3 +63,10 @@ Se l'accesso passa dal Worker, la schermata di Google mostra il dominio dell'ind
 4. **Google Auth Platform → Branding**: nome `FM Coach`, home page `https://francescomarziali-coach.it/info.html`, informativa `https://francescomarziali-coach.it/privacy.html`, condizioni `https://francescomarziali-coach.it/termini.html`, domini autorizzati `francescomarziali-coach.it` (la proprietà del dominio si verifica in Search Console con un record `TXT`). Poi **Verifica il branding**; in genere risponde in pochi giorni.
 5. Quando la schermata mostra «FM Coach», togli l'URI di reindirizzamento vecchio e `ALLOWED_ORIGINS`/`wrangler.toml` non cambiano (restano com'erano).
 Chi è già collegato non perde l'accesso: la sessione sta nel KV del Worker, che resta lo stesso.
+
+## Google Calendar (1.2.4)
+
+L'app chiede in più, **solo al coach e solo quando attiva «Google Calendar» nel Profilo**, lo scope `https://www.googleapis.com/auth/calendar.app.created` (crea un calendario «FM Coach» e vede solo quello).
+- Va aggiunto in Console → Google Auth platform → Accesso ai dati (e abilitata la **Google Calendar API** nel progetto).
+- Se la console lo segnala come **sensibile**, serve la verifica a parte (video dimostrativo, giustificazione dello scope) prima di aprire a tutti; finché non è verificato valgono la schermata «app non verificata» e il limite di 100 utenti.
+- Il consenso è un popup separato (Google Identity Services): il login con Drive e il Worker non cambiano.

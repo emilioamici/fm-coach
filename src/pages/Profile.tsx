@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { ArrowDown, ArrowUp, Bell, Cloud, Compass, Database, Info, Instagram, Link2, ListOrdered, LogOut, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, Cloud, CalendarDays, Compass, Database, Info, Instagram, Link2, ListOrdered, LogOut, Megaphone, Palette, RefreshCw, Smartphone, UserRound, Users } from 'lucide-react'
 import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
 import { GithubIcon, LinkedinFilled } from '../components/BrandIcons'
 import { promptInstall, useInstallState } from '../lib/install'
@@ -42,6 +42,8 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
   const [vapid, setVapid] = useState(vapidKey())
   const [pushMsg, setPushMsg] = useState('')
   const [pushBusy, setPushBusy] = useState(false)
+  const [calMsg, setCalMsg] = useState('')
+  const [calBusy, setCalBusy] = useState(false)
   const [mode, setMode] = useState<'merge' | 'replace'>('merge')
   const [importMsg, setImportMsg] = useState('')
   const file = useRef<HTMLInputElement>(null)
@@ -241,6 +243,18 @@ export function SettingsContent({ onOpenTour, onOpenNews, onOpenInstall }: { onO
         <p className="text-xs text-muted">{e.hasPersistentLogin() ? t('Accesso persistente attivo: il token si rinnova da solo, senza popup.') : e.workerHealth?.auth ? t('Accesso persistente disponibile: al prossimo accesso resti collegato.') : t('Senza server l’accesso va rinnovato ogni ora (di solito in automatico).')}</p>
         <p className="text-xs text-muted">{t('L’app vede soltanto i file che crea o che apri con il Picker (permesso "drive.file"). Si sincronizza ogni 2 minuti e dopo ogni modifica; offline lavora sulla copia locale.')}</p>
       </Accordion>
+
+      {e.role === 'coach' && !e.impersonating && (
+        <Accordion id="gcal" icon={<CalendarDays size={22} />} title={t('Google Calendar')} summary={e.calendarOn() ? (e.calendarState === 'ok' ? t('Attivo') : t('Da controllare')) : t('Disattivato')}>
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-bg p-3">
+            <div><p className="font-semibold">{t('Lezioni sul calendario')}</p><p className="text-xs text-muted">{t('Le lezioni dei tuoi atleti e gruppi compaiono da sole in un calendario «FM Coach» e si aggiornano se cambiano.')}</p></div>
+            <Toggle checked={e.calendarOn()} label={t('Lezioni sul calendario')} onChange={async (v) => { setCalBusy(true); setCalMsg((await e.setCalendar(v)) ?? ''); setCalBusy(false) }} />
+          </div>
+          {e.calendarOn() && e.calendarState === 'auth' && <button className="btn btn-soft w-full" disabled={calBusy} onClick={async () => { setCalBusy(true); await e.syncCalendarNow(true); setCalBusy(false) }}>{t('Riconnetti Google Calendar')}</button>}
+          {(calMsg || (e.calendarOn() && e.calendarMsg)) && <Notice kind="warn">{calMsg || e.calendarMsg}</Notice>}
+          <p className="text-xs text-muted">{t('Il permesso riguarda solo il calendario «FM Coach» creato dall’app: gli altri tuoi calendari non vengono letti né modificati. Le modifiche fatte a mano a questi eventi vengono sovrascritte.')}</p>
+        </Accordion>
+      )}
 
       <Accordion id="push" icon={<Bell size={22} />} title={t('Notifiche')} summary={e.pushOn() ? t('Attive su questo dispositivo') : t('Disattivate')}>
         {!workerUrl() || e.workerHealth?.push === false ? (

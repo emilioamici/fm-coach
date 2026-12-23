@@ -212,6 +212,8 @@ export interface CoachRegistry {
   athletes: RegistryEntry[]
   templates: WorkoutTemplate[]
   deleted: Record<string, string>
+  /** id del calendario Google «FM Coach» creato dall'app (facoltativo: i client più vecchi lo ignorano) */
+  calendarId?: string
   updatedAt: string
 }
 
