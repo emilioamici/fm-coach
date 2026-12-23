@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.7',
+    date: '2026-12-23',
+    title: { it: 'Modifica le schede con l’IA, anche a voce', en: 'Edit sheets with AI, by voice too' },
+    items: [
+      { it: 'Coach: apri una scheda con la matita e tocca «Modifica con l’IA». Scrivi cosa cambiare e vedi il prima e dopo: niente cambia finché non applichi e salvi.', en: 'Coach: open a sheet with the pencil and tap “Edit with AI”. Write what to change and see the before and after: nothing changes until you apply and save.' },
+      { it: 'Tocca il microfono per dettare la richiesta (fino a un minuto): diventa testo, che puoi correggere prima di inviarlo.', en: 'Tap the microphone to dictate your request (up to one minute): it becomes text you can correct before sending.' },
+      { it: 'All’IA vanno solo gli esercizi, non le note né i dati degli atleti. C’è un limite giornaliero, condiviso con l’assistente ✨.', en: 'Only the exercises go to the AI, not the notes or athletes’ data. There is a daily limit, shared with the ✨ assistant.' },
+    ],
+  },
+  {
     version: '1.2.6',
     date: '2026-12-23',
     title: { it: 'Nuovo stile Liquid Glass', en: 'New Liquid Glass style' },

@@ -6,7 +6,7 @@ import { WorkerError } from '../services/workerService'
 import { useEngine } from '../state/store'
 import { Notice, Sheet } from './ui'
 
-const errorText = (x: unknown): string => {
+export const aiErrorText = (x: unknown): string => {
   const status = x instanceof WorkerError ? x.status : -1
   if (status === 429) return t('Per oggi l’assistente ha raggiunto il limite di domande: riprova domani.')
   if (status === 401) return t('Accedi di nuovo con Google per usare l’assistente.')
@@ -43,7 +43,7 @@ export function AiChat({ open, onClose }: { open: boolean; onClose: () => void }
       // la domanda torna nel campo, così si può riprovare senza riscriverla
       setTurns(turns)
       setInput(content)
-      setErr(errorText(x))
+      setErr(aiErrorText(x))
     } finally { setBusy(false) }
   }
 
