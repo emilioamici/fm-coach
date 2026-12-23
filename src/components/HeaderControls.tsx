@@ -125,7 +125,7 @@ export function TopHeader({
 }: {
   onOpenNotifications: () => void
   onOpenSettings: () => void
-  /** presente solo se la chat IA è disponibile (coach, Worker con la chiave) */
+  /** presente solo se la chat IA è disponibile (coach, Worker con Workers AI) */
   onOpenAi?: () => void
 }) {
   return (

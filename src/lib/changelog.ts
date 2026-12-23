@@ -13,8 +13,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-23',
     title: { it: 'Assistente IA per il coach', en: 'AI assistant for coaches' },
     items: [
-      { it: 'Nuovo tasto ✨ in alto: una chat che ti spiega come si usa l’app e può leggere un file (PDF, foto, CSV) per proporti un piano o delle schede.', en: 'New ✨ button at the top: a chat that explains how to use the app and can read a file (PDF, photo, CSV) to propose a plan or sheets.' },
-      { it: 'L’assistente non salva nulla da solo: con «Rivedi e importa» vedi l’anteprima e confermi tu.', en: 'The assistant never saves anything on its own: with “Review and import” you see the preview and you confirm.' },
+      { it: 'Nuovo tasto ✨ in alto: chiedi all’assistente come si usa l’app e ti spiega dove toccare.', en: 'New ✨ button at the top: ask the assistant how to use the app and it tells you where to tap.' },
+      { it: 'Risponde solo a domande sull’app: non vede i tuoi piani, non modifica nulla e ha un limite di domande al giorno.', en: 'It only answers questions about the app: it can’t see your plans, doesn’t change anything and has a daily question limit.' },
     ],
   },
   {

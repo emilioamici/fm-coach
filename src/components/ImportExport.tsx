@@ -34,8 +34,6 @@ export function ImportExportSheet({
   week,
   canEdit: initialCanEdit,
   initialAthleteSourceId,
-  initialText,
-  zIndex,
 }: {
   open: boolean
   onClose: () => void
@@ -44,9 +42,6 @@ export function ImportExportSheet({
   week?: string
   canEdit?: boolean
   initialAthleteSourceId?: string | null
-  /** testo già pronto da importare (dalla chat IA): apre direttamente l'anteprima di Importa */
-  initialText?: string
-  zIndex?: number
 }) {
   const e = useEngine()
   const today = todayISO()
@@ -72,8 +67,7 @@ export function ImportExportSheet({
   useEffect(() => {
     if (open) {
       setErr('')
-      setText(initialText ?? '')
-      if (initialText) setTab('import')
+      setText('')
       setStart(week ?? weekStart(todayISO()))
       if (initialAthleteSourceId) {
         setSelectedSourceId(initialAthleteSourceId)
@@ -83,7 +77,7 @@ export function ImportExportSheet({
         setSelectedSourceId(e.active()!.id)
       }
     }
-  }, [open, initialAthleteSourceId, initialSrc?.id, week, e, initialText])
+  }, [open, initialAthleteSourceId, initialSrc?.id, week, e])
 
   const currentSrc = allSources.find((s) => s.id === selectedSourceId) ?? e.active() ?? initialSrc ?? null
   const currentDb = currentSrc ? e.dbOf(currentSrc.id) : (initialDb ?? null)
@@ -261,7 +255,7 @@ export function ImportExportSheet({
   ) : null
 
   return (
-    <Sheet open={open} onClose={onClose} title={t('Importa / Esporta')} zIndex={zIndex}>
+    <Sheet open={open} onClose={onClose} title={t('Importa / Esporta')}>
       <div className="space-y-4 pb-2">
         {e.role === 'coach' && allSources.length > 1 && (
           <Field label={t('Atleta')}>

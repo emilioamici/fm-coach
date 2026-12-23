@@ -64,9 +64,9 @@ export const startLogin = (hint?: string | null) => {
   location.href = `${workerUrl()}/auth/start?return=${encodeURIComponent(ret)}${hint ? `&hint=${encodeURIComponent(hint)}` : ''}`
 }
 
-const post = async <T>(path: string, bearer: string, body: unknown = {}): Promise<T> => {
+const post = async <T>(path: string, bearer: string, body: unknown = {}, timeoutMs = 20_000): Promise<T> => {
   let res: Response
-  try { res = await fetch(workerUrl() + path, { method: 'POST', headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }) }
+  try { res = await fetch(workerUrl() + path, { method: 'POST', headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) }) }
   catch { throw new WorkerError(0, 'Rete non raggiungibile') }
   const j = (await res.json().catch(() => ({}))) as T & { error?: string }
   if (!res.ok) throw new WorkerError(res.status, j.error || res.statusText)
