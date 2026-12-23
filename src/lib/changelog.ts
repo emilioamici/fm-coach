@@ -9,6 +9,15 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.100',
+    date: '2026-12-23',
+    title: { it: 'Mascotte nelle schede atleta', en: 'Mascots on athlete cards' },
+    items: [
+      { it: 'Nella scheda di ogni atleta individuale compare la mascotte scelta per lui, sullo sfondo del colore assegnato.', en: 'Each individual athlete card now shows the mascot chosen for them, on their assigned colour.' },
+      { it: 'Il tasto «+» e la coppa dei tornei in basso nel piano sono ora più distanziati.', en: 'The “+” button and the tournament trophy at the bottom of the plan are now spaced further apart.' },
+    ],
+  },
+  {
     version: '1.1.99',
     date: '2026-12-22',
     title: { it: 'Avviso sui dati demo', en: 'Demo data notice' },
