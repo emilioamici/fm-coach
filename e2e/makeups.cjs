@@ -15,7 +15,7 @@ const ok = (c, msg) => { console.log(c ? 'OK  ' : 'FAIL', msg); if (!c) process.
   const d = p.getByRole('dialog').last(); await d.waitFor()
   await d.getByPlaceholder('es. Agonistica U16 - Gruppo A').fill('Gruppo B')
   await d.getByPlaceholder('Cerca allievo o scrivi un nuovo nome...').fill('Luca Neri'); await d.getByPlaceholder('Cerca allievo o scrivi un nuovo nome...').press('Enter')
-  await d.locator('button.btn-primary.w-full').click(); await p.waitForTimeout(800)
+  await d.getByRole('button', { name: 'Crea gruppo' }).click(); await p.waitForTimeout(800)
   await p.keyboard.press('Escape'); await p.waitForTimeout(300)
 
   // Gruppo A: una lezione oggi (la demo non ne ha tutti i giorni), poi in Oggi aggiungi Luca come recupero

@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.101',
+    date: '2026-12-23',
+    title: { it: 'Salva e chiudi in alto nei moduli', en: 'Save and close at the top of forms' },
+    items: [
+      { it: 'In tutti i moduli (nuovo allenamento, scheda, torneo, nuovo atleta, feedback…) la X per chiudere è in alto a sinistra e il check per salvare in alto a destra, sempre visibili anche scorrendo. Non ci sono più i tasti Annulla e Salva in fondo.', en: 'In every form (new workout, sheet, tournament, new athlete, feedback…) the X to close is at the top left and the check to save is at the top right, always visible while scrolling. The Cancel and Save buttons at the bottom are gone.' },
+    ],
+  },
+  {
     version: '1.1.100',
     date: '2026-12-23',
     title: { it: 'Mascotte nelle schede atleta', en: 'Mascots on athlete cards' },

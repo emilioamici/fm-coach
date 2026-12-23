@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PALETTES, usePalette } from '../lib/palette'
 import { useNostalgia } from '../lib/nostalgia'
@@ -86,6 +86,19 @@ function unlockBody() {
   }
 }
 
+/** Posto in testata (a destra) dove i moduli con stato proprio mettono il check «Salva». */
+const SaveSlotCtx = createContext<HTMLElement | null>(null)
+
+/** Check tondo in alto a destra del foglio: sostituisce il tasto «Salva» in fondo al modulo. */
+export function SheetSave({ onClick, disabled, label }: { onClick: () => void; disabled?: boolean; label?: string }) {
+  const slot = useContext(SaveSlotCtx)
+  if (!slot) return null
+  return createPortal(
+    <button type="button" className="icon-check" onClick={onClick} disabled={disabled} aria-label={label ?? t('Salva')} title={label ?? t('Salva')}><Check size={20} strokeWidth={2.4} /></button>,
+    slot,
+  )
+}
+
 export function Sheet({
   open,
   onClose,
@@ -93,6 +106,9 @@ export function Sheet({
   children,
   headerExtra,
   headerAction,
+  onSave,
+  saveDisabled,
+  saveLabel,
   footer,
   zIndex = 50,
 }: {
@@ -103,10 +119,15 @@ export function Sheet({
   headerExtra?: ReactNode
   /** tasto tondo accanto alla X, all'altezza del titolo */
   headerAction?: ReactNode
+  /** modulo semplice: mostra il check «Salva» in alto a destra (chi ha stato proprio usa <SheetSave> dentro il foglio) */
+  onSave?: () => void
+  saveDisabled?: boolean
+  saveLabel?: string
   footer?: ReactNode
   zIndex?: number
 }) {
   const dragY = useMotionValue(0)
+  const [saveSlot, setSaveSlot] = useState<HTMLElement | null>(null)
   const [vpHeight, setVpHeight] = useState<number | null>(null)
   const [vpOffsetTop, setVpOffsetTop] = useState(0)
 
@@ -189,11 +210,13 @@ export function Sheet({
               <div className="flex touch-none justify-center pb-1 pt-2.5" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
                 <div className="h-1.5 w-10 rounded-full bg-muted/40" />
               </div>
-              <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-1">
-                <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+              <div className="flex items-center gap-3 px-5 pb-2 pt-1">
+                <button className="icon-btn shrink-0" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
+                <h2 className="min-w-0 flex-1 text-xl font-bold tracking-tight">{title}</h2>
                 <div className="flex shrink-0 items-center gap-2">
                   {headerAction}
-                  <button className="icon-btn" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
+                  {onSave && <button type="button" className="icon-check" onClick={onSave} disabled={saveDisabled} aria-label={saveLabel ?? t('Salva')} title={saveLabel ?? t('Salva')}><Check size={20} strokeWidth={2.4} /></button>}
+                  <span ref={setSaveSlot} className="contents" />
                 </div>
               </div>
               {headerExtra && <div className="border-b border-line/40 px-5 pb-3">{headerExtra}</div>}
@@ -208,7 +231,7 @@ export function Sheet({
                   }
                 }}
               >
-                {children}
+                <SaveSlotCtx.Provider value={saveSlot}>{children}</SaveSlotCtx.Provider>
               </div>
               {footer && <div className="pb-safe border-t border-line/40 px-5 pb-4 pt-3">{footer}</div>}
             </m.div>

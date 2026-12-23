@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookmarkPlus, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { t } from '../i18n'
 import { DISCIPLINES } from '../lib/disciplines'
 import type { WorkoutSession, WorkoutTemplate } from '../types'
@@ -12,7 +12,7 @@ export function TemplateNameSheet({ s, onSave, onClose }: { s: WorkoutSession | 
   const valid = name.trim().length > 0
   return (
     <Sheet open={!!s} onClose={onClose} zIndex={60} title={t('Salva come modello')}
-      footer={<button className="btn btn-primary w-full !py-3" disabled={!valid} onClick={() => { onSave(name.trim()); onClose() }}><BookmarkPlus size={18} />{t('Salva il modello')}</button>}>
+      onSave={() => { onSave(name.trim()); onClose() }} saveDisabled={!valid} saveLabel={t('Salva il modello')}>
       <div className="space-y-3 px-5 pb-3">
         <Field label={t('Nome del modello')}>
           <input className="input" value={name} maxLength={80} autoFocus onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && valid) { onSave(name.trim()); onClose() } }} />
