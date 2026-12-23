@@ -286,7 +286,7 @@ export const parseRegistry = (raw: unknown): CoachRegistry => {
     }]
   })
   const templates = (Array.isArray(r.templates) ? r.templates : []).map(parseTemplate).filter((x): x is WorkoutTemplate => !!x).slice(0, MAX_TEMPLATES)
-  return { schemaVersion: REGISTRY_VERSION, coachName: str(r.coachName), athletes, templates, deleted: parseDeleted(r.deleted), updatedAt: stamp(r.updatedAt) }
+  return { schemaVersion: REGISTRY_VERSION, coachName: str(r.coachName), athletes, templates, deleted: parseDeleted(r.deleted), ...(str(r.calendarId) ? { calendarId: str(r.calendarId) } : {}), updatedAt: stamp(r.updatedAt) }
 }
 
 // ---------- unione (merge) ----------
@@ -364,6 +364,8 @@ export const mergeRegistry = (local: CoachRegistry, remote: CoachRegistry): Coac
     schemaVersion: REGISTRY_VERSION,
     coachName: local.updatedAt >= remote.updatedAt ? local.coachName : remote.coachName,
     athletes, templates, deleted, updatedAt: local.updatedAt > remote.updatedAt ? local.updatedAt : remote.updatedAt,
+    // due dispositivi che hanno creato ciascuno il proprio calendario: vale sempre lo stesso (il minore), così non si rincorrono
+    ...((local.calendarId || remote.calendarId) ? { calendarId: [local.calendarId, remote.calendarId].filter((x): x is string => !!x).sort()[0] } : {}),
   }
 }
 

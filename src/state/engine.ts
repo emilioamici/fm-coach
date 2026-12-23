@@ -4,7 +4,7 @@ import {
   emptyRegistry, mergeDb, placeholderDb, mergeRegistry, newAthlete, newDb, parseDb, parseRegistry, removeEntry, sameContent, updateAthlete, upsertEntry, removeTemplate, templateFromSession, upsertTemplate } from '../lib/db'
 import { parseFileId } from '../lib/invite'
 import { slug, uid } from '../lib/ids'
-import { nowISO } from '../lib/dates'
+import { addDays, nowISO, todayISO } from '../lib/dates'
 import { addNotification } from '../lib/notifications'
 import { diffNotifications } from '../lib/notifyDiff'
 import type { GroupPlan } from '../lib/makeups'
@@ -12,6 +12,8 @@ import { sampleDb } from '../lib/sample'
 import { moveInOrder, orderSources, withMainFirst } from '../lib/planOrder'
 import * as drive from '../services/googleDriveService'
 import * as push from '../services/pushService'
+import * as cal from '../services/calendarService'
+import { desiredEvents, eventHash, PAST_DAYS } from '../lib/calendarSync'
 import * as bridge from '../services/bridgeService'
 import * as deleg from '../services/delegateService'
 import { coachRestricted, isCoachEmail } from '../lib/coachAccess'
@@ -434,6 +436,7 @@ export class Engine {
     await Promise.all(this.allSources().filter((s) => s.kind !== 'demo').map((s) => this.syncSource(s.id)))
     if (!this.impersonating) { void this.syncPush(); void this.registerHouses(); void this.checkInvites() }
     void this.refreshDelegation()
+    if (this.role === 'coach' && !this.impersonating) void this.syncCalendarNow()
   }
 
   syncSource(id: string): Promise<void> {
@@ -894,6 +897,45 @@ export class Engine {
       catch (e) { if (e instanceof Error && 'status' in e && (e as { status: number }).status >= 400 && (e as { status: number }).status < 500) done.add(n.tag) } // rifiutata: inutile riprovare; errori di rete: si riprova al ciclo dopo
     }
     if (done.size) { this.pushQ = this.pushQ.filter((n) => !(n.source === sourceId && done.has(n.tag))); await idbSet('pushq', this.pushQ) }
+  }
+
+  // ---------- Google Calendar (calendario «FM Coach», solo coach) ----------
+  calendarOn = () => cal.calendarWanted()
+  /** off = disattivato, ok = allineato, auth = serve il consenso di Google, error = ultimo tentativo fallito */
+  calendarState: 'off' | 'ok' | 'auth' | 'error' = cal.calendarWanted() ? 'auth' : 'off'
+  calendarMsg = ''
+  private calRunning = false
+  private calLast = ''
+  async setCalendar(on: boolean): Promise<string | null> {
+    if (!on) { cal.setCalendarWanted(false); cal.forgetCalendarToken(); this.calendarState = 'off'; this.calendarMsg = ''; this.calLast = ''; this.emit(); return null }
+    try {
+      await cal.calendarSignIn(true)
+      cal.setCalendarWanted(true); this.calendarState = 'auth'; this.calLast = ''
+      await this.syncCalendarNow(true)
+      return (this.calendarState as string) === 'ok' ? null : this.calendarMsg
+    } catch (e) { this.emit(); return e instanceof Error ? e.message : String(e) }
+  }
+  /** Allinea il calendario alle lezioni dei piani del coach. In automatico non apre popup: se serve il consenso lo segnala nelle impostazioni. */
+  async syncCalendarNow(interactive = false) {
+    if (!cal.calendarWanted() || this.calRunning || !navigator.onLine || !this.ready) return
+    const sources = this.allSources().filter((x) => x.kind === 'coach-athlete').flatMap((x) => { const db = this.rt.get(x.id)?.db; return db ? [{ id: x.id, db }] : [] })
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Rome'
+    const today = todayISO()
+    const desired = desiredEvents(sources, today, tz)
+    const sig = today + '|' + [...desired].map(([k, e]) => k + eventHash(e)).sort().join(',')
+    if (sig === this.calLast && this.calendarState === 'ok') return
+    this.calRunning = true
+    try {
+      let token: string
+      try { token = await cal.calendarSignIn(interactive) } catch { this.calendarState = 'auth'; this.calendarMsg = t('Serve di nuovo il consenso di Google per il calendario.'); this.emit(); return }
+      const id = await cal.ensureCalendar(token, this.registry.calendarId, tz)
+      if (id !== this.registry.calendarId) { this.registry = { ...this.registry, calendarId: id, updatedAt: nowISO() }; this.touchRegistry(false) }
+      await cal.syncCalendar(token, id, desired, addDays(today, -PAST_DAYS))
+      this.calLast = sig; this.calendarState = 'ok'; this.calendarMsg = ''
+    } catch (e) {
+      this.calendarState = 'error'; this.calendarMsg = e instanceof Error ? e.message : String(e)
+      if (e instanceof cal.CalendarError && e.status === 401) cal.forgetCalendarToken()
+    } finally { this.calRunning = false; this.emit() }
   }
 
   pushOn = () => push.pushWanted() && push.permission() === 'granted'

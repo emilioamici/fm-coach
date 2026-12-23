@@ -9,6 +9,16 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.4',
+    date: '2026-12-23',
+    title: { it: 'Lezioni su Google Calendar', en: 'Lessons on Google Calendar' },
+    items: [
+      { it: 'Coach: attiva «Google Calendar» nel Profilo e le lezioni dei tuoi atleti e gruppi compaiono da sole in un calendario «FM Coach».', en: 'Coaches: turn on “Google Calendar” in your Profile and your athletes’ and groups’ lessons appear on their own in an “FM Coach” calendar.' },
+      { it: 'Se una lezione cambia, si sposta o viene annullata, l’evento si aggiorna o sparisce. I gruppi con giorno e orario fissi hanno l’orario giusto.', en: 'If a lesson changes, moves or is cancelled, the event updates or disappears. Groups with a fixed day and time get the right time.' },
+      { it: 'L’app tocca solo il calendario «FM Coach»: gli altri tuoi calendari non vengono letti.', en: 'The app only touches the “FM Coach” calendar: your other calendars are never read.' },
+    ],
+  },
+  {
     version: '1.2.3',
     date: '2026-12-23',
     title: { it: 'Assistente IA per il coach', en: 'AI assistant for coaches' },

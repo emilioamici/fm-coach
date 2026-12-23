@@ -30,7 +30,7 @@ export class DriveError extends Error {
 
 // ---------- caricamento script ----------
 const scripts = new Map<string, Promise<void>>()
-const loadScript = (src: string) => {
+export const loadScript = (src: string) => {
   let p = scripts.get(src)
   if (!p) {
     p = new Promise<void>((resolve, reject) => {
