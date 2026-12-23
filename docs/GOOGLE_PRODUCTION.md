@@ -18,7 +18,7 @@ Le pagine devono essere online all'indirizzo che darai a Google.
 | Nome app | `FM Coach` (deve coincidere con ciò che l'utente vede nell'app) |
 | Email di assistenza | la tua email |
 | Logo | **lascia vuoto** (caricarlo obbliga alla verifica) |
-| Home page dell'app | `https://francescomarziali-coach.it/` |
+| Home page dell'app | `https://francescomarziali-coach.it/info.html` (la pagina iniziale è una schermata di accesso e Google la rifiuta) |
 | Link informativa sulla privacy | `https://francescomarziali-coach.it/privacy.html` |
 | Link condizioni di servizio | facoltativo, lascia vuoto |
 | Domini autorizzati | `francescomarziali-coach.it` — **vedi nota sotto** |
@@ -60,6 +60,6 @@ Se l'accesso passa dal Worker, la schermata di Google mostra il dominio dell'ind
 1. **Cloudflare**: aggiungi `francescomarziali-coach.it` come sito (piano gratuito) e sposta i nameserver da Register.it a quelli indicati (ricrea gli stessi record `A`/`AAAA`/`CNAME` del sito, **come «Solo DNS», nuvola grigia**). Poi nel Worker: *Settings → Domains & Routes → Add → Custom domain* → `api.francescomarziali-coach.it`.
 2. **Google Cloud → Credenziali → ID client OAuth**: aggiungi l'URI di reindirizzamento `https://api.francescomarziali-coach.it/auth/callback` (tieni quello vecchio finché non hai finito).
 3. **GitHub → Settings → Secrets and variables → Actions → Variables**: cambia `VITE_PUSH_URL` in `https://api.francescomarziali-coach.it` e rilancia il deploy.
-4. **Google Auth Platform → Branding**: nome `FM Coach`, home page `https://francescomarziali-coach.it/`, informativa `https://francescomarziali-coach.it/privacy.html`, condizioni `https://francescomarziali-coach.it/termini.html`, domini autorizzati `francescomarziali-coach.it` (la proprietà del dominio si verifica in Search Console con un record `TXT`). Poi **Verifica il branding**; in genere risponde in pochi giorni.
+4. **Google Auth Platform → Branding**: nome `FM Coach`, home page `https://francescomarziali-coach.it/info.html`, informativa `https://francescomarziali-coach.it/privacy.html`, condizioni `https://francescomarziali-coach.it/termini.html`, domini autorizzati `francescomarziali-coach.it` (la proprietà del dominio si verifica in Search Console con un record `TXT`). Poi **Verifica il branding**; in genere risponde in pochi giorni.
 5. Quando la schermata mostra «FM Coach», togli l'URI di reindirizzamento vecchio e `ALLOWED_ORIGINS`/`wrangler.toml` non cambiano (restano com'erano).
 Chi è già collegato non perde l'accesso: la sessione sta nel KV del Worker, che resta lo stesso.

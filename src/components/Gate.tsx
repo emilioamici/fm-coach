@@ -78,7 +78,7 @@ export function Gate({ mode, initialRole, onLoggedIn }: { mode: 'login' | 'relog
         </div>
 
         <p className="mt-5 text-center text-xs text-muted">
-          {t('L’app vede solo i file che crea o che apri tu.')} <a className="font-semibold text-brand underline" href={asset('privacy.html')}>{t('Privacy')}</a> · <a className="font-semibold text-brand underline" href={asset('termini.html')}>{t('Condizioni d’uso')}</a>
+          {t('L’app vede solo i file che crea o che apri tu.')} <a className="font-semibold text-brand underline" href={asset('info.html')}>{t('Cos’è FM Coach')}</a> · <a className="font-semibold text-brand underline" href={asset('privacy.html')}>{t('Privacy')}</a> · <a className="font-semibold text-brand underline" href={asset('termini.html')}>{t('Condizioni d’uso')}</a>
         </p>
       </div>
     </div>

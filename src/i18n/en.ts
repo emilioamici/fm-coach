@@ -348,6 +348,7 @@ export const en: Record<string, string> = {
   "«{name}» ti ha invitato ma non riesco ad aprirlo: apri Impostazioni → Collegati a un Coach e riprova.": "“{name}” invited you but I can’t open it: open Settings → Link to a Coach and try again.",
   "Hai le schede in un PDF, Excel, Word, foto o altro file? 1) Copia il prompt. 2) Incollalo nella tua AI (ChatGPT, Claude, Gemini…) e allega il file. 3) Copia il JSON che ti risponde e incollalo qui sotto.": "Do you have the sheets in a PDF, Excel, Word, photo or other file? 1) Copy the prompt. 2) Paste it into your AI (ChatGPT, Claude, Gemini…) and attach the file. 3) Copy the JSON it replies with and paste it below.",
   "Condizioni d’uso": "Terms of use",
+  "Cos’è FM Coach": "What is FM Coach",
   "Peso, misure e note possono essere dati sulla salute: registrali solo con il consenso dell’atleta (o del genitore, se minorenne) e scrivi solo ciò che serve all’allenamento.": "Weight, measurements and notes can be health data: record them only with the athlete’s consent (or a parent’s, for minors) and write only what training needs.",
   "Profondità al parallelo, controllo del ginocchio in spinta.": "Depth to parallel, knee alignment during drive.",
   "Programma svolto ({n} esercizi):": "Program completed ({n} exercises):",

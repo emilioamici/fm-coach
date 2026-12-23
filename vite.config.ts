@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: 'prompt', // l'aggiornamento non è immediato: lo applica <UpdatePrompt> nei momenti sicuri (avvio, app in background, nessun timer aperto)
-      includeAssets: ['brand/*.png', 'brand/*.webp', 'icons/*.png', 'icons/*.svg', 'privacy.html', 'termini.html', 'esempio-piano.json', 'push-sw.js'],
+      includeAssets: ['brand/*.png', 'brand/*.webp', 'icons/*.png', 'icons/*.svg', 'info.html', 'privacy.html', 'termini.html', 'esempio-piano.json', 'push-sw.js'],
       manifest: {
         name: 'FM Coach',
         short_name: 'FM Coach',
@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,webp,json}'],
         navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [/privacy\.html$/, /termini\.html$/],
+        navigateFallbackDenylist: [/info\.html$/, /privacy\.html$/, /termini\.html$/],
         cleanupOutdatedCaches: true,
         importScripts: ['push-sw.js'],
       },

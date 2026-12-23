@@ -9,6 +9,14 @@ export type ChangelogEntry = { version: string; date: string; title: Bilingual; 
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.2',
+    date: '2026-12-23',
+    title: { it: 'Cos’è FM Coach', en: 'What is FM Coach' },
+    items: [
+      { it: 'Nuova pagina che spiega l’app, leggibile senza accedere: la trovi in fondo alla schermata di accesso.', en: 'New page explaining the app, readable without signing in: find it at the bottom of the sign-in screen.' },
+    ],
+  },
+  {
     version: '1.2.1',
     date: '2026-12-23',
     title: { it: 'FM Coach cambia indirizzo', en: 'FM Coach has a new address' },
