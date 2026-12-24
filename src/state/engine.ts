@@ -951,6 +951,8 @@ export class Engine {
   }
   /** Chat IA: solo coach, con il Worker che la offre e l'accesso Google attivo. */
   aiAvailable = () => !!this.workerHealth?.ai && this.role === 'coach' && this.canBeCoach() && this.authState === 'in'
+  /** Modifica delle schede e voce: un Worker non ancora aggiornato ha solo la chat. */
+  aiEditAvailable = () => this.aiAvailable() && !!this.workerHealth?.aiEdit
   async aiToken(): Promise<string | null> { return (await this.ensureToken()) ? drive.getToken() : null }
   async testPush(): Promise<string> {
     if (!(await this.ensureToken())) return t('Collega prima Google.')

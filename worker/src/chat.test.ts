@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import worker from './index'
-import { DAY_CAP, MODEL, neurons, systemPrompt, USER_CAP } from './chat'
+import { DAY_CAP, MODEL, neurons, USER_CAP } from './ai'
+import { systemPrompt } from './chat'
+import { VOICE_MODEL } from './sheet'
+import { encodeWav, toBase64 } from '../../src/lib/voice'
 
 const ORIGIN = 'https://app.example'
 const CLIENT = 'cid.apps.googleusercontent.com'
@@ -115,5 +118,49 @@ describe('assistente IA: limite giornaliero di Cloudflare', () => {
     answer = () => ({ response: 'ok' })
     vi.setSystemTime(new Date(Date.UTC(2027, 5, 1)))
     expect((await post(env, hello)).status).toBe(200)
+  })
+})
+
+describe('modifica delle schede e voce', () => {
+  const at = (env: E, path: string, body: string, token = 'tok-coach') =>
+    worker.fetch(new Request('https://w.example' + path, { method: 'POST', headers: { origin: ORIGIN, authorization: 'Bearer ' + token }, body }), env)
+  const ask = { blocks: [{ phase: 'main', title: 'Squat', reps: '10', hasNotes: true, notes: 'ginocchio di Luca', id: 'b-1' }], request: 'Squat a 8', previous: [{ request: 'ciao', answer: 'ok' }], lang: 'it', athlete: 'Luca' }
+  const wav = (s: number) => toBase64(encodeWav(new Float32Array(s * 16_000)))
+
+  it('manda solo i campi noti, numerati, e restituisce le operazioni anche se il JSON è incorniciato', async () => {
+    const env = makeEnv()
+    answer = () => ({ choices: [{ message: { content: '```json\n{"message":"Fatto","ops":[{"op":"edit","ref":1,"set":{"reps":"8"}},"x"]}\n```' } }], usage: { prompt_tokens: 900, completion_tokens: 60 } })
+    const r = await at(env, '/ai/sheet', JSON.stringify(ask))
+    expect(await r.json()).toEqual({ message: 'Fatto', ops: [{ op: 'edit', ref: 1, set: { reps: '8' } }] })
+    expect(JSON.parse(calls[0].input.messages[1].content)).toEqual({ sheet: [{ ref: 1, phase: 'main', title: 'Squat', reps: '10', hasNotes: true }], previous: [{ request: 'ciao', answer: 'ok' }], request: 'Squat a 8' })
+    expect(usage(env).n).toBeCloseTo(neurons(900, 60), 5)
+  })
+  it('risposta illeggibile → 502; richiesta vuota, scheda enorme o account non coach → rifiuto senza chiamare il modello', async () => {
+    const env = makeEnv()
+    expect((await at(env, '/ai/sheet', JSON.stringify({ ...ask, request: ' ' }))).status).toBe(400)
+    expect((await at(env, '/ai/sheet', JSON.stringify({ ...ask, blocks: Array(61).fill(ask.blocks[0]) }))).status).toBe(413)
+    expect((await at(env, '/ai/sheet', JSON.stringify(ask), 'tok-atleta')).status).toBe(403)
+    expect((await at(env, '/ai/transcribe', wav(1), 'tok-atleta')).status).toBe(403)
+    expect(calls).toHaveLength(0)
+    expect((await at(env, '/ai/sheet', JSON.stringify(ask))).status).toBe(502)
+  })
+  it('voce: trascrive nella lingua dell’app e conta i neuroni dalla durata', async () => {
+    const env = makeEnv()
+    answer = () => ({ text: ' Squat a otto ' })
+    const r = await at(env, '/ai/transcribe?lang=en', wav(30))
+    expect(await r.json()).toEqual({ text: 'Squat a otto' })
+    expect(calls[0]).toMatchObject({ model: VOICE_MODEL, input: { language: 'en', task: 'transcribe' } })
+    expect(usage(env).n).toBeCloseTo(46.63 / 2, 1)
+    expect(usage(env).by).toEqual({ 'coach@x.it': 1 })
+    expect((await at(env, '/ai/transcribe', wav(60))).status).toBe(200)
+  })
+  it('voce: oltre il minuto o non WAV → rifiuto; stesso tetto giornaliero della chat', async () => {
+    const env = makeEnv()
+    expect((await at(env, '/ai/transcribe', wav(63))).status).toBe(413)
+    expect((await at(env, '/ai/transcribe', btoa('x'.repeat(200)))).status).toBe(400)
+    env.KV.m.set(key, JSON.stringify({ n: DAY_CAP - 10, by: {} }))
+    expect((await at(env, '/ai/transcribe', wav(30))).status).toBe(429)
+    expect((await at(env, '/ai/sheet', JSON.stringify(ask))).status).toBe(429)
+    expect(calls).toHaveLength(0)
   })
 })

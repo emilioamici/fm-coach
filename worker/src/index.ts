@@ -1,4 +1,6 @@
-import { aiChat, aiReady } from './chat'
+import { aiReady } from './ai'
+import { aiChat } from './chat'
+import { aiSheet, aiTranscribe } from './sheet'
 import { bridgeReady, canAccessFile, dbMeta, dbRead, dbWrite, houseJoin, houseMine, houseRegister, houseUnregister } from './bridge'
 import { delegateList, delegateMine, delegateSet, delegateToken } from './delegate'
 import { emailOf, exchangeCode, refreshAccess, revoke, SCOPE, verifyBearer } from './google'
@@ -193,7 +195,7 @@ export default {
     const cors = corsHeaders(env, req)
     try {
       if (req.method === 'OPTIONS') return new Response(null, { status: cors['access-control-allow-origin'] ? 204 : 403, headers: cors })
-      if (url.pathname === '/health') return json({ ok: true, auth: authReady(env), push: pushReady(env), bridge: bridgeReady(env), ai: aiReady(env) }, 200, cors)
+      if (url.pathname === '/health') return json({ ok: true, auth: authReady(env), push: pushReady(env), bridge: bridgeReady(env), ai: aiReady(env), aiEdit: aiReady(env) }, 200, cors)
       // navigazione del browser: l'origine non c'è, l'indirizzo di ritorno viene validato
       if (req.method === 'GET' && url.pathname === '/auth/start') return await authStart(env, url)
       if (req.method === 'GET' && url.pathname === '/auth/callback') return await authCallback(env, url)
@@ -216,6 +218,8 @@ export default {
           case '/delegate/mine': return await delegateMine(env, req, cors)
           case '/delegate/token': return await delegateToken(env, req, cors)
           case '/ai/chat': return await aiChat(env, req, cors)
+          case '/ai/sheet': return await aiSheet(env, req, cors)
+          case '/ai/transcribe': return await aiTranscribe(env, req, url, cors)
           case '/db/meta': return await dbMeta(env, req, cors)
           case '/db/read': return await dbRead(env, req, cors)
           case '/db/write': return await dbWrite(env, req, cors)

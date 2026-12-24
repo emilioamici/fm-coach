@@ -56,6 +56,8 @@ Dopo ogni modifica al Worker: `npx wrangler deploy` (a mano). Senza Git: scarica
 | `POST /notify` | avviso agli altri iscritti allo stesso file (chi invia deve avere accesso al file) |
 | `POST /test` | notifica di prova ai propri dispositivi |
 | `POST /ai/chat` | assistente IA: domanda del coach → risposta (solo `COACH_EMAILS`, con limite giornaliero) |
+| `POST /ai/sheet` | modifica di una scheda: esercizi e richiesta → messaggio e operazioni proposte (non salva nulla) |
+| `POST /ai/transcribe?lang=it` | messaggio vocale (WAV mono 16 kHz a 16 bit in base64, come testo, massimo un minuto) → testo |
 | `POST /house/register` | il **proprietario** del file lo collega al ponte (con la sua sessione persistente) |
 | `POST /house/join` | conferma il collegamento a un piano a cui il coach ha invitato l'account con l'email (non concede mai accessi nuovi: chi non è tra le condivisioni riceve 403) |
 | `POST /house/mine` | i piani condivisi con l'account e collegati al ponte (inviti) |
@@ -70,10 +72,10 @@ Con il permesso ristretto `drive.file` un file creato dal coach non è accessibi
 - Si attiva da solo se l'accesso persistente è configurato: `/health` mostra `"bridge": true`. Non servono chiavi API del Picker.
 
 ## Assistente IA (facoltativo, gratis)
-- **Come si accende**: in `wrangler.toml` aggiungi `[ai]` e sotto `binding = "AI"`, poi `npx wrangler deploy`. Nessuna chiave. `/health` mostra `"ai": true` e nell'app, per il coach, compare il tasto ✨. Per spegnerlo togli le due righe e rifai il deploy.
-- **Limite**: Cloudflare include 10.000 neuroni al giorno per account, azzerati a mezzanotte UTC. Il Worker si ferma a **8.000** (`DAY_CAP` in `src/chat.ts`) e a 40 domande al giorno per account (`USER_CAP`). Prima di ogni risposta prenota il costo massimo e poi lo corregge con i token usati: se non c'è posto, o se KV non scrive, il modello non viene chiamato.
+- **Come si accende**: in `wrangler.toml` aggiungi `[ai]` e sotto `binding = "AI"`, poi `npx wrangler deploy`. Nessuna chiave. `/health` mostra `"ai": true` e nell'app, per il coach, compare il tasto ✨; `"aiEdit": true` dice che il Worker sa anche modificare le schede e trascrivere la voce (l'app nasconde «Modifica con l'IA» se manca). Per spegnerlo togli le due righe e rifai il deploy.
+- **Limite**: Cloudflare include 10.000 neuroni al giorno per account, azzerati a mezzanotte UTC. Il Worker si ferma a **8.000** (`DAY_CAP` in `src/ai.ts`) e a 80 richieste al giorno per account (`USER_CAP`), contando insieme domande, modifiche delle schede e messaggi vocali. Prima di ogni risposta prenota il costo massimo e poi lo corregge con i token usati: se non c'è posto, o se KV non scrive, il modello non viene chiamato.
 - Se altri progetti dello stesso account Cloudflare usano Workers AI, consumano la stessa quota ma il Worker non li vede: in quel caso abbassa `DAY_CAP`.
-- **Modello**: `@cf/google/gemma-4-26b-a4b-it`. Se lo cambi, aggiorna anche i neuroni per token (`IN_RATE`, `OUT_RATE`) e controlla che sia incluso nel piano gratuito.
+- **Modello**: `@cf/google/gemma-4-26b-a4b-it`. Se lo cambi, aggiorna anche i neuroni per token (`IN_RATE`, `OUT_RATE`) e controlla che sia incluso nel piano gratuito. La voce usa `@cf/openai/whisper-large-v3-turbo` (circa 47 neuroni al minuto, `VOICE_RATE` in `src/sheet.ts`).
 
 ## Sicurezza (in breve)
 - Le chiamate dal browser sono accettate solo dalle origini in `ALLOWED_ORIGINS`; `/auth/start` accetta solo indirizzi di ritorno su quelle origini.
@@ -85,7 +87,7 @@ Con il permesso ristretto `drive.file` un file creato dal coach non è accessibi
 ## Diagnostica
 - `npx wrangler tail` mostra le richieste in diretta.
 - `/test` risponde `{ sent, failed, removed, codes? }`: `sent > 0` ok; `removed` = iscrizione scaduta; `failed` = rifiuto del servizio push (con codice); tutto a 0 = nessun dispositivo iscritto.
-- Piano gratuito KV: 1000 scritture/giorno. Il Worker scrive solo quando serve (iscrizioni nuove, rinnovo sessione dopo 30 giorni, due scritture per ogni domanda all'assistente).
+- Piano gratuito KV: 1000 scritture/giorno. Il Worker scrive solo quando serve (iscrizioni nuove, rinnovo sessione dopo 30 giorni, una o due scritture per ogni richiesta all'IA).
 
 ## Test
 `npm test` dalla radice esegue anche i test del Worker (cifratura push verificata con un ricevente indipendente, firma VAPID, flusso OAuth, sicurezza e fan-out delle notifiche) con KV e fetch simulati.

@@ -66,7 +66,10 @@ const open = async (b, { w = 390, h = 700, scheme = 'light', role = 'coach', pal
   // ---- contrasto ----
   const scan = async (name, opt) => {
     const { ctx, p, errs, nav } = await open(b, opt)
-    const check = async (what) => { const bad = await p.evaluate(lowContrast); ok(bad.length === 0, `${name} · ${what}: testi leggibili ${bad.join(' ; ')}`); if (out) await p.screenshot({ path: `${out}/lg-${name}-${what}.png` }) }
+    // su una macchina lenta la dissolvenza di pagina o foglio può durare più dell'attesa fissa: a metà i testi sembrano sbiaditi.
+    // Se l'opacità non arriva mai a 1 si misura lo stesso, e il difetto si vede.
+    const settled = () => p.waitForFunction(() => { const m = document.querySelectorAll('main'); return m.length === 1 && [...m, ...document.querySelectorAll('[role=dialog] > *')].every((x) => getComputedStyle(x).opacity === '1') }, null, { timeout: 5000 }).catch(() => undefined)
+    const check = async (what) => { await settled(); const bad = await p.evaluate(lowContrast); ok(bad.length === 0, `${name} · ${what}: testi leggibili ${bad.join(' ; ')}`); if (out) await p.screenshot({ path: `${out}/lg-${name}-${what}.png` }) }
     await check('oggi')
     for (const n of opt.role === 'athlete' ? ['Piano', 'Progressi', 'Schede'] : ['Piano', 'Gruppi', 'Atleti', 'Schede']) { await nav(n); await check(n.toLowerCase()) }
     if (opt.role !== 'athlete') {

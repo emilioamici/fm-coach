@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ChevronDown, Dumbbell, FileUp, Pencil, Plus, Send, Trash2 } from 'lucide-react'
+import { ChevronDown, Dumbbell, FileUp, Pencil, Plus, Send, Sparkles, Trash2 } from 'lucide-react'
 import { t } from '../i18n'
 import { BlockList, BlocksEditor } from '../components/Workout'
+import { SheetAi } from '../components/SheetAi'
 import { SheetsImportSheet } from '../components/SheetsImport'
 import { Badge, Confirm, EmptyState, Field, PageHeader, Sheet, SheetSave } from '../components/ui'
 import { dropSheet, putSheet, SHEET_SLOTS, sheetFromTemplate } from '../lib/db'
@@ -23,13 +24,21 @@ function SheetEditor({ open, editorKey, title, initial, onSave, onClose }: { ope
   )
 }
 function SheetEditorForm({ initial, onSave, onClose }: { initial: Draft; onSave: (d: Draft) => void; onClose: () => void }) {
+  const e = useEngine()
   const [d, setD] = useState<Draft>(initial)
+  const [ai, setAi] = useState(false)
   const valid = d.name.trim().length > 0
   return (
     <div className="space-y-4 pb-2">
       <Field label={t('Nome della scheda')}>
         <input className="input" value={d.name} maxLength={80} placeholder={t('es. Scheda gambe & core')} onChange={(e) => setD({ ...d, name: e.target.value })} />
       </Field>
+      {e.aiEditAvailable() && (
+        <>
+          <button type="button" className="btn btn-soft w-full" onClick={() => setAi(true)}><Sparkles size={18} />{t('Modifica con l’IA')}</button>
+          <SheetAi open={ai} blocks={d.blocks} onApply={(blocks) => setD({ ...d, blocks })} onClose={() => setAi(false)} />
+        </>
+      )}
       <BlocksEditor blocks={d.blocks} onChange={(blocks) => setD({ ...d, blocks })} />
       <Field label={t('Note tecniche del coach')}>
         <textarea className="input min-h-20" value={d.notes} onChange={(e) => setD({ ...d, notes: e.target.value })} />
